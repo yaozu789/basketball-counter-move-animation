@@ -23,13 +23,14 @@ cat > "$T/bin/orca" <<'EOF'
 target=$4
 [ -f "$FAKE/fail_$(echo "$target" | tr ':' '_')" ] && exit 1
 echo "$target" >> "$FAKE/sends"
+echo "$*" >> "$FAKE/bodies"
 EOF
 chmod +x "$T/bin/"*
 
 export FAKE="$T" REPO="$T/repo" CLAUDE="$T/bin/claude" CODEX="$T/bin/codex" ORCA="$T/bin/orca"
 fails=0
 run() { sh "$HERE/resume-watch.sh"; }
-reset() { rm -f "$T/repo/.both-out" "$T/repo/.resume-watch.sent" "$T/sends" "$T"/claude_up "$T"/codex_up "$T"/fail_*; }
+reset() { rm -f "$T/repo/.both-out" "$T/repo/.resume-watch.sent" "$T/sends" "$T/bodies" "$T"/claude_up "$T"/codex_up "$T"/fail_*; }
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=$((fails + 1)); fi; }
 sends() { cat "$T/sends" 2>/dev/null | tr '\n' ' '; }
 
@@ -86,7 +87,16 @@ echo OK > "$out"
 EOS
 chmod +x "$T/bin/codex_claims"
 printf 'active: cover\nsession: bot:Cover\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
-reset; date > "$T/repo/.both-out"; HERE_OPS="$HERE" CODEX="$T/bin/codex_claims" run
+reset; date > "$T/repo/.both-out"; (HERE_OPS="$HERE" CODEX="$T/bin/codex_claims" run)
 check "Cover 2 claims during the Codex probe: Cover not woken" '[ -z "$(sends)" ] && grep -qx "active: cover2" "$T/repo/.coordinator"'
+
+# Delayed Cover 2 claim after Codex recovery: the epoch has moved on, so it is refused.
+printf 'active: cover\nsession: bot:Cover\nepoch: 3\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
+reset; date > "$T/repo/.both-out"; run
+check "Cover 2 wake names the current epoch" 'grep -q "claim.sh cover@3 cover2" "$T/bodies"'
+touch "$T/codex_up"; run
+check "Codex back: Cover woken, epoch moved on" 'grep -q bot:Cover "$T/sends" && grep -qx "epoch: 4" "$T/repo/.coordinator"'
+REPO="$T/repo" sh "$HERE/claim.sh" cover@3 cover2 bot:Cover2 2>/dev/null; rc=$?
+check "delayed Cover 2 claim refused" '[ "$rc" = 1 ] && grep -qx "active: cover" "$T/repo/.coordinator"'
 
 [ "$fails" -eq 0 ] && echo "all resume-watch tests passed" || { echo "$fails failed"; exit 1; }

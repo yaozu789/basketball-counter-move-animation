@@ -28,4 +28,15 @@ printf 'active: cover\nsession: bot:Cover\n' > "$T/.coordinator"
 claim cover coach orca_session_id:lead
 check "stale guard from a killed run is cleared" 'grep -qx "active: coach" "$T/.coordinator"'
 
+printf 'active: cover\nsession: bot:Cover\nepoch: 7\n' > "$T/.coordinator"
+claim cover@6 cover2 bot:Cover2; rc=$?
+check "claim naming an old epoch refused" '[ "$rc" = 1 ] && grep -qx "active: cover" "$T/.coordinator"'
+claim cover@7 cover2 bot:Cover2; rc=$?
+check "claim naming the current epoch wins and bumps it" '[ "$rc" = 0 ] && grep -qx "active: cover2" "$T/.coordinator" && grep -qx "epoch: 8" "$T/.coordinator"'
+
+printf 'active: cover\nsession: bot:Cover\n' > "$T/.coordinator"; mkdir "$T/.coordinator.tmp"
+claim cover coach orca_session_id:lead; rc=$?
+check "write fails: non-zero exit, control unchanged" '[ "$rc" = 3 ] && grep -qx "active: cover" "$T/.coordinator"'
+rmdir "$T/.coordinator.tmp"
+
 [ "$fails" -eq 0 ] && echo "all claim tests passed" || { echo "$fails failed"; exit 1; }
