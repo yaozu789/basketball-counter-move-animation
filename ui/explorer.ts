@@ -4,7 +4,8 @@ import type { Segment } from "../engine/timeline.ts";
 import type { Matchup, Move, State } from "../schema/index.ts";
 import type { PlaybackSpeed } from "../render/clock.ts";
 import type { RenderFrame } from "../render/frame.ts";
-import { RendererScene, type CameraMode } from "../render/scene.ts";
+import type { JointName } from "../render/frame.ts";
+import { RendererScene, RIM_WORLD, type CameraMode } from "../render/scene.ts";
 import {
   createExplorerSession,
   type ExplorerMoveChoice,
@@ -13,6 +14,13 @@ import {
 } from "./explorer-session.ts";
 
 type Perspective = State["decider"];
+
+interface ScreenPoint {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly inFront: boolean;
+}
 
 interface ExplorerDebugApi {
   clock: {
@@ -23,7 +31,27 @@ interface ExplorerDebugApi {
   current(): { state: string } | { terminal: string };
   forceNext(outcomeKey: string): void;
   frameHash(): string;
+  landmarks(): { readonly points: readonly ScreenPoint[] };
 }
+
+const LANDMARK_JOINTS = [
+  "head",
+  "chest",
+  "pelvis",
+  "leftShoulder",
+  "rightShoulder",
+  "leftElbow",
+  "rightElbow",
+  "leftWrist",
+  "rightWrist",
+  "leftHip",
+  "rightHip",
+  "leftKnee",
+  "rightKnee",
+  "leftAnkle",
+  "rightAnkle",
+] as const satisfies readonly JointName[];
+const COURT_OFFSET_Z = -5.72;
 
 declare global {
   interface Window {
@@ -117,7 +145,8 @@ app.innerHTML = `
       <nav class="breadcrumbs" data-testid="breadcrumbs" aria-label="Possession trail"></nav>
     </header>
 
-    <section class="name-bars" aria-label="Players" aria-hidden="${compactLayout}">
+    <section class="name-bars" data-testid="name-bars" aria-label="Players"
+      aria-hidden="${compactLayout}">
       <div class="name-bar name-bar--attacker" data-name-role="ball_handler"></div>
       <div class="name-bar name-bar--defender" data-name-role="on_ball_defender"></div>
     </section>
@@ -138,7 +167,7 @@ app.innerHTML = `
     <aside class="matchup-panel" data-testid="matchup-panel" aria-hidden="true"></aside>
     <aside class="state-map" data-testid="state-map" aria-hidden="true"></aside>
 
-    <section class="decision-dock" aria-label="Current decisions">
+    <section class="decision-dock" data-testid="decision-dock" aria-label="Current decisions">
       <div class="decision-dock__heading">
         <div>
           <p class="eyebrow" data-decision-label></p>
@@ -716,6 +745,30 @@ if (e2eMode)
           ball: latestRenderFrame?.ball ?? null,
         }),
       ),
+    landmarks: () => {
+      if (scene === null || latestRenderFrame === null)
+        throw new Error("renderer landmarks are unavailable");
+      const labeled: Array<{ id: string; point: readonly [number, number, number] }> = [];
+      for (const [playerId, player] of Object.entries(latestRenderFrame.players)) {
+        for (const joint of LANDMARK_JOINTS) {
+          const [x, y, z] = player.joints[joint];
+          labeled.push({
+            id: `${playerId}.${joint}`,
+            point: [x, y, z + COURT_OFFSET_Z],
+          });
+        }
+      }
+      labeled.push({ id: "rim", point: RIM_WORLD });
+      const projected = scene.projectClient(labeled.map((entry) => entry.point));
+      return {
+        points: projected.map((point, index) => ({
+          id: labeled[index]!.id,
+          x: point.x,
+          y: point.y,
+          inFront: point.inFront,
+        })),
+      };
+    },
   };
 
 renderMatchup();
