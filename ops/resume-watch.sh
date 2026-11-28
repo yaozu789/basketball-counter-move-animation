@@ -21,14 +21,16 @@ codex_ok() {
   perl -e 'alarm shift; exec @ARGV or die' 90 "$CODEX" exec -m gpt-6-sol --skip-git-repo-check -s read-only -o "$TMP/out" "Reply with exactly: OK" </dev/null >/dev/null 2>&1
   grep -qx OK "$TMP/out" 2>/dev/null
 }
+epoch() { e=$(sed -n 's/^epoch: *//p' "$LOCK" 2>/dev/null); echo "${e:-0}"; }
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 send() { "$ORCA" orchestration send --to "$1" --type handoff --subject "$2" --body "$3" >> "$LOG" 2>&1; }
 
-# Send once per target; a target is marked only after Orca accepts it, so a failed send retries next run.
+# Send once per target per epoch; a target is marked only after Orca accepts it, so a
+# failed send retries next run, and a wake from an older epoch never blocks a new one.
 send_once() {
-  grep -qx "$1" "$SENT" 2>/dev/null && return 0
+  grep -qx "$1@$(epoch)" "$SENT" 2>/dev/null && return 0
   if send "$1" "$2" "$3"; then
-    echo "$1" >> "$SENT"
+    echo "$1@$(epoch)" >> "$SENT"
     return 0
   fi
   say "send to $1 failed; will retry"
@@ -56,14 +58,22 @@ if_cover_still() {
   rmdir "$guard"
   return $rc
 }
-epoch() { e=$(sed -n 's/^epoch: *//p' "$LOCK"); echo "${e:-0}"; }
 # Called under the guard: moving the epoch on makes any wake already sent to Cover 2 or the lead stale.
 bump_epoch() {
   next=$(($(epoch) + 1))
   { grep -v '^epoch:' "$LOCK"; echo "epoch: $next"; } > "$LOCK.tmp" && mv "$LOCK.tmp" "$LOCK"
 }
+# These run under the guard, so the epoch in each message is the one the claim will check.
+wake_lead() {
+  send_once "$1" "Claude is back; Codex is still out: take over" \
+    "Cover stopped when Codex ran out and Codex is still out. Take over with ops/claim.sh cover@$(epoch) coach orca_session_id:\$ORCA_AGENT_SESSION_ID; if it refuses, control moved and you ignore this. Then log it in HANDOFF.md, read HANDOFF.md, git log and open PRs, and continue."
+}
+wake_cover2() {
+  send_once bot:Cover2 "Claude and Codex are both out: take over" \
+    "Cover stopped when Codex ran out, and Claude is out too. Take over with ops/claim.sh cover@$(epoch) cover2 bot:Cover2; if it refuses, control moved and you ignore this."
+}
 wake_cover_and_ref() {
-  grep -qx bot:Cover "$SENT" 2>/dev/null || bump_epoch || return 1
+  grep -q '^bot:Cover@' "$SENT" 2>/dev/null || bump_epoch || return 1
   ok=0
   send_once bot:Cover "Codex is back: continue" \
     "Claude and Codex both ran out. Codex is back. Continue as Cover from HANDOFF.md and git log, only if .coordinator still says active: cover." || ok=1
@@ -74,7 +84,7 @@ wake_cover_and_ref() {
 }
 
 # A Ref wake still pending from the last recovery is retried whoever coordinates now.
-if [ -f "$FLAG" ] && grep -qx bot:Cover "$SENT" 2>/dev/null && ! grep -qx bot:Ref "$SENT"; then
+if [ -f "$FLAG" ] && grep -q '^bot:Cover@' "$SENT" 2>/dev/null && ! grep -q '^bot:Ref@' "$SENT"; then
   send_once bot:Ref "Codex is back: re-check open PRs" \
     "Reviews paused while Codex was out. Review any open PR waiting on you." && done_waking
   exit 0
@@ -103,13 +113,11 @@ fi
 LEAD=$(sed -n 's/^lead: *//p' "$LOCK")
 if [ -n "$LEAD" ] && claude_ok; then
   say "Claude back, Codex still out: waking the lead ($LEAD)"
-  if_cover_still send_once "$LEAD" "Claude is back; Codex is still out: take over" \
-    "Cover stopped when Codex ran out and Codex is still out. Take over with ops/claim.sh cover@$(epoch) coach orca_session_id:\$ORCA_AGENT_SESSION_ID; if it refuses, control moved and you ignore this. Then log it in HANDOFF.md, read HANDOFF.md, git log and open PRs, and continue." \
+  if_cover_still wake_lead "$LEAD" \
     && done_waking
   exit 0
 fi
 
 # Both still out: Cover 2 (Cursor) takes over until one of them is back.
-if_cover_still send_once bot:Cover2 "Claude and Codex are both out: take over" \
-  "Cover stopped when Codex ran out, and Claude is out too. Take over with ops/claim.sh cover@$(epoch) cover2 bot:Cover2; if it refuses, control moved and you ignore this."
+if_cover_still wake_cover2
 

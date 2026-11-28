@@ -46,7 +46,7 @@ reset; date > "$T/repo/.both-out"; touch "$T/codex_up"; run
 check "codex back: wakes Cover and Ref, clears flag" '[ "$(sends)" = "bot:Cover bot:Ref " ] && [ ! -f "$T/repo/.both-out" ]'
 
 reset; date > "$T/repo/.both-out"; touch "$T/codex_up" "$T/fail_bot_Ref"; run
-check "Ref send fails: flag kept, Cover marked sent" '[ -f "$T/repo/.both-out" ] && grep -qx bot:Cover "$T/repo/.resume-watch.sent" && [ "$(sends)" = "bot:Cover " ]'
+check "Ref send fails: flag kept, Cover marked sent" '[ -f "$T/repo/.both-out" ] && grep -q "^bot:Cover@" "$T/repo/.resume-watch.sent" && [ "$(sends)" = "bot:Cover " ]'
 rm -f "$T/fail_bot_Ref" "$T/sends"; run
 check "retry: only Ref is sent, then flag cleared" '[ "$(sends)" = "bot:Ref " ] && [ ! -f "$T/repo/.both-out" ]'
 
@@ -98,5 +98,14 @@ touch "$T/codex_up"; run
 check "Codex back: Cover woken, epoch moved on" 'grep -q bot:Cover "$T/sends" && grep -qx "epoch: 4" "$T/repo/.coordinator"'
 REPO="$T/repo" sh "$HERE/claim.sh" cover@3 cover2 bot:Cover2 2>/dev/null; rc=$?
 check "delayed Cover 2 claim refused" '[ "$rc" = 1 ] && grep -qx "active: cover" "$T/repo/.coordinator"'
+
+# Transient Codex recovery whose Cover wake fails, then both out again: a fresh Cover 2 wake at the new epoch.
+printf 'active: cover\nsession: bot:Cover\nepoch: 3\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
+reset; date > "$T/repo/.both-out"; run
+touch "$T/codex_up" "$T/fail_bot_Cover"; run
+rm -f "$T/codex_up" "$T/fail_bot_Cover"; run
+check "Cover 2 re-woken at the new epoch after a failed Cover wake" '[ "$(sends)" = "bot:Cover2 bot:Ref bot:Cover2 " ] && grep -q "claim.sh cover@4 cover2" "$T/bodies"'
+REPO="$T/repo" sh "$HERE/claim.sh" cover@4 cover2 bot:Cover2 >/dev/null 2>&1; rc=$?
+check "the new Cover 2 wake can claim" '[ "$rc" = 0 ] && grep -qx "active: cover2" "$T/repo/.coordinator"'
 
 [ "$fails" -eq 0 ] && echo "all resume-watch tests passed" || { echo "$fails failed"; exit 1; }
