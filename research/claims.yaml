@@ -477,10 +477,11 @@
 # ---------------------------------------------------------------- rules (B and C)
 
 - id: rc-nba-dribbler-contact
-  claim: NBA rules - a dribbler may not charge into a defender who has legal guarding position; if his path is blocked he must change direction, pass or shoot. Once his head and shoulders are past the defender, contact is on the defender
+  claim: NBA rules - a dribbler may not charge into a defender who has legal guarding position; if his path is blocked he must change direction, end his dribble, pass or shoot, and if he causes contact with a legally set defender it is an offensive foul
   sources:
-    - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-28, read: rulebook_text, note: "Rule 12B Section II(a)-(d) (p. 46); Comments on the Rules II.A.4 'The Dribble' (p. 66)" }
+    - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-28, read: rulebook_text, note: "Rule 12B Section II(a)-(c) (p. 46); Comments on the Rules II.A.4 'The Dribble' and II.C (p. 66)" }
   agreement: single_source
+  gap: "Rule 12B II(d) says who is responsible for illegal contact when the dribbler has room to get his head and shoulders ahead; it does not make contact the dribbler starts legal. Whether contact is a foul at all stays the official's call (incidental contact, Comments II.C)"
 
 # ---------------------------------------------------------------- offense (B and C)
 
@@ -526,7 +527,7 @@
     - { url: "https://betterbasketball.com/finishing-at-the-basket/", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Randy Brown, 'Conquering Contact', 2013: expect it, initiate it, play through, no flinch" }
     - { url: "https://coachingtoolbox.net/finishing-through-contact", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Brian Williams / Drew Hanlen, 2017: focus on scoring, not contorting for a foul (drill in a video, not read)" }
   agreement: consistent
-  tension: "Coaching says initiate contact, but under rc-nba-dribbler-contact a driver who runs into a defender with legal guarding position commits the foul. The brief's 'bump vs the wall if you're stronger' is legal only once his head and shoulders are past, or if the defender moves into his path"
+  tension: "Coaching says expect and even initiate contact, but under rc-nba-dribbler-contact a driver who causes contact with a defender in legal guarding position commits an offensive foul. No read source shows a legal way to bump a set defender; the brief's 'bump vs the wall if you're stronger' stays proposed"
 
 - id: rc-hesitation
   claim: Hesitation - slow down or freeze as if to stop or shoot, and when the defender relaxes, rises or freezes, explode past him
