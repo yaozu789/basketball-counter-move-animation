@@ -24,6 +24,69 @@ const neutral: Matchup = {
   strong_hand: { p1: "right" },
 };
 const edges = ["attacker_edge", "even", "defender_edge"] as const;
+const matchupVariants: Matchup[] = [
+  neutral,
+  ...(
+    ["quickness", "size_length", "strength", "strong_hand_handle", "weak_hand_handle"] as const
+  ).flatMap((trait) => [
+    { ...neutral, [trait]: "attacker_edge" } as Matchup,
+    { ...neutral, [trait]: "defender_edge" } as Matchup,
+  ]),
+];
+
+interface TwoMovePath {
+  readonly startState: string;
+  readonly intermediateState: string;
+  readonly initialMatchup: Matchup;
+  readonly changedMatchup: Matchup;
+  readonly firstMove: Move;
+  readonly firstOutcome: Outcome;
+  readonly secondMove: Move;
+  readonly secondOutcome: Outcome;
+}
+
+function findTwoMovePath(invalidateSecond: boolean): TwoMovePath {
+  const startState = [...kb.scenarios.values()][0]!.start_state;
+  for (const start of kb.states.values())
+    for (const initialMatchup of matchupVariants)
+      for (const changedMatchup of matchupVariants) {
+        if (initialMatchup === changedMatchup) continue;
+        for (const firstMove of offered(kb, start.id, initialMatchup)) {
+          if (!offered(kb, start.id, changedMatchup).some((move) => move.id === firstMove.id))
+            continue;
+          for (const firstOutcome of firstMove.outcomes) {
+            const intermediateState =
+              firstOutcome.next_state ?? (firstOutcome.reset === undefined ? null : startState);
+            if (intermediateState === null) continue;
+            const secondMoves = offered(kb, intermediateState, initialMatchup);
+            const changedSecondMoves = offered(kb, intermediateState, changedMatchup);
+            const hasLegalSecondMove = secondMoves.some((move) =>
+              changedSecondMoves.some((candidate) => candidate.id === move.id),
+            );
+            if (invalidateSecond ? hasLegalSecondMove : !hasLegalSecondMove) continue;
+            const secondMove = invalidateSecond
+              ? secondMoves.find(
+                  (move) => !changedSecondMoves.some((candidate) => candidate.id === move.id),
+                )
+              : secondMoves.find((move) =>
+                  changedSecondMoves.some((candidate) => candidate.id === move.id),
+                );
+            if (secondMove === undefined) continue;
+            return {
+              startState: start.id,
+              intermediateState,
+              initialMatchup,
+              changedMatchup,
+              firstMove,
+              firstOutcome,
+              secondMove,
+              secondOutcome: secondMove.outcomes[0]!,
+            };
+          }
+        }
+      }
+  throw new Error(`No ${invalidateSecond ? "invalidated" : "stable"} two-move path found`);
+}
 
 function matchingSession(predicate: (move: Move, outcome: Outcome) => boolean) {
   for (const state of kb.states.values()) {
@@ -156,6 +219,59 @@ describe("explorer session", () => {
     expect(branch.breadcrumbs[1]!.stateId).toBe(firstNode.stateId);
     expect(branch.breadcrumbs[2]!.moveId).toBe(replacement.id);
     expect(branch.breadcrumbs.at(-1)!.stateId).toBeDefined();
+  });
+
+  it("trims at an invalidated move and returns the legal prefix frame and offers", () => {
+    const path = findTwoMovePath(true);
+    const session = createExplorerSession(kb, {
+      stateId: path.startState,
+      matchup: path.initialMatchup,
+      seed: 5,
+    });
+    session.select(path.firstMove.id, { forcedOutcome: path.firstOutcome.key });
+    const firstResult = session.getSnapshot().playback!.result;
+    session.completePlayback();
+    session.select(path.secondMove.id, { forcedOutcome: path.secondOutcome.key });
+    session.completePlayback();
+
+    const changed = session.setMatchup(path.changedMatchup);
+    expect(changed.stateId).toBe(path.intermediateState);
+    expect(changed.breadcrumbs).toHaveLength(2);
+    expect(changed.breadcrumbs[1]!.moveId).toBe(path.firstMove.id);
+    expect(changed.breadcrumbs[1]!.outcomeKey).toBe(path.firstOutcome.key);
+    expect(changed.segments).toEqual(firstResult.segments);
+    expect(changed.frameTimeMs).toBe(firstResult.segments.at(-1)!.t1);
+    expect(changed.offered.map((move) => move.id)).toEqual(
+      offered(kb, path.intermediateState, path.changedMatchup).map((move) => move.id),
+    );
+  });
+
+  it("keeps legal recorded outcomes and does not restore an abandoned tail after rewind", () => {
+    const path = findTwoMovePath(false);
+    const session = createExplorerSession(kb, {
+      stateId: path.startState,
+      matchup: path.initialMatchup,
+      seed: 6,
+    });
+    session.select(path.firstMove.id, { forcedOutcome: path.firstOutcome.key });
+    session.completePlayback();
+    session.select(path.secondMove.id, { forcedOutcome: path.secondOutcome.key });
+    session.completePlayback();
+
+    const changed = session.setMatchup(path.changedMatchup);
+    expect(changed.breadcrumbs.map((crumb) => crumb.outcomeKey)).toEqual([
+      null,
+      path.firstOutcome.key,
+      path.secondOutcome.key,
+    ]);
+    expect(changed.stateId).toBe(changed.breadcrumbs[2]!.stateId);
+
+    const rewound = session.rewind(1);
+    expect(rewound.breadcrumbs).toHaveLength(2);
+    const afterMatchupChange = session.setMatchup(path.initialMatchup);
+    expect(afterMatchupChange.breadcrumbs).toHaveLength(2);
+    expect(afterMatchupChange.stateId).toBe(path.intermediateState);
+    expect(afterMatchupChange.breadcrumbs.at(-1)!.outcomeKey).toBe(path.firstOutcome.key);
   });
 
   it("recomputes available moves after a trait change using engine rules", () => {

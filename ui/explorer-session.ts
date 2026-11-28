@@ -140,6 +140,36 @@ export function createExplorerSession(kb: Kb, options: ExplorerSessionOptions): 
     };
   };
 
+  const replaySelectedPath = (nextMatchup: Matchup): void => {
+    const selectedPath = nodes.slice(0, cursor + 1);
+    const replayed = [selectedPath[0]!];
+    for (const saved of selectedPath.slice(1)) {
+      const previous = replayed.at(-1)!;
+      if (
+        previous.stateId === null ||
+        previous.terminal !== null ||
+        saved.moveId === null ||
+        saved.outcomeKey === null ||
+        !offered(kb, previous.stateId, nextMatchup).some((move) => move.id === saved.moveId)
+      )
+        break;
+
+      const result = step(kb, previous.stateId, saved.moveId, nextMatchup, {
+        forcedOutcome: saved.outcomeKey,
+      });
+      const target = result.next.state ?? ("reset" in result.next ? scenario.start_state : null);
+      replayed.push({
+        stateId: target,
+        terminal: "terminal" in result.next ? result.next.terminal : null,
+        moveId: saved.moveId,
+        outcomeKey: saved.outcomeKey,
+        result,
+      });
+    }
+    nodes.splice(0, nodes.length, ...replayed);
+    cursor = replayed.length - 1;
+  };
+
   return {
     getSnapshot: snapshot,
     select(moveId, selection = {}) {
@@ -192,6 +222,7 @@ export function createExplorerSession(kb: Kb, options: ExplorerSessionOptions): 
     setMatchup(nextMatchup) {
       matchup = nextMatchup;
       pending = null;
+      replaySelectedPath(nextMatchup);
       return snapshot();
     },
   };
