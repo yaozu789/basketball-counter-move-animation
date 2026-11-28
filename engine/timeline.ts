@@ -1,7 +1,15 @@
-import type { Move, Outcome, PlayerState, PoseSequence, Scenario, State } from "../schema/index.ts";
+import type {
+  Ball,
+  Move,
+  Outcome,
+  PlayerState,
+  PoseSequence,
+  Scenario,
+  State,
+} from "../schema/index.ts";
 import type { Kb } from "./load.ts";
 
-type Anchor = Pick<PlayerState, "spot" | "facing" | "stance">;
+type Anchor = PlayerState;
 type PoseKey = {
   t: number;
   pose: PoseSequence["tracks"]["ball_handler"]["keys"][number]["pose"];
@@ -16,17 +24,13 @@ export interface Segment {
   side: Move["side"];
   part: "attempt" | "resolution";
   tracks: Record<string, PoseKey[]>;
-  ball: BallKey[];
+  ballTrack: BallKey[];
   anchors: { start: Record<string, Anchor>; end: Record<string, Anchor> };
+  ball: { start: Ball; end: Ball };
 }
 
 function anchors(state: State): Record<string, Anchor> {
-  return Object.fromEntries(
-    Object.entries(state.players).map(([id, p]) => [
-      id,
-      { spot: p.spot, facing: p.facing, stance: p.stance },
-    ]),
-  );
+  return Object.fromEntries(Object.entries(state.players).map(([id, p]) => [id, { ...p }]));
 }
 
 function sequenceSegment(
@@ -60,8 +64,9 @@ function sequenceSegment(
     side: move.side,
     part,
     tracks,
-    ball,
+    ballTrack: ball,
     anchors: { start: anchors(start), end: anchors(end) },
+    ball: { start: { ...start.ball }, end: { ...end.ball } },
   };
 }
 
@@ -86,7 +91,7 @@ function settle(
       ];
     }),
   ) as Segment["tracks"];
-  const at = attempt.ball.at(-1)!.at;
+  const at = attempt.ballTrack.at(-1)!.at;
   return {
     t0,
     t1,
@@ -94,11 +99,12 @@ function settle(
     side: move.side,
     part: "resolution",
     tracks,
-    ball: [
+    ballTrack: [
       { t: t0, at },
       { t: t1, at },
     ],
     anchors: { start: anchors(start), end: anchors(end) },
+    ball: { start: { ...start.ball }, end: { ...end.ball } },
   };
 }
 

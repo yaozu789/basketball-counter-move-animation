@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type {
@@ -11,6 +12,7 @@ import type {
 } from "../../schema/index.ts";
 import { loadKb } from "../../tools/validate/load.ts";
 import { load } from "../../engine/load.ts";
+import { fromData } from "../../engine/from-data.ts";
 import { offered, resolveTier } from "../../engine/rules.ts";
 import { step } from "../../engine/step.ts";
 import type { Kb } from "../../engine/load.ts";
@@ -82,6 +84,11 @@ const kbs = [
   ...roots.map((root) => ({ name: root, kb: loadKb(resolve(root)).kb })),
   { name: "generated/kb.json", kb: load("generated/kb.json") },
 ];
+
+it("loads parsed JSON through the browser-safe entry point", () => {
+  const data: unknown = JSON.parse(readFileSync("generated/kb.json", "utf8"));
+  expect(fromData(data)).toEqual(load("generated/kb.json"));
+});
 
 function reachable(kb: Kb, matchup: (typeof matchups)[number]) {
   const seen = new Set<string>();
@@ -294,20 +301,19 @@ describe("steps, crawler and timeline invariants", () => {
               expect(attempt.t1).toBe(resolution.t0);
               expect(resolution.t1).toBeGreaterThan(resolution.t0);
               expect(attempt.anchors.end).toEqual(attempt.anchors.start);
-              expect(resolution.anchors.end).toEqual(
-                Object.fromEntries(
-                  Object.entries(kb.states.get(target)!.players).map(([pid, p]) => [
-                    pid,
-                    { spot: p.spot, facing: p.facing, stance: p.stance },
-                  ]),
-                ),
-              );
+              expect(attempt.anchors.start).toEqual(kb.states.get(id)!.players);
+              expect(attempt.ball.start).toEqual(kb.states.get(id)!.ball);
+              expect(attempt.ball.end).toEqual(kb.states.get(id)!.ball);
+              expect(resolution.anchors.start).toEqual(kb.states.get(id)!.players);
+              expect(resolution.ball.start).toEqual(kb.states.get(id)!.ball);
+              expect(resolution.anchors.end).toEqual(kb.states.get(target)!.players);
+              expect(resolution.ball.end).toEqual(kb.states.get(target)!.ball);
               for (const segment of result.segments) {
                 expect(kb.moves.get(segment.move)?.side).toBe(segment.side);
                 expect(Object.keys(segment.tracks).sort()).toEqual(
                   [...kb.scenarios.values()][0]!.players.map((p) => p.id).sort(),
                 );
-                for (const keys of [...Object.values(segment.tracks), segment.ball]) {
+                for (const keys of [...Object.values(segment.tracks), segment.ballTrack]) {
                   expect(keys[0]!.t).toBe(segment.t0);
                   expect(keys.at(-1)!.t).toBe(segment.t1);
                   for (let i = 1; i < keys.length; i++)
