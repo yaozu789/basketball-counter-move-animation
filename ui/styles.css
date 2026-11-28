@@ -145,7 +145,7 @@ button {
   position: absolute;
   z-index: 1;
   top: 18px;
-  left: 50%;
+  left: calc(50% - 32px);
   width: min(420px, 41vw);
   padding: 11px 14px;
   border: 1px solid var(--panel-line);
