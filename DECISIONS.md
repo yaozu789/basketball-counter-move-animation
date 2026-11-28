@@ -87,7 +87,7 @@ Y1–Y25 live in `IDEAS.md` and are not changed by anything below.
 
 | # | Decision | Why |
 | --- | --- | --- |
-| F-1 | Install with npm 11+ (`npm ci`). Node 24 in CI ships it; Node 22.18+ works locally | npm 10.9.8 crashes resolving vitest's optional peers (arborist `edgesOut` bug) |
+| F-1 | Install with npm 11+ (`npm ci`). Node 24 in CI ships it; Node 22.18+ works locally | npm 10.9.8 crashes resolving vitest's optional peers (arborist `edgesOut` bug). Regenerate the lockfile with `npm install --package-lock-only --cpu=wasm32`, then `npm ci`: a plain macOS install drops the `@emnapi/*` entries that Linux CI's `npm ci` requires |
 | F-2 | Keep `typescript-eslint` 8.72.2 and `eslint` 10.14.0 despite a moderate minimatch advisory; revisit 2026-12-11 | The fixed versions (8.74.0, 10.16.0) are under two weeks old. Dev-only lint globbing on our own files, no untrusted input |
 | F-3 | A defensive foul is `reset: defensive_foul` on an outcome, not a terminal; V08 counts it as bad for the defender | Implements Y-6 without losing "no sure things" for defender moves |
 | F-4 | Moves carry `legality: legal \| illegal` | Implements Y-10 |
