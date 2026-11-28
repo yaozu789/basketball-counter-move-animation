@@ -55,9 +55,25 @@ rm -f "$T/fail_orca_session_id_lead"; run
 check "retry: lead woken, flag cleared" '[ "$(sends)" = "orca_session_id:lead " ] && [ ! -f "$T/repo/.both-out" ]'
 
 reset; date > "$T/repo/.both-out"; run
-check "both still out: nothing sent, flag kept" '[ -z "$(sends)" ] && [ -f "$T/repo/.both-out" ]'
+check "both still out: Cover 2 woken, flag kept" '[ "$(sends)" = "bot:Cover2 " ] && [ -f "$T/repo/.both-out" ]'
 
 reset; date > "$T/repo/.both-out"; touch "$T/claude_up" "$T/codex_up"; run
 check "both back: Cover keeps control, lead not woken" '[ "$(sends)" = "bot:Cover bot:Ref " ]'
+
+reset; date > "$T/repo/.both-out"; touch "$T/codex_up" "$T/fail_bot_Ref"; run
+printf 'active: coach\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"; rm -f "$T/fail_bot_Ref" "$T/sends"; run
+check "pending Ref retried after Coach takes over" '[ "$(sends)" = "bot:Ref " ] && [ ! -f "$T/repo/.both-out" ]'
+
+printf 'active: cover\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
+reset; date > "$T/repo/.both-out"; touch "$T/fail_bot_Cover2"; run
+check "both out, Cover 2 send fails: flag kept" '[ -f "$T/repo/.both-out" ] && [ -z "$(sends)" ]'
+rm -f "$T/fail_bot_Cover2"; run; run
+check "retry: Cover 2 woken once" '[ "$(sends)" = "bot:Cover2 " ] && [ -f "$T/repo/.both-out" ]'
+touch "$T/codex_up"; run
+check "Cover 2 never took over, Codex back: Cover and Ref woken" '[ "$(sends)" = "bot:Cover2 bot:Cover bot:Ref " ] && [ ! -f "$T/repo/.both-out" ]'
+
+printf 'active: cover2\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
+reset; date > "$T/repo/.both-out"; touch "$T/claude_up" "$T/codex_up"; run
+check "Cover 2 coordinating: watcher leaves it to hand back" '[ -z "$(sends)" ]'
 
 [ "$fails" -eq 0 ] && echo "all resume-watch tests passed" || { echo "$fails failed"; exit 1; }

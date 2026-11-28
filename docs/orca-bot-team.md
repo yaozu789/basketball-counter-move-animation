@@ -1,6 +1,6 @@
 # Orca Team: Basketball Counter Engine
 
-Two Orca bots and three windows. Claude leads in a window, Cursor does the 3D and UI in a window, Codex builds the engine in a window, and the Cover bot (Codex) takes over everything Claude does when Claude is down, and the Ref bot (Codex) reviews and merges. A bot earns its place only by starting on its own; everything else is a window working from task cards. Everyone follows `docs/build-plan.md`, the Y list in `IDEAS.md`, and `DECISIONS.md`. None of them invent new plans.
+Three Orca bots and three windows. Claude leads in a window, Cursor does the 3D and UI in a window, Codex builds the engine in a window, and the Cover bot (Codex) takes over everything Claude does when Claude is down, and the Ref bot (Codex) reviews and merges. A bot earns its place only by starting on its own; everything else is a window working from task cards. Everyone follows `docs/build-plan.md`, the Y list in `IDEAS.md`, and `DECISIONS.md`. None of them invent new plans.
 
 Coach's rules live in `AGENTS.md`, which every Claude window loads through `CLAUDE.md`. Cover's instructions are its `SOUL.md`. Engine and Court windows start from the instructions below.
 
@@ -13,13 +13,14 @@ Coach's rules live in `AGENTS.md`, which every Claude window loads through `CLAU
 | Engine | Codex window, from task cards | Builds `engine/` and tests. Reviews Coach's knowledge and research claims | `engine/`, `tests/` | `IDEAS.md`, `knowledge/`, `render/` |
 | Court | Cursor window, from task cards | 3D scene, poses, UI | `render/`, `poses/`, `ui/` | `IDEAS.md`, `knowledge/`, `engine/` |
 | Ref | Codex bot | Reviews Claude PRs, merges every PR once its cross-model review passes, pushes the coordinator to the next task, sends Yao a daily summary | PR comments and labels, merges, messages | Code, `IDEAS.md` |
+| Cover 2 | Cursor bot | Woken by the resume watcher when Claude and Codex are both out. Coordinates with no Claude or Codex; opens PRs but never merges | Everything Coach writes, `.coordinator` | `IDEAS.md`, merges |
 
 ## Windows vs bots
 
 A bot is worth it only when something must start without Yao: an event or a schedule. Everything else is a window working from task cards, and anything that can be written as code is a CI check, not a bot.
 
 - **Windows:** Builder 1 (Claude, lead), Codex windows for engine work, Cursor windows for scene and UI
-- **Bots:** Cover (wakes when Claude fails), Ref (wakes when a PR opens or someone messages it, and once a day)
+- **Bots:** Cover (wakes when Claude fails), Ref (wakes when a PR opens or someone messages it, and once a day), Cover 2 (wakes when Claude and Codex are both out)
 
 ## Review and merge (Ref)
 
@@ -105,6 +106,23 @@ Coordinator: the session: line of .coordinator. Message it with orca orchestrati
 Daily: tell Yao what merged, screenshots to check, and what waits on him.
 ```
 
+### Cover 2 (Cursor bot, its SOUL.md)
+
+Pin a non-Claude model in the bot's settings (`gpt-5.6-sol-xhigh` or `composer-2.5`), never `auto`. It bills to the Cursor subscription, so it still runs when Claude and ChatGPT are both out. Its PRs wait for review: the reviewer must be another family, and Ref (Codex) and Builder 1 (Claude) are both down while it runs.
+
+```markdown
+You are Cover 2 (Cursor). The resume watcher wakes you when Claude and Codex are both out. Then you coordinate with no Claude or Codex. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read AGENTS.md and docs/orca-bot-team.md first.
+
+On wake: in .coordinator set "active: cover2" and "session: bot:Cover2" (keep the lead: line), log time and reason in HANDOFF.md, then read HANDOFF.md, git log and open PRs.
+
+While active:
+- Follow AGENTS.md like Coach: task cards, gates, never change IDEAS.md, ask Yao when a choice changes direction
+- Use only your pinned model. PRs say "Author: Cursor" and wait for Ref or Builder 1 to review once one is back. Never merge
+- Log everything in HANDOFF.md
+
+At each gate ping Claude, then Codex. First to answer gets control back: Claude: "active: coach", session from the lead: line, message it. Codex: "active: cover", message bot:Cover. Then delete .both-out and .resume-watch.sent, summarize in HANDOFF.md. WIP commits, never git stash.
+```
+
 ### Engine (Codex window, paste as its first message)
 
 ```markdown
@@ -143,10 +161,10 @@ Done on 2026-11-28. To redo it, the Cover bot must exist and this doc must be on
 
 Cover runs on Codex, so a Codex bot can't watch for this: when Codex is out, it can't run either. `ops/resume-watch.sh` is a plain script that launchd runs every 30 minutes (`ops/com.bce.resume-watch.plist`):
 
-1. While `.coordinator` says `active: coach`, it exits at once, with no model calls
+1. While `.coordinator` says `active: coach` or `active: cover2`, it exits at once, with no model calls (Cover 2 hands back itself, at a gate)
 2. While Cover coordinates, it pings Codex. Two failed pings write `.both-out`
-3. With `.both-out` set, each run pings Codex first. If Codex is back, Cover keeps control: it wakes Cover to continue and Ref to re-check open PRs. Only if Codex is still out and Claude answers does it wake the lead window on the `lead:` line of `.coordinator` to take over (the mid-step exception to the gate-only rule is waiting on Yao; PR #17)
-4. Wakes are retried until Orca accepts them: `.both-out` stays until every required send succeeds, and `.resume-watch.sent` records targets already woken so a partial delivery only resends the missing one. `npm run test:ops` (in `npm run check`) covers failed and partial sends
+3. With `.both-out` set, each run pings Codex first. If Codex is back, Cover keeps control: it wakes Cover to continue and Ref to re-check open PRs. Only if Codex is still out and Claude answers does it wake the lead window on the `lead:` line of `.coordinator` to take over mid-step. If both are still out, it wakes Cover 2 (Cursor), which coordinates until either is back. Both takeovers happen mid-step, because Cover stopped mid-step: the one exception to the gate-only rule (G-5)
+4. Wakes are retried until Orca accepts them: `.both-out` stays until every required send succeeds, and `.resume-watch.sent` records targets already woken so a partial delivery only resends the missing one. A Ref wake still pending is retried even after someone else takes control. `npm run test:ops` (in `npm run check`) covers failed and partial sends and Cover 2
 
 Cost: nothing while Claude is fine; one tiny Codex ping per run while Cover coordinates; one tiny ping of each while both are out. Log: `.resume-watch.log` in the main checkout.
 

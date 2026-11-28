@@ -1,6 +1,7 @@
 #!/bin/sh
 # Run every 30 minutes by launchd (ops/com.bce.resume-watch.plist).
-# If Claude and Codex have both run out, wake whichever comes back first.
+# If Claude and Codex have both run out, wake Cover 2 (Cursor), then whichever
+# of Codex or Claude comes back first.
 REPO=${REPO:-/Users/yaozuli/dev/basketball-counter-move-animation}
 CLAUDE=${CLAUDE:-/Users/yaozuli/.local/bin/claude}
 CODEX=${CODEX:-/Users/yaozuli/.local/bin/codex}
@@ -35,8 +36,15 @@ send_once() {
 }
 done_waking() { rm -f "$FLAG" "$SENT"; }
 
-# Claude is only out while Cover coordinates; otherwise there's nothing to watch.
-grep -q '^active: cover' "$LOCK" 2>/dev/null || exit 0
+# A Ref wake still pending from the last recovery is retried whoever coordinates now.
+if [ -f "$FLAG" ] && grep -qx bot:Cover "$SENT" 2>/dev/null && ! grep -qx bot:Ref "$SENT"; then
+  send_once bot:Ref "Codex is back: re-check open PRs" \
+    "Reviews paused while Codex was out. Review any open PR waiting on you." && done_waking
+  exit 0
+fi
+
+# Claude is only out while Cover coordinates. While Cover 2 coordinates, it hands back itself.
+grep -qx 'active: cover' "$LOCK" 2>/dev/null || exit 0
 
 if [ ! -f "$FLAG" ]; then
   # Cover runs on Codex: two failed probes mean both are out.
@@ -66,4 +74,10 @@ if [ -n "$LEAD" ] && claude_ok; then
   send_once "$LEAD" "Claude is back; Codex is still out: take over" \
     "Cover stopped when Codex ran out and Codex is still out. Take over: set .coordinator to active: coach with your session line, log it in HANDOFF.md, read HANDOFF.md, git log and open PRs, then continue." \
     && done_waking
+  exit 0
 fi
+
+# Both still out: Cover 2 (Cursor) takes over until one of them is back.
+send_once bot:Cover2 "Claude and Codex are both out: take over" \
+  "Cover stopped when Codex ran out, and Claude is out too. Take over as Cover 2 by your instructions."
+
