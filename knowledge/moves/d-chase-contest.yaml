@@ -1,0 +1,49 @@
+id: d-chase-contest
+type: move
+side: on_ball_defender
+name: Chase-down contest
+why: "You're behind him: get a hand on the ball from behind without fouling"
+explanation: Sprint on his outside shoulder and contest the ball from behind as he goes up.
+from_states: [w-rim-contest, w-far-side]
+counters: [o-far-side-finish, o-finish-at-rim]
+reads:
+  ball_handler: { eyes_on_rim: yes }
+mechanisms: [length]
+outcomes:
+  - key: contested
+    label: contested finish
+    terminal: finish_contested
+    likelihood:
+      base: even
+      shifts:
+        - when: { quickness: defender_edge }
+          step: 1
+  - key: open
+    label: he finishes clean
+    terminal: finish_open
+    likelihood:
+      base: even
+      shifts:
+        - when: { quickness: attacker_edge }
+          step: 1
+        - when: { size_length: defender_edge }
+          step: -1
+  - key: blocked
+    label: blocked
+    terminal: stop
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { size_length: defender_edge }
+          step: 1
+        - when: { size_length: attacker_edge }
+          step: -1
+  - key: foul
+    label: "foul, re-check"
+    reset: defensive_foul
+    likelihood: { base: unlikely }
+poses: ps-chase-contest
+level: rec
+verification:
+  status: proposed
+  claims: [rc-jrue-chase-down, rc-contest-vertical]

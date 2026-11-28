@@ -1,0 +1,31 @@
+id: w-far-side
+type: state
+label: Far-side finish
+description: Attacker shields the ball on the far side of his body away from the longer defender.
+decider: on_ball_defender
+window: decision
+level: rec
+players:
+  p1:
+    role: ball_handler
+    spot: rim
+    facing: basket
+    stance: airborne
+    strong_hand_shown: yes
+    weight: forward
+    shoulders_hips: turned_strong
+    momentum: toward_basket
+    eyes_on_rim: yes
+  p2:
+    role: on_ball_defender
+    spot: paint
+    facing: basket
+    stance: running
+    distance: arm
+    position: trailing
+    shade: square
+    weight: toes
+    hands: active
+    momentum: toward_basket
+    hips: turned
+ball: { holder: p1, status: gathering, hand: both, position: protected }

@@ -3,7 +3,7 @@ type: move
 side: ball_handler
 name: Rip through
 why: His hands are out and his weight is on his toes
-explanation: "Swing the ball low and hard across your body away from his hands, step past his lead foot, one dribble."
+explanation: "Swing the ball low and hard across your body away from his hands, step past his lead foot, and put the ball down before your pivot foot lifts."
 from_states: [w-defender-reaching]
 counters: [d-reach-at-jab]
 reads:
@@ -11,8 +11,8 @@ reads:
 mechanisms: [leverage]
 outcomes:
   - key: by
-    label: by him (slice 4)
-    terminal: not_modeled
+    label: by him
+    next_state: w-defender-beaten
     likelihood: { base: likely }
   - key: foul
     label: "he fouls, re-check"
@@ -30,4 +30,4 @@ poses: ps-rip-through
 level: rec
 verification:
   status: proposed
-  claims: [rc-rip-through]
+  claims: [rc-rip-through, rc-nba-gather-two-steps]

@@ -1,0 +1,38 @@
+id: o-floater
+type: move
+side: ball_handler
+name: Floater
+why: "He's longer and closing: get it up early over him"
+explanation: "Release a high, soft shot from a step or two out before he can get to the ball."
+from_states: [w-trailing]
+counters: [d-keep-sliding, d-turn-and-run]
+reads:
+  on_ball_defender: { position: trailing }
+matchup: { size_length: defender_edge }
+mechanisms: [length]
+outcomes:
+  - key: open
+    label: clean floater
+    terminal: shot_open
+    likelihood: { base: even }
+  - key: contested
+    label: contested floater
+    terminal: shot_contested
+    likelihood:
+      base: even
+      shifts:
+        - when: { quickness: defender_edge }
+          step: 1
+  - key: blocked
+    label: blocked
+    terminal: stop
+    likelihood:
+      base: rare
+      shifts:
+        - when: { size_length: defender_edge }
+          step: 1
+poses: ps-floater
+level: rec
+verification:
+  status: sourced
+  claims: [rc-floater-vs-length]

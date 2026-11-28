@@ -1,0 +1,21 @@
+id: ps-turn-and-run
+type: pose_sequence
+description: Defender opens his hips and sprints on a pursuit angle
+part: attempt
+beats: 4
+tracks:
+  ball_handler:
+    keys:
+      - beat: 0
+        pose: bh_dribble_drive
+      - beat: 4
+        pose: bh_dribble_drive
+  on_ball_defender:
+    keys:
+      - beat: 0
+        pose: df_stance_crowd_shade
+      - beat: 4
+        pose: df_open_and_run
+ball:
+  - beat: 0
+    at: dribble_weak

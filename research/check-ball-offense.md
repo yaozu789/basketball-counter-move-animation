@@ -23,7 +23,7 @@ We don't know yet what the framework says, and these notes don't guess. It's log
 - Jab and shoot if he backs off.
 - Jab and cross if he overcommits to the jab side.
 
-An overlong jab or a lost pivot lets him recover. **Rocker step** counters a defender sitting on the jab-and-go (`rc-rocker-step`, single source).
+An overlong jab or a lost pivot lets him recover. **Footwork (Yao, 2026-11-28):** you jab with the foot on the side you're jabbing toward (jab right, right foot), and the other foot stays down as the pivot. The jab foot never crosses over; that would be a cross step, a different move. **Rocker step** counters a defender sitting on the jab-and-go (`rc-rocker-step`, single source).
 
 **Shot fake.** It gets an eager defender off the floor; drive when his weight goes up (`rc-shot-fake-vs-riser`).
 
