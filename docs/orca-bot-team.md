@@ -145,7 +145,8 @@ Cover runs on Codex, so a Codex bot can't watch for this: when Codex is out, it 
 
 1. While `.coordinator` says `active: coach`, it exits at once, with no model calls
 2. While Cover coordinates, it pings Codex. Two failed pings write `.both-out`
-3. With `.both-out` set, each run pings Claude, then Codex. The first one back gets woken: Claude wakes the lead window on the `lead:` line of `.coordinator`, which takes over at once (Cover stopped mid-step, so there is no gate to wait for); Codex wakes Cover to continue and Ref to re-check open PRs
+3. With `.both-out` set, each run pings Codex first. If Codex is back, it wakes Cover to finish its own step, then Ref to re-check open PRs. Only if Codex is still out (so Cover can't be running) and Claude answers does it wake the lead window on the `lead:` line of `.coordinator`, which takes over mid-step: the one exception to "hand back at a gate"
+4. `.both-out` is cleared only after Orca accepts each wake; a rejected send retries on the next run
 
 Cost: nothing while Claude is fine; one tiny Codex ping per run while Cover coordinates; one tiny ping of each while both are out. Log: `.resume-watch.log` in the main checkout.
 

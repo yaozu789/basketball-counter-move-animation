@@ -34,17 +34,32 @@ if [ ! -f "$FLAG" ]; then
   exit 0
 fi
 
+# Codex first: Cover finishes its own step, so no mid-step handover.
+# The flag goes only once the wakes are accepted; a failed send retries next run.
+if codex_ok; then
+  if ! grep -q '^ref-pending' "$FLAG"; then
+    send bot:Cover "Codex is back: continue" \
+      "Claude and Codex both ran out. Codex is back first. Continue as Cover from HANDOFF.md and git log." || { say "Cover wake failed; retrying next run"; exit 0; }
+    echo ref-pending > "$FLAG"
+    say "Codex back first: Cover woken"
+  fi
+  send bot:Ref "Codex is back: re-check open PRs" \
+    "Reviews paused while Codex was out. Review any open PR waiting on you." || { say "Ref wake failed; retrying next run"; exit 0; }
+  rm -f "$FLAG"
+  say "Ref woken"
+  exit 0
+fi
+
+# Codex is still out, so Cover can't be running: the lead takes over mid-step.
+# Codex died again after Cover was woken: confirm, then treat as both out.
+if grep -q '^ref-pending' "$FLAG"; then
+  codex_ok && exit 0
+  date '+%F %T' > "$FLAG"
+fi
 LEAD=$(sed -n 's/^lead: *//p' "$LOCK")
 if [ -n "$LEAD" ] && claude_ok; then
-  rm -f "$FLAG"
-  say "Claude back first: waking the lead ($LEAD)"
   send "$LEAD" "Claude is back; Codex is still out: take over" \
-    "Cover stopped mid-step when Codex ran out. Take over now: set .coordinator to active: coach with your session line, read HANDOFF.md, git log and open PRs, then continue."
-elif codex_ok; then
+    "Cover stopped mid-step when Codex ran out and Codex is still out. Take over now: set .coordinator to active: coach with your session line, read HANDOFF.md, git log and open PRs, then continue." || { say "lead wake failed; retrying next run"; exit 0; }
   rm -f "$FLAG"
-  say "Codex back first: waking Cover and Ref"
-  send bot:Cover "Codex is back: continue" \
-    "Claude and Codex both ran out. Codex is back first. Continue as Cover from HANDOFF.md and git log."
-  send bot:Ref "Codex is back: re-check open PRs" \
-    "Reviews paused while Codex was out. Review any open PR waiting on you."
+  say "Claude back first: lead woken ($LEAD)"
 fi
