@@ -6,12 +6,16 @@
 # Exit 0: claimed. Exit 1: control is elsewhere (a stale message: ignore it). Exit 2: lock busy. Exit 3: write failed.
 REPO=${REPO:-/Users/yaozuli/dev/basketball-counter-move-animation}
 LOCK="$REPO/.coordinator"
-GUARD="$REPO/.coordinator.lock"
+GUARD="$REPO/.coordinator.guard"
 
-# One claim at a time, under the lock the resume watcher also uses.
 . "$(dirname "$0")/lock.sh"
-lock_acquire "$GUARD" || { echo "claim: .coordinator is busy" >&2; exit 2; }
-trap 'lock_release "$GUARD"' EXIT
+if [ "${1:-}" != --locked ]; then
+  lock_run "$GUARD" sh "$0" --locked "$@"
+  rc=$?
+  [ "$rc" -eq 75 ] && { echo "claim: .coordinator is busy" >&2; exit 2; }
+  exit "$rc"
+fi
+shift
 
 expected=${1%@*}
 want_epoch=""

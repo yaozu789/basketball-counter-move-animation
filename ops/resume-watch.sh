@@ -42,17 +42,11 @@ done_waking() { rm -f "$FLAG" "$SENT"; }
 # Run "$@" only if Cover still has control, holding the same guard as ops/claim.sh,
 # so a takeover during a probe can't be undone by a late wake.
 if_cover_still() {
-  guard="$REPO/.coordinator.lock"
-  lock_acquire "$guard" || { say "coordinator busy; retrying next run"; return 1; }
-  if grep -qx 'active: cover' "$LOCK"; then
-    "$@"
-    rc=$?
-  else
-    say "control moved during the probe; not sending"
-    rc=1
-  fi
-  lock_release "$guard"
-  return $rc
+  guard="$REPO/.coordinator.guard"
+  lock_run "$guard" sh "$0" --locked "$@"
+  rc=$?
+  [ "$rc" -eq 75 ] && { say "coordinator busy; retrying next run"; return 1; }
+  return "$rc"
 }
 # Called under the guard: moving the epoch on makes any wake already sent to Cover 2 or the lead stale.
 bump_epoch() {
@@ -78,6 +72,12 @@ wake_cover_and_ref() {
   [ "$ok" -eq 0 ] && done_waking
   return 0
 }
+
+if [ "${1:-}" = --locked ]; then
+  shift
+  if grep -qx 'active: cover' "$LOCK"; then "$@"; else say "control moved during the probe; not sending"; exit 1; fi
+  exit $?
+fi
 
 # A Ref wake still pending from the last recovery is retried whoever coordinates now.
 if [ -f "$FLAG" ] && grep -q '^bot:Cover@' "$SENT" 2>/dev/null && ! grep -q '^bot:Ref@' "$SENT"; then
