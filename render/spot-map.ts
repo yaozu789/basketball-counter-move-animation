@@ -39,6 +39,8 @@ const GAPS: Readonly<Record<string, number>> = {
   sag: 2.65,
 };
 
+const RIM = { x: SPOTS.rim![0], z: SPOTS.rim![1] };
+
 const snapshot = (anchor: Anchor): Snapshot => anchor as unknown as Snapshot;
 
 const yawToward = (fromX: number, fromZ: number, toX: number, toZ: number): number =>
@@ -46,8 +48,17 @@ const yawToward = (fromX: number, fromZ: number, toX: number, toZ: number): numb
 
 const facingYaw = (facing: string | undefined, x: number, z: number): number => {
   if (facing === "away") return Math.PI;
-  if (facing === "basket") return yawToward(x, z, 0, 0);
+  if (facing === "basket") return yawToward(x, z, RIM.x, RIM.z);
   return 0;
+};
+
+const towardRim = (x: number, z: number) => {
+  const dx = RIM.x - x;
+  const dz = RIM.z - z;
+  const length = Math.hypot(dx, dz);
+  // At the rim the attacker→basket axis is undefined; keep facing the baseline.
+  if (length < 0.05) return { x: 0, z: -1 };
+  return { x: dx / length, z: dz / length };
 };
 
 export const mapSpot = (anchor: Anchor): CourtAnchor => {
@@ -69,21 +80,26 @@ export const mapPlayers = (
       if (value.role !== "on_ball_defender" || handlerMapped === undefined) return [id, base];
 
       const gap = GAPS[value.distance ?? "arm"] ?? GAPS.arm!;
+      const forward = towardRim(handlerMapped.x, handlerMapped.z);
       const side = value.shade === "weak_side" ? -1 : value.shade === "strong_side" ? 1 : 0;
-      let dx = side * gap * 0.28;
-      let dz = gap;
+      const lateralX = -forward.z;
+      const lateralZ = forward.x;
+      // Square shade stays near the line; keep enough offset that pose lean during lerps stays clear.
+      const squareNudge = 0.72;
+      let along = gap;
+      let across = side === 0 ? squareNudge : side * gap * 0.28;
       if (value.position === "on_hip") {
-        dx = (side === 0 ? 1 : side) * gap * 0.72;
-        dz = gap * 0.38;
+        along = -gap * 0.18;
+        across = (side === 0 ? 1 : side) * gap * 0.85;
       } else if (value.position === "trailing") {
-        dx = side * gap * 0.32;
-        dz = gap;
+        along = -gap;
+        across = side === 0 ? squareNudge : side * gap * 0.28;
       } else if (value.position === "overrun") {
-        dx = (side === 0 ? 1 : side) * gap * 0.38;
-        dz = -gap * 0.78;
+        along = gap * 1.2;
+        across = side === 0 ? squareNudge : side * gap * 0.28;
       }
-      const x = handlerMapped.x + dx;
-      const z = handlerMapped.z + dz;
+      const x = handlerMapped.x + forward.x * along + lateralX * across;
+      const z = handlerMapped.z + forward.z * along + lateralZ * across;
       const yaw =
         value.facing === "ball_handler"
           ? yawToward(x, z, handlerMapped.x, handlerMapped.z)

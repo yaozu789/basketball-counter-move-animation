@@ -18,6 +18,14 @@ export interface RendererSnapshot {
 }
 
 const COURT_OFFSET_Z = -5.72;
+export const RIM_WORLD: readonly [number, number, number] = [0, 3.05, -5.72];
+const COURTSIDE_FOV = 32;
+const COURTSIDE_ASPECT = 16 / 9;
+const NARROW_VIEW_MAX_WIDTH = 820;
+// Mild desktop bias: clear overlays, keep rim in frame, leave some court around the pair.
+const DESKTOP_LOOK_DOWN = 0.45;
+const DESKTOP_CAM_LIFT = 0.18;
+const DESKTOP_FOV_BUMP = 5.5;
 
 const createBall = (): THREE.Group => {
   const group = new THREE.Group();
@@ -149,19 +157,67 @@ export class RendererScene {
     return this.snapshot;
   }
 
+  /** Project scene-space points into CSS pixels relative to the viewport. */
+  projectClient(
+    points: ReadonlyArray<readonly [number, number, number]>,
+  ): Array<{ readonly x: number; readonly y: number; readonly inFront: boolean }> {
+    const camera = this.cameraMode === "courtside" ? this.courtCamera : this.planCamera;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const vector = new THREE.Vector3();
+    return points.map(([x, y, z]) => {
+      vector.set(x, y, z).project(camera);
+      return {
+        x: rect.left + (vector.x * 0.5 + 0.5) * rect.width,
+        y: rect.top + (-vector.y * 0.5 + 0.5) * rect.height,
+        inFront: vector.z < 1,
+      };
+    });
+  }
+
   destroy(): void {
     this.clock.stop();
     window.removeEventListener("resize", this.resize);
     this.renderer.dispose();
   }
 
+  private placeCamera(value: RenderFrame): THREE.Camera {
+    const position =
+      this.cameraMode === "courtside" ? value.camera.courtside : value.camera.topdown;
+    const target =
+      this.cameraMode === "courtside" ? value.camera.courtsideTarget : value.camera.topdownTarget;
+    const camera = this.cameraMode === "courtside" ? this.courtCamera : this.planCamera;
+    const desktopCourtside =
+      this.cameraMode === "courtside" && this.host.clientWidth > NARROW_VIEW_MAX_WIDTH;
+    camera.position.set(
+      position[0],
+      position[1] + (desktopCourtside ? DESKTOP_CAM_LIFT : 0),
+      position[2] + COURT_OFFSET_Z,
+    );
+    camera.lookAt(
+      target[0],
+      target[1] - (desktopCourtside ? DESKTOP_LOOK_DOWN : 0),
+      target[2] + COURT_OFFSET_Z,
+    );
+    return camera;
+  }
+
   private readonly resize = (): void => {
     const width = Math.max(1, this.host.clientWidth);
     const height = Math.max(1, this.host.clientHeight);
+    const aspect = width / height;
     this.renderer.setSize(width, height, false);
-    this.courtCamera.aspect = width / height;
+    this.courtCamera.aspect = aspect;
+    if (width <= NARROW_VIEW_MAX_WIDTH) {
+      const horizontalFov =
+        2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(COURTSIDE_FOV) / 2) * COURTSIDE_ASPECT);
+      this.courtCamera.fov = THREE.MathUtils.radToDeg(
+        2 * Math.atan(Math.tan(horizontalFov / 2) / aspect),
+      );
+    } else {
+      this.courtCamera.fov = COURTSIDE_FOV + DESKTOP_FOV_BUMP;
+    }
     const halfHeight = 7.4;
-    const halfWidth = halfHeight * (width / height);
+    const halfWidth = Math.max(8.4, halfHeight * aspect);
     this.planCamera.left = -halfWidth;
     this.planCamera.right = halfWidth;
     this.planCamera.top = halfHeight;
@@ -183,13 +239,7 @@ export class RendererScene {
       value.ball.position[2] + COURT_OFFSET_Z,
     );
     this.ball.rotation.set(timeMs * 0.00045, timeMs * 0.0007, timeMs * 0.00022);
-    const position =
-      this.cameraMode === "courtside" ? value.camera.courtside : value.camera.topdown;
-    const target =
-      this.cameraMode === "courtside" ? value.camera.courtsideTarget : value.camera.topdownTarget;
-    const camera = this.cameraMode === "courtside" ? this.courtCamera : this.planCamera;
-    camera.position.set(position[0], position[1], position[2] + COURT_OFFSET_Z);
-    camera.lookAt(target[0], target[1], target[2] + COURT_OFFSET_Z);
+    const camera = this.placeCamera(value);
     this.renderer.render(this.scene, camera);
     this.snapshot = {
       timeMs,
