@@ -1323,7 +1323,7 @@ button {
 
 @media (max-width: 820px) {
   .explorer {
-    --dock-height: 225px;
+    --dock-height: 190px;
   }
 
   .explorer-header {
@@ -1416,11 +1416,11 @@ button {
   }
 
   .state-description {
-    margin-top: 5px;
+    display: none;
   }
 
   .choice-list {
-    min-height: 102px;
+    min-height: 86px;
   }
 
   .move-card {
