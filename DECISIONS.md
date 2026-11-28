@@ -95,7 +95,7 @@ Yao, 2026-11-27: "Q1–Q6 feel trivial, continue." **Every default below is acce
 | F-4 | Moves carry `legality: legal \| illegal` | Implements Y-10 |
 | F-5 | Claim sources may say `counts: false` with a note; V13 checks `agreement` against the count mechanically | Two links to one text, or a source that doesn't back the specific detail, shouldn't count twice |
 | F-6 | Schema errors (V01) stop the run; V11 owns moves with no conditions, V06 skips them | Each bad fixture must trip only its own validator |
-| F-7 | V18 (pose handoff) is warning-only until step 4, so it has no bad fixture yet | The brief makes it an error only after step 4 |
+| F-7 | V18 blocks any declared sequence pose ID missing from the production renderer vocabulary | The renderer owns pose definitions; validating the exported vocabulary keeps the handoff direct and fixture-independent |
 | F-8 | Coverage (V04, V05, V12, V15) runs on a preview of offered-moves and tier logic in `tools/validate/coverage.ts`, replaced by `engine/rules.ts` in step 3 | R4 needs the report from 1a; `engine/` belongs to Codex |
 | F-9 | The state map (`npm run map`) shows the default matchup only; trait sliders arrive in the step 5 UI | Avoids a third copy of the rules logic in the map page |
 | F-10 | `ui/main.ts` and `index.html` are placeholders so the build and e2e harness run; Cursor replaces them in step 5 | Step 1a must prove Vite and Playwright work |
