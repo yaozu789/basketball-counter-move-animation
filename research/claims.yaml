@@ -175,6 +175,7 @@
     - { url: "https://www.coachesclipboard.net/DefendWithoutFouling.html", kind: coaching_article, accessed: 2026-11-27, read: article_text }
     - { url: "https://mojo.sport/coachs-corner/common-defensive-fouls", kind: coaching_article, accessed: 2026-11-27, read: article_text }
     - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 36: don't lunge unless fairly sure of the steal" }
+    - { url: "https://tyxk.scnu.edu.cn/editer/doc/20068717245381513.pdf", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "added in the branch B/C pass. 李桦春, 体育学刊 9(3), 2002, sec 2.3(1): hand actions short and quick with a recovery (补偿能力); a swipe with no follow-up loses balance, fouls or lets him by" }
   agreement: consistent
 
 - id: rc-stay-between-man-basket
@@ -188,7 +189,8 @@
   claim: Against a quicker ball handler, give ground and stay in front rather than gamble and reach
   sources:
     - { url: "https://coachesinsider.com/mens-basketball/on-ball-defense-2", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "Lee Rose, Winning Basketball Fundamentals (Human Kinetics), 2021" }
-  agreement: single_source
+    - { url: "https://hooptactics.net/premium/player/defskilldevelopment/defdribbler.php", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "added in the branch B/C pass: build a cushion vs a quicker ball handler and back off instead of countering every move" }
+  agreement: consistent
   tension: "Supports the cushion half of the brief's 'anticipate' mode (Y17), but says not to gamble, while the brief's anticipate mode includes studied swipes. Y17 itself is unchanged; this is about how the mode is filled"
 
 - id: rc-no-bite-on-fakes
@@ -318,7 +320,8 @@
   claim: Against a longer or shot-blocking defender, finish with a high-arc floater from about 8 to 12 feet
   sources:
     - { url: "https://coachprincetonbasketball.com/basketball-moves", kind: coaching_article, accessed: 2026-11-27, read: article_text }
-  agreement: single_source
+    - { url: "https://coachesclipboard.net/newsletters/CCNewsLetter04102019.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "added in the branch B/C pass. Newsletter #158 (2019), 'Floater (Runner) finish': vs a tall defender waiting inside, from mid-lane to just inside the free-throw line, arc set by his height and reach" }
+  agreement: consistent
 
 - id: rc-nba-gather-two-steps
   claim: NBA travel rule - after the gather a dribbler may take two steps to stop, pass or shoot; a standing catch may pivot; the ball must leave the hand before the pivot foot lifts to start a dribble
@@ -337,3 +340,211 @@
   sources:
     - { url: "https://www.bilibili.com/video/BV1V73szMEoQ/", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "title '李坤十字进攻框架'; search listing only; agents cannot read Bilibili, captions optional" }
   agreement: unread
+
+# ================================================================ branches B and C
+# Research pass for branch B (defender sags) and branch C (defender balanced), 2026-11-28.
+# Notes: research/sag-defense.md (B) and research/balanced-defense.md (C).
+#
+# Shared source URLs (accessed 2026-11-28):
+#   CCCLOSE   https://coachesclipboard.net/DefenseCloseOutDrill.html
+#   CCTAFT    https://coachesclipboard.net/teaching-closeouts.html (Lee Taft)
+#   SPORTPLAN https://www.sportplan.net/drills/Basketball/trends/closeout-defence-smart-contesting-2025-05.jsp
+#   BBURGENCY https://betterbasketball.com/closing-out-with-urgency/
+#   CTCLOSE   https://coachingtoolbox.net/basketball-drills/basketball-drills-closeouts.html
+#   HOOPTAC   https://hooptactics.net/premium/player/defskilldevelopment/defdribbler.php
+#   LIHC      https://tyxk.scnu.edu.cn/editer/doc/20068717245381513.pdf (李桦春, 体育学刊 2002)
+#   DRDISH    https://blog.drdishbasketball.com/blow-past-your-defender
+#   CC158     https://coachesclipboard.net/newsletters/CCNewsLetter04102019.html
+
+# ---------------------------------------------------------------- defense (B and C)
+
+- id: rc-sag-by-threat
+  claim: Set your gap by what he does well - play an extra step off a poor shooter to take away the drive, and close the gap on a good shooter
+  sources:
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "tip 26: an extra step back vs a poor shooter, close the gap on a great one" }
+    - { url: "https://betterbasketball.com/closing-out-with-urgency/", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "know whether he is a shooter, a driver or a non-shooter; sag off non-shooters" }
+    - { url: "https://www.sportplan.net/drills/Basketball/trends/closeout-defence-smart-contesting-2025-05.jsp", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "assignment closeouts: stop short and sit on the drive vs a shaky shooter who drives" }
+    - { url: "https://tyxk.scnu.edu.cn/editer/doc/20068717245381513.pdf", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "李桦春, 体育学刊 2002, sec 2.3(2): guard the ball by his traits, deciding whether to defend the shot first (防投篮为主) or the drive first (防突破为主)" }
+    - { url: "https://www.dickssportinggoods.com/protips/sports-and-activities/basketball/basketball-101-common-defensive-strategies", kind: coaching_article, accessed: 2026-11-28, read: not_read, note: "HTTP 403 to agents; search snippet says loose man-to-man suits weak outside shooters and aggressive drivers" }
+    - { url: "https://www.openclass.chc.edu.tw/years/111/plans/50007/reviews/%E8%AA%B2%E7%A8%8B%E8%B3%87%E6%96%99.pdf", kind: coaching_article, accessed: 2026-11-28, read: not_read, note: "Changhua school course PDF on 壓迫式 vs 沉退式 man defense; login wall" }
+  agreement: consistent
+  gap: "Sources set the sag by his shooting. The brief also gates it on the attacker's quickness edge; that half rests on rc-cushion-vs-quicker. 'Still shade his strong hand' while sagging combines this with rc-force-weak-hand; no source says both at once"
+
+- id: rc-sag-protect-paint
+  claim: When you play off him, your job is the drive - keep the ball out of the middle and the paint, and give up the outside shot rather than the drive or a foul
+  sources:
+    - { url: "https://hooptactics.net/premium/player/defskilldevelopment/defdribbler.php", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "'Defending Against Dribble Penetration': protect the elbows and blocks, push to the sideline, cede the shot rather than foul" }
+    - { url: "https://www.sportplan.net/drills/Basketball/trends/closeout-defence-smart-contesting-2025-05.jsp", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "'short' call: stop about two feet shy and sit on the drive" }
+    - { url: "https://tyxk.scnu.edu.cn/editer/doc/20068717245381513.pdf", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "李桦春 2002, sec 2.3(2): vs the dribble, 放边堵中 (give the sideline, wall off the middle)" }
+  agreement: consistent
+
+- id: rc-closeout-controlled
+  claim: Close out under control - sprint most of the way, then short choppy steps with the hips low and a hand high, so you can contest the shot and still stop his first dribble
+  sources:
+    - { url: "https://coachesclipboard.net/DefenseCloseOutDrill.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "sprint low, choppy final steps to kill momentum; inside hand high, outside hand low" }
+    - { url: "https://coachesclipboard.net/newsletters/CCNewsLetter06122019.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, counts: false, note: "Newsletter #162 (James Gels, 2019): same closeout text as the drill page, same site" }
+    - { url: "https://coachesclipboard.net/teaching-closeouts.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Lee Taft: power steps, then gather steps; one hand high on the side you close toward" }
+    - { url: "https://coachesinsider.com/mens-basketball/on-ball-defense-2", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Lee Rose: 'close out under control', stay down so he can't penetrate, smaller steps and lower body" }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "tip 44: sprint two-thirds, then short choppy steps, low, weight back, one hand up" }
+    - { url: "https://www.sportplan.net/drills/Basketball/trends/closeout-defence-smart-contesting-2025-05.jsp", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "sprint two-thirds, chop the last third, vertical hand; crossing the feet is a fault" }
+    - { url: "https://coachingtoolbox.net/basketball-drills/basketball-drills-closeouts.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Brian Williams / Mike Neighbors, 2014: low hips guard the drive, high hands take the shot and pass" }
+    - { url: "https://www.breakthroughbasketball.com/defense/keys-close-outs", kind: coaching_article, accessed: 2026-11-28, read: not_read, note: "HTTP 403 to agents" }
+    - { url: "https://shop.humankinetics.com/blogs/excerpt/executing-the-close-out-technique", kind: coaching_article, accessed: 2026-11-28, read: not_read, note: "redirects to a page without the article body; search snippet is the same Lee Rose book" }
+  agreement: consistent
+  gap: "Which hand goes high varies: inside hand (Coach's Clipboard drill), the side you close toward (Taft), one or both by preference (Better Basketball). The brief only says 'a high hand'"
+
+- id: rc-closeout-fly-by
+  claim: Flying at the shooter, or leaving your feet on his shot fake, lets him drive right past you
+  sources:
+    - { url: "https://coachesclipboard.net/DefenseCloseOutDrill.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "flying out gets you beaten by a shot fake and drive, risks the foul, loses rebounding position" }
+    - { url: "https://coachesclipboard.net/teaching-closeouts.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "close out low and contest high late, so you don't jump on the shot fake" }
+    - { url: "https://www.sportplan.net/drills/Basketball/trends/closeout-defence-smart-contesting-2025-05.jsp", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "don't jump on a shot fake; small hop to the drive side, never forward" }
+    - { url: "https://coachesinsider.com/mens-basketball/on-ball-defense-2", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Lee Rose: stay down on the closeout so he can't penetrate" }
+  agreement: consistent
+
+- id: rc-closeout-depth
+  claim: Match the closeout to the shooter - long with a high hand vs a shooter who can't drive, short (stop a step or two shy and sit on the drive) vs a shaky shooter who drives, under control vs one who does both
+  sources:
+    - { url: "https://www.sportplan.net/drills/Basketball/trends/closeout-defence-smart-contesting-2025-05.jsp", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "'long', 'short' and 'mirror' calls. Figures on the page are unsourced; only the call logic is used" }
+    - { url: "https://coachingtoolbox.net/basketball-drills/basketball-drills-closeouts.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "tighter vs a shooter who can't score off the bounce, shorter vs one who drives off the catch (wording a little loose)" }
+    - { url: "https://betterbasketball.com/closing-out-with-urgency/", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "the closeout depends on shooter / shot-faker-driver / non-shooter" }
+  agreement: consistent
+  gap: "The long closeout accepts the drive because a help defender is behind; a 1v1 has none, so its blow-by outcome should weigh more. No source ties a hard closeout to the defender's quickness edge (brief B row 3); that trigger is our model. 'Stay home' is the short closeout here, not skipping it"
+
+- id: rc-wall-up
+  claim: Wall up on a driver - chest in front, both hands straight up, stay vertical and take the contact; don't swipe, reach or jump at him
+  sources:
+    - { url: "https://coachingbetterbball.blogspot.com/2010/04/walling-up-on-defense.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Dick Bennett's notes: both hands straight up, body on him, no jump; keep the feet moving" }
+    - { url: "https://pgcbasketball.com/?p=65023", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "TJ Rosene, PGC, 2025, '4D Post Defense', sec 2: hands high, legs loaded, absorb contact straight up, no swipe or jump" }
+    - { url: "https://coachingtoolbox.net/basketball-defense-walling-up-drill", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Mike Neighbors drill, 2013: hands kept back in drills so they stay up in games" }
+    - { url: "https://coachingtoolbox.net/basketball-drills/basketball-defense-beilein-walling-drill.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "walled layups: wall up and contest without fouling" }
+    - { url: "https://coachesinsider.com/mens-basketball/defensive-tunnel-drives-drill-with-chris-holtmann-ohio-state-univ", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Chris Holtmann drill description only (video not read): chest out, wall up the driver" }
+    - { url: "https://lockdowndefense.substack.com/p/walling-up-how-to-defend-without", kind: coaching_article, accessed: 2026-11-28, read: not_read, note: "paywalled after the intro" }
+    - { url: "https://nfhs.org/articles/how-its-coached-and-how-its-called-basketball-guarding/", kind: coaching_article, accessed: 2026-11-28, read: not_read, note: "HTTP 403 to agents" }
+  agreement: consistent
+  gap: "The sources teach walling up mostly for the paint and help defense; the primary on-ball defender in a 1v1 uses the same technique once he is beaten to the paint or meets the driver there"
+
+- id: rc-contest-floater-late
+  claim: Against the floater, stay back and contest late; stepping up early to block it gives up the layup behind you
+  sources:
+    - { url: "https://www.thescore.com/nba/news/1946131", kind: interview, accessed: 2026-11-28, read: article_text, note: "Joe Wolfond, theScore (about 2020): bigs Jarrett Allen and Ivica Zubac on staying back and contesting late vs the floater" }
+    - { url: "https://coachingtoolbox.net/?p=10507", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "don't leave the floor until the shooter does" }
+  agreement: consistent
+
+- id: rc-balanced-stance
+  claim: Keep a balanced stance - knees bent, weight centered and not leaning either way, ready to move in any direction
+  sources:
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "tip 4: fakes are meant to unbalance you; stay balanced" }
+    - { url: "https://hooptactics.net/premium/player/defskilldevelopment/defdribbler.php", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "'Basic Stance & Footwork': low, balanced, don't lean" }
+    - { url: "https://coachesinsider.com/mens-basketball/on-ball-defense-2", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Lee Rose: bent knees, balanced, ready to slide or run" }
+    - { url: "https://tyxk.scnu.edu.cn/editer/doc/20068717245381513.pdf", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "李桦春 2002, sec 2.3(1): keep the 防守姿势 so the body can move fast left, right, forward or back" }
+    - { url: "https://web.uvic.ca/~thopper/tactic/Units/amandaluc/Links/defending_with_picture.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "University of Victoria teaching cues: knees bent, feet shoulder width or wider, hands up, square" }
+  agreement: consistent
+
+- id: rc-slide-no-cross
+  claim: Stay in front by sliding your feet - lead with the foot on the side he is going, and never cross your feet
+  sources:
+    - { url: "https://web.uvic.ca/~thopper/tactic/Units/amandaluc/Links/defending_with_picture.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "'step and slide': lead foot toward the direction of travel, feet don't cross" }
+    - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "slide without crossing the feet, stay between him and the basket" }
+    - { url: "https://ctyeh.com/articles/3139?lang=zh", kind: coaching_article, accessed: 2026-11-28, read: article_text, counts: false, note: "篮球侧向移动 (2026): don't cross the feet while sliding. Anonymous article on a cycling-gear site; authorship and expertise unknown, so it doesn't count" }
+  agreement: consistent
+  gap: "This is how 'mirror his movement' is done in the sources; the word 'mirror' itself is Oliver Xu's (rc-oliver-mirror, unread)"
+
+- id: rc-watch-midsection
+  claim: Watch his chest or waist, not his eyes or the ball, so his fakes don't move you
+  sources:
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "tip 38" }
+    - { url: "https://www.breakthroughbasketball.com/defense/onball", kind: coaching_article, accessed: 2026-11-28, read: not_read, note: "HTTP 403 to agents; search snippet: watch the midsection, the ball goes where the body goes" }
+  agreement: single_source
+
+- id: rc-jab-stay-balanced
+  claim: On a jab or fake, stay balanced and give only a small drop step instead of reacting to every move; close back in when he resets
+  sources:
+    - { url: "https://hooptactics.net/premium/player/defskilldevelopment/defdribbler.php", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "'Defending Against Offensive Moves & Fakes': quick two-footed drop of about 12 inches on a jab, short hop back when he resets; build cushion instead of countering every move" }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "tip 4: fakes, jab steps included, aim to unbalance you; stay balanced" }
+  agreement: consistent
+  gap: "The 12-inch drop and the hop back are Hooptactics alone. 'Without opening his hips' (brief C row 3) is our wording; no source says it"
+
+- id: rc-learn-strong-hand
+  claim: Notice early which hand he dribbles with and learn his habits as you go, then turn him toward the side he doesn't want
+  sources:
+    - { url: "https://www.active.com/basketball/articles/defending-a-player-with-all-the-right-moves-2", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "'Discomfort': notice early which hand he dribbles with, force him weak unless the team defense says otherwise, learn his tendencies" }
+    - { url: "https://www.active.com/basketball/articles/defending-the-aggressive-attacker-9", kind: coaching_article, accessed: 2026-11-28, read: article_text, counts: false, note: "near-duplicate of the other ACTIVE.com article, same site" }
+    - { url: "https://www.thescore.com/nba/news/1946131", kind: interview, accessed: 2026-11-28, read: article_text, counts: false, note: "2017 Spurs sat on Harden's left hand: pre-game scouting, not an in-game read" }
+    - { url: "https://open.online.uga.edu/basketball/chapter/2-basketball-fundamentals-skills-and-techniques", kind: coaching_article, accessed: 2026-11-28, read: not_read, note: "HTTP 403 to agents; search snippet: a man defender needs to figure out his dominant hand" }
+  agreement: single_source
+
+# ---------------------------------------------------------------- rules (B and C)
+
+- id: rc-nba-dribbler-contact
+  claim: NBA rules - a dribbler may not charge into a defender who has legal guarding position; if his path is blocked he must change direction, end his dribble, pass or shoot, and if he causes contact with a legally set defender it is an offensive foul
+  sources:
+    - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-28, read: rulebook_text, note: "Rule 12B Section II(a)-(c) (p. 46); Comments on the Rules II.A.4 'The Dribble' and II.C (p. 66)" }
+  agreement: single_source
+  gap: "Rule 12B II(d) says who is responsible for illegal contact when the dribbler has room to get his head and shoulders ahead; it does not make contact the dribbler starts legal. Whether contact is a foul at all stays the official's call (incidental contact, Comments II.C)"
+
+# ---------------------------------------------------------------- offense (B and C)
+
+- id: rc-drive-vs-sag
+  claim: Against a defender who gives space, drive straight at him at speed so he has to commit, then change direction late or attack the foot he leaves
+  sources:
+    - { url: "https://us.humankinetics.com/blogs/excerpt/six-perimeter-moves-for-reading-the-defense", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Pete Newell and Swen Nater, Playing Big: front-pivot drives into the room a defender leaves" }
+    - { url: "https://blog.drdishbasketball.com/blow-past-your-defender", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Jefferson Mason, 2018, 'Utilize downhill momentum': go straight at him with a quick change of direction so he has to guess" }
+    - { url: "https://www.active.com/basketball/articles/driving-past-an-opponent-9", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "drive straight at a waiting defender, speed up in the last few feet, veer late" }
+    - { url: "https://blog.sina.com.cn/s/blog_531855a50102dsaj.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, counts: false, note: "李晓波 2011: make him lean or lose balance (时间差), then drive. Supports 'make him commit', not the downhill run, so it doesn't count here" }
+    - { url: "https://www.breakthroughbasketball.com/coaching/creating-downhill-drivers", kind: coaching_article, accessed: 2026-11-28, read: not_read, note: "HTTP 403 to agents" }
+  agreement: consistent
+
+- id: rc-attack-closeout-drive
+  claim: Drive past a closeout that comes in too fast to stop, attacking his high foot before he can set
+  sources:
+    - { url: "https://blog.drdishbasketball.com/blow-past-your-defender", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "attack a suspect closeout's high foot, sweep and go for the layup" }
+    - { url: "https://betterbasketball.com/attacking-a-sagging-defense/", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "2011: drive right away against a closeout ('add the extra action')" }
+    - { url: "https://coachesclipboard.net/DefenseCloseOutDrill.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, counts: false, note: "defense-side mirror (flying out gets driven past); already counted in rc-closeout-fly-by" }
+  agreement: consistent
+
+- id: rc-attack-closeout-pullup
+  claim: If the closeout is quick enough to bother the shot, take one dribble and pull up rather than shoot over it
+  sources:
+    - { url: "https://brianmccormick.substack.com/p/progressing-decision-making-shooting", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Brian McCormick (Hard2Guard), 2v2 section: prefers a one-dribble pull-up to a contested three vs a fast closeout" }
+    - { url: "https://blog.drdishbasketball.com/blow-past-your-defender", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "the sweep and go off the closeout sets up a one-dribble pull-up" }
+  agreement: consistent
+  gap: "Sources tie the pull-up to a fast closeout that can bother the shot, not to a controlled one. The brief's 'pull-up vs a controlled closeout' is our reading (a controlled closeout stops short, leaving room for one dribble) and stays proposed"
+
+- id: rc-floater-stop-short
+  claim: Against a defender set in front near the rim, stop short under control and go straight up into a high floater instead of driving into him
+  sources:
+    - { url: "https://coachesclipboard.net/newsletters/CCNewsLetter04102019.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Newsletter #158: stop short of the big defender, under control, to avoid the charge" }
+    - { url: "https://www.basketballforcoaches.com/?p=9440", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "floater guide: works vs drop coverage or a backpedaling defender; go up straight, drifting forward risks an offensive foul" }
+    - { url: "https://www.thescore.com/nba/news/1946131", kind: interview, accessed: 2026-11-28, read: article_text, note: "the floater as the answer to bigs who sag or drop; CJ McCollum and Mike Conley quoted on touch and release height" }
+    - { url: "https://sports.sina.cn/sportsevents/streetball2016/2018-07-24/detail-ihftenhz7807598.d.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, counts: false, note: "新浪体育 2018 (from 准者篮球训练营): floater as one finish after a jump step, chosen by where the defender is; not about a set defender" }
+    - { url: "https://ctyeh.com/articles/3163?lang=zh", kind: coaching_article, accessed: 2026-11-28, read: article_text, counts: false, note: "上篮 finishing (2026), sec 5: floater vs drop. Anonymous article on a cycling-gear site, so it doesn't count" }
+  agreement: consistent
+
+- id: rc-finish-through-contact
+  claim: Expect contact on the finish - keep your line and the shot going through it, don't flinch, and play to score rather than to draw the foul
+  sources:
+    - { url: "https://betterbasketball.com/finishing-at-the-basket/", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Randy Brown, 'Conquering Contact', 2013: expect it, initiate it, play through, no flinch" }
+    - { url: "https://coachingtoolbox.net/finishing-through-contact", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Brian Williams / Drew Hanlen, 2017: focus on scoring, not contorting for a foul (drill in a video, not read)" }
+  agreement: consistent
+  tension: "Coaching says expect and even initiate contact, but under rc-nba-dribbler-contact a driver who causes contact with a defender in legal guarding position commits an offensive foul. No read source shows a legal way to bump a set defender; the brief's 'bump vs the wall if you're stronger' stays proposed"
+
+- id: rc-hesitation
+  claim: Hesitation - slow down or freeze as if to stop or shoot, and when the defender relaxes, rises or freezes, explode past him
+  sources:
+    - { url: "https://coachingtoolbox.net/moves-on-the-move", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Joel Hueser drill, 2018: quiet stutter, begin to rise, explode once he freezes or loses balance" }
+    - { url: "https://coachprincetonbasketball.com/basketball-moves", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "#6 hesitation: a pause that freezes him, then explode" }
+    - { url: "https://www.coachesclipboard.net/Dribbling.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "hesitation ('rocker') dribble: the stop throws off his timing; open-court framing" }
+    - { url: "https://blog.drdishbasketball.com/blow-past-your-defender", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "'Change of pace': slow down, then explode out of his stance" }
+    - { url: "https://blog.sina.com.cn/s/blog_531855a50102dsaj.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "李晓波 2011, sec 5: 快慢相结合 (mix slow and fast) to beat the defender" }
+    - { url: "https://www.bilibili.com/video/av116349993029959/", kind: primary_video, accessed: 2026-11-28, read: not_read, note: "伍大侠篮球 '把奇怪动作练成无敌,让防守无法预判'; agents can't read Bilibili video" }
+    - { url: "https://www.rockstaracademy.com/blog/hesitation-basketball", kind: coaching_article, accessed: 2026-11-28, read: not_read, note: "HTTP 403 to agents" }
+  agreement: consistent
+
+- id: rc-probe-escalate
+  claim: When the defender doesn't react to your probe, escalate or counter - a longer jab to get your head and shoulders by, or a second move off the first
+  sources:
+    - { url: "https://us.humankinetics.com/blogs/excerpt/stationary-moves-are-a-key-offensive-skill", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Wootten: if he doesn't react, a longer step with the same foot, head and shoulders past, one dribble" }
+    - { url: "https://coachprincetonbasketball.com/basketball-moves", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "'Add a counter': a second action when he takes away the first" }
+    - { url: "https://coachingtoolbox.net/moves-on-the-move", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "practice a go-to move with its counter" }
+  agreement: consistent
