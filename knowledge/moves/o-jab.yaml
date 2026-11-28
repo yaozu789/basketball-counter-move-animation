@@ -3,7 +3,7 @@ type: move
 side: ball_handler
 name: Jab
 why: "He's set and balanced; make him show you something"
-explanation: "Short, hard jab toward his weak-side foot on a fixed pivot. Watch what his feet and hands do."
+explanation: "Short, hard jab toward his weak-side foot with the foot on that side; the other foot stays down as your pivot. Watch what his feet and hands do."
 from_states: [w-crowd-set]
 counters: [d-force-weak, d-stay-disciplined]
 reads:
