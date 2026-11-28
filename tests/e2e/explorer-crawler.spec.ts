@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { load } from "../../engine/load.ts";
@@ -407,7 +408,7 @@ test("crawler covers every reachable authored state, move and outcome witness", 
   }
   const flips = await verifyTraitFlips(page);
   const report = {
-    base: "4b862775a990e515cc6db478d81d891237fe3cf2",
+    testedRevision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
     algorithm:
       "union of reachable (state, move, outcome) edges; greedy matchup set cover; shortest BFS witnesses; UI clicks; breadcrumb rewind",
     edgeCount: allEdges.size,
