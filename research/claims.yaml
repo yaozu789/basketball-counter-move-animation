@@ -38,6 +38,7 @@
   sources:
     - { url: "https://www.ussportscamps.com/tips/basketball/3-tips-ball-defense", kind: coaching_article, accessed: 2026-11-27, read: article_text }
     - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 28: higher lead foot on the preferred side; only the other hand or a retreat dribble is left" }
+    - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "over-guard the strong side, slide without crossing feet, stay between him and the basket" }
     - { url: "https://nfhs.org/articles/how-its-coached-and-how-its-called-basketball-guarding/", kind: coaching_article, accessed: 2026-11-27, read: not_read, note: "HTTP 403 to agents" }
     - { url: "https://www.breakthroughbasketball.com/defense/onball", kind: coaching_article, accessed: 2026-11-27, read: not_read, note: "HTTP 403 to agents" }
   agreement: consistent
@@ -77,7 +78,7 @@
   sources:
     - { url: "https://www.theringer.com/nba/2020/6/17/21293838/top-5-nba-on-ball-defenders-kawhi-leonard", kind: profile, accessed: 2026-11-27, read: article_text, note: "writer's analysis, no coach quoted" }
     - { url: "https://africa.espn.com/nba/story/_/id/44872325/how-6-foot-4-guard-jrue-holiday-boston-celtics-became-one-most-feared-defenders-nba", kind: profile, accessed: 2026-11-27, read: article_text, note: "same story as the abc7ny link in the brief; hip attachment is the writer describing film" }
-    - { url: "https://www.youtube.com/watch?v=HgQMs_hbgOk", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "the original breakdown behind the summyt summary; captions pending from Yao" }
+    - { url: "https://www.youtube.com/watch?v=HgQMs_hbgOk", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "the original breakdown behind the summyt summary; agents cannot read YouTube, captions optional" }
   agreement: unread
 
 - id: rc-legal-guarding-position
@@ -105,7 +106,7 @@
   sources:
     - { url: "https://www.theringer.com/nba/2020/6/17/21293838/top-5-nba-on-ball-defenders-kawhi-leonard", kind: profile, accessed: 2026-11-27, read: article_text, note: "bumping drives along one step at a time" }
     - { url: "https://summyt.app/summaries/entertainment/jrue-holiday-lockdown-breakdown-HgQMs_hbgOk", kind: ai_summary, accessed: 2026-11-27, read: not_read, note: "HTTP 410 Gone; was the brief's only source for the hip check" }
-    - { url: "https://www.youtube.com/watch?v=HgQMs_hbgOk", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "captions pending" }
+    - { url: "https://www.youtube.com/watch?v=HgQMs_hbgOk", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "agents cannot read YouTube; captions optional" }
   agreement: conflicting
   conflict: "A defender-started hip check on a perimeter ball handler is illegal contact under Rule 12B I(b) (rc-nba-defender-contact-illegal). Question for Yao: model it as 'beat him to the spot and take his contact on the hip/chest' (legal), or keep it as a foul-risk move?"
 
@@ -117,12 +118,14 @@
   agreement: consistent
 
 - id: rc-jrue-same-side-steal
-  claim: Jrue Holiday wins the first dribble chest to chest so the ball comes up to arm height, then swipes it at the gather on the side he is dribbling
+  claim: Jrue Holiday's trademark on-ball steal comes with his inside hand, timed off a read of which way the driver is going
   sources:
+    - { url: "https://www.nbcsportsboston.com/nba/boston-celtics/jrue-holiday-steal-celtics-pacers-game-3/616050/", kind: interview, accessed: 2026-11-27, read: article_text, note: "NBC Sports Boston, 2024-05-26: coach Joe Mazzulla calls it a trademark inside-hand steal; Holiday says he read the drive and reacted" }
     - { url: "https://summyt.app/summaries/entertainment/jrue-holiday-lockdown-breakdown-HgQMs_hbgOk", kind: ai_summary, accessed: 2026-11-27, read: not_read, note: "HTTP 410 Gone" }
-    - { url: "https://www.youtube.com/watch?v=HgQMs_hbgOk", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "captions pending" }
+    - { url: "https://www.youtube.com/watch?v=HgQMs_hbgOk", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "agents cannot read YouTube; captions optional" }
     - { url: "https://africa.espn.com/nba/story/_/id/44872325/how-6-foot-4-guard-jrue-holiday-boston-celtics-became-one-most-feared-defenders-nba", kind: profile, accessed: 2026-11-27, read: article_text, note: "related but different: coach Charles Lee describes an off-hand swipe on drives while holding the driver's arm ('The Holiday'). The arm hold is illegal contact; not a model for the swipe" }
-  agreement: unread
+  agreement: single_source
+  gap: "The brief's mechanics (chest to chest first, then the swipe at the gather on the dribble side) come only from the dead AI summary and the unread video. The 'win the first dribble then swipe' part stays proposed"
 
 - id: rc-no-reach
   claim: Don't reach in - defend with your feet and body; reaching costs balance and position and causes more fouls and blow-bys than steals
@@ -131,6 +134,20 @@
     - { url: "https://mojo.sport/coachs-corner/common-defensive-fouls", kind: coaching_article, accessed: 2026-11-27, read: article_text }
     - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 36: don't lunge unless fairly sure of the steal" }
   agreement: consistent
+
+- id: rc-stay-between-man-basket
+  claim: Keep yourself between your man and the basket by moving your feet, not by reaching
+  sources:
+    - { url: "https://www.coachesclipboard.net/DefensiveTips.html", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+  agreement: single_source   # two pages from the same site count once
+
+- id: rc-cushion-vs-quicker
+  claim: Against a quicker ball handler, give ground and stay in front rather than gamble and reach
+  sources:
+    - { url: "https://coachesinsider.com/mens-basketball/on-ball-defense-2", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "Lee Rose, Winning Basketball Fundamentals (Human Kinetics), 2021" }
+  agreement: single_source
+  tension: "Supports the cushion half of the brief's 'anticipate' mode (Y17), but says not to gamble, while the brief's anticipate mode includes studied swipes. Y17 itself is unchanged; this is about how the mode is filled"
 
 - id: rc-no-bite-on-fakes
   claim: Stay on the floor on shot fakes; a defender who leaves his feet on a fake is beaten
@@ -151,8 +168,10 @@
 - id: rc-turn-and-run
   claim: Once the driver is past your hip, stop sliding, turn and sprint on an angle toward the rim to get back in his path
   sources:
+    - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'run with' drill: sprint to the hoop even when beaten, run with the ball instead of reaching" }
     - { url: "https://www.breakthroughbasketball.com/pdfs/11defensedrills.pdf", kind: coaching_article, accessed: 2026-11-27, read: not_read, note: "search snippet only ('turn and run'); Breakthrough returns 403 to agents" }
-  agreement: unread
+  agreement: single_source
+  gap: "The 'on an angle' part is in search snippets only (Coaching Toolbox 'beat to point'), not in a read page"
 
 - id: rc-jrue-chase-down
   claim: Jrue Holiday's recovery speed keeps him in plays after he is beaten, and he contests or blocks from behind
@@ -164,14 +183,14 @@
   claim: Oliver Xu treats defense as probability - angles and timing, being right more often than wrong, and taking steal risks he has studied instead of always playing safe
   sources:
     - { url: "https://www.linkedin.com/in/oliverxuu/", kind: profile, accessed: 2026-11-27, read: not_read, note: "LinkedIn blocks agents (HTTP 999); brief says the source is a post, the link is the profile page" }
-    - { url: "https://www.youtube.com/watch?v=xfQu5Yj5VjI", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "captions pending" }
+    - { url: "https://www.youtube.com/watch?v=xfQu5Yj5VjI", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "agents cannot read YouTube; captions optional" }
   agreement: unread
 
 - id: rc-oliver-mirror
   claim: Oliver Xu's on-ball key - mirror the attacker's movement, hand up to discourage the shot without fixating on one spot
   sources:
-    - { url: "https://www.youtube.com/watch?v=xfQu5Yj5VjI", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "captions pending; the brief cites his TikTok, no link given" }
-    - { url: "https://www.youtube.com/watch?v=gPVKHsBTBY0", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "captions pending" }
+    - { url: "https://www.youtube.com/watch?v=xfQu5Yj5VjI", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "agents cannot read YouTube, captions optional; the brief cites his TikTok, no link given" }
+    - { url: "https://www.youtube.com/watch?v=gPVKHsBTBY0", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "agents cannot read YouTube; captions optional" }
   agreement: unread
 
 # ---------------------------------------------------------------- offense
@@ -271,5 +290,5 @@
 - id: rc-shizi-jingong
   claim: "十字进攻 appears to be a named offense framework by a trainer called 李坤 (Li Kun), with drag-step and push-crossover moves among its parts. Content not read; meaning not yet known"
   sources:
-    - { url: "https://www.bilibili.com/video/BV1V73szMEoQ/", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "title '李坤十字进攻框架'; search listing only; captions pending from Yao" }
+    - { url: "https://www.bilibili.com/video/BV1V73szMEoQ/", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "title '李坤十字进攻框架'; search listing only; agents cannot read Bilibili, captions optional" }
   agreement: unread

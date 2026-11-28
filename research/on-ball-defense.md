@@ -13,9 +13,10 @@ Not read, and why:
 | NFHS "how it's coached and how it's called: guarding" | HTTP 403 to agents | `rc-force-weak-hand` still has 2 read sources |
 | Breakthrough Basketball (on-ball, force weak hand, hands guide, tip-from-behind, 11 drills PDF) | HTTP 403 to agents | `rc-turn-and-run` has no read source |
 | summyt.app Jrue summary | HTTP 410 Gone. It was an AI summary anyway | Jrue same-side steal and hip check have no countable source |
-| Original Jrue breakdown `youtube.com/watch?v=HgQMs_hbgOk` | Agents can't read YouTube | Captions pending from Yao |
+| Original Jrue breakdown `youtube.com/watch?v=HgQMs_hbgOk` | Agents can't read YouTube | Logged not read. Captions optional (Yao, 2026-11-27) |
+| Coconote notes/transcript of a Jrue defense video | Sign-up wall | Not used |
 | Oliver Xu: LinkedIn (HTTP 999), SCMP (403), nocapphysio (connection reset), Instagram, TikTok | Blocked | All Oliver Xu claims stay proposed |
-| Oliver Xu YouTube: `xfQu5Yj5VjI`, `gPVKHsBTBY0`, `80i1KSHfBTE` | Agents can't read YouTube | Captions pending from Yao |
+| Oliver Xu YouTube: `xfQu5Yj5VjI`, `gPVKHsBTBY0`, `80i1KSHfBTE` | Agents can't read YouTube | Logged not read. Captions optional |
 | FiveThirtyEight Jrue piece | URL now redirects to an unrelated page | Dropped |
 | Lockdown Defense "Walling up", BBall Playbook legal positioning and elite on-ball | Paywalled after the intro | Not used |
 
@@ -27,13 +28,15 @@ Not read, and why:
 
 **First dribble.** Coaching sources agree on stopping the ball early: win the first one or two dribbles in the space right in front of you, hips in front of his (`rc-win-first-dribble`). The Jrue-specific version (attached to the hip, steering the drive with his body, strength to play bigger) appears only in profile pieces so far (`rc-jrue-first-dribble`, proposed until the breakdown video's captions are read).
 
-**Swipes and reaching.** Coaches agree: don't reach, defend with feet and body (`rc-no-reach`). Go for the ball only when it's exposed, and swipe up with the palm up, not down (`rc-swipe-exposed-ball`). Jrue's same-side swipe at the gather (`rc-jrue-same-side-steal`) has no countable source yet: the summary is gone and the video isn't read. ESPN quotes coach Charles Lee describing a different Holiday move, an off-hand swipe while holding the driver's arm. The arm hold is illegal, so it is not a model for the swipe.
+**Swipes and reaching.** Coaches agree: don't reach, defend with feet and body (`rc-no-reach`). Go for the ball only when it's exposed, and swipe up with the palm up, not down (`rc-swipe-exposed-ball`). For Jrue's steal (`rc-jrue-same-side-steal`), the one countable source is an NBC Sports Boston story (2024). Coach Joe Mazzulla calls it a trademark steal "with his inside hand", and Holiday says he read where the driver was going and reacted. The brief's exact sequence (chest to chest first, then the swipe at the gather on the dribble side) came only from the dead summary, so that part stays proposed. ESPN quotes coach Charles Lee describing a different Holiday move, an off-hand swipe while holding the driver's arm. The arm hold is illegal, so it is not a model for the swipe.
 
 **Fakes and contests.** Stay down on shot fakes (`rc-no-bite-on-fakes`). Contest straight up with a high hand (`rc-contest-vertical`).
 
-**Beaten.** "Turn and run" on an angle when he's past your hip appears only in search snippets of blocked pages (`rc-turn-and-run`, unread). Jrue's chase-down recovery is from a fan film breakdown only (`rc-jrue-chase-down`).
+**Beaten.** Coach's Clipboard's "run with" drill says to sprint to the hoop even when beaten, and to run with the ball instead of reaching (`rc-turn-and-run`, single source). The "on an angle" detail is only in search snippets. Jrue's chase-down recovery comes from a fan film breakdown only (`rc-jrue-chase-down`).
 
-**Oliver Xu.** Nothing about Oliver Xu could be read. His LinkedIn, SCMP, trainer page and social posts are blocked. Search confirms he is a Hong Kong national-team guard and that his Klay Thompson clips went viral, but nothing about how he defends. `rc-oliver-studied-risk` and `rc-oliver-mirror` stay proposed until Yao pulls the captions.
+**Speed and cushion (Y17).** Lee Rose (*Winning Basketball Fundamentals*) says to give ground and stay in front of a quicker ball handler rather than gamble and reach (`rc-cushion-vs-quicker`). That backs the cushion half of the brief's "anticipate" mode. It argues against the studied swipes in that same mode, which is a content tension, not a Y17 change.
+
+**Oliver Xu.** Nothing about Oliver Xu could be read. His LinkedIn, SCMP, trainer page and social posts block agents, and searches only return stat pages (Hong Kong national-team guard, briefly at Rice). `rc-oliver-studied-risk` and `rc-oliver-mirror` stay proposed, with the videos logged as not read. The brief's Y17 "slower defender plays the odds" idea still has the coaching sources above behind it; it just isn't attributed to Oliver yet.
 
 ## NBA rules that change branch A
 
@@ -51,11 +54,11 @@ All from the 2026-27 Official NBA Playing Rules, read directly.
 | 1 | Crowd, overguard strong side, lead hand up | rc-force-weak-hand, rc-triple-threat-hands, rc-arms-length-gap | sourced (2+ read). Note: "crowd" is closer than the sources' arm's length |
 | 3 | Win the first dribble chest to chest, beat him to the spot | rc-win-first-dribble, rc-legal-guarding-position; rc-jrue-first-dribble | sourced (generic); Jrue version proposed |
 | 3 | Charge outcome | rc-legal-guarding-position, rc-nba-restricted-area-secondary-only | sourced (rulebook, single source). Condition needs fixing, see rules item 2 |
-| 3 | Same-side swipe at the gather | rc-swipe-exposed-ball; rc-jrue-same-side-steal, rc-oliver-studied-risk | generic part sourced; Jrue and Oliver parts proposed |
+| 3 | Same-side swipe at the gather | rc-swipe-exposed-ball, rc-jrue-same-side-steal; rc-oliver-studied-risk | swipe-when-exposed sourced; Jrue inside-hand steal single source; gather sequence and Oliver part proposed |
 | 3 | Hip check | rc-jrue-hip-check, rc-nba-defender-contact-illegal | proposed, conflicting with the rules. Question for Yao |
 | 3 | Reach (failure move) | rc-no-reach | sourced (3 read) |
 | 5a | Stay square on the spin, contest the pull-up high, no reaching | rc-contest-vertical, rc-no-reach, rc-stay-low | sourced |
-| 4b | Turn and sprint rim-side, stop sliding | rc-turn-and-run | proposed (no read source) |
+| 4b | Turn and sprint rim-side, stop sliding | rc-turn-and-run | single source, flagged |
 | 6b | Chase-down contest or go vertical at the rim | rc-contest-vertical; rc-jrue-chase-down | verticality sourced; chase-down proposed |
 
 ## Principles (Y23) seeded so far
@@ -66,11 +69,12 @@ All from the 2026-27 Official NBA Playing Rules, read directly.
 | Don't reach | rc-no-reach, rc-swipe-exposed-ball | sourced |
 | Stay low | rc-stay-low | sourced |
 | Don't bite on fakes (stay down) | rc-no-bite-on-fakes | sourced |
-| Stay between your man and the basket | none read | proposed |
+| Stay between your man and the basket | rc-stay-between-man-basket | single source, flagged |
 | See the ball / chin the ball / no false steps | none read | proposed; "no false steps" wasn't found as a phrase in any source |
 
 ## Questions for Yao
 
 1. **Hip check vs NBA Rule 12B I(b).** Model it as "beat him to the spot and take his contact" (legal), or keep a defender-started hip check as a foul-risk move with `defensive_foul` as a likely outcome?
 2. **Charge condition.** Change row 3 from "set outside the restricted area" to "set before he arrives, not moving toward him"? In a 1v1 the restricted area doesn't apply to the on-ball defender.
-3. **Captions.** The Jrue breakdown (`HgQMs_hbgOk`) and the three Oliver Xu videos carry every Jrue/Oliver-specific claim. If any can't be pulled, they stay proposed and show as draft.
+3. **Anticipate mode content (Y17 unchanged).** Lee Rose says to cushion a quicker player and not gamble, but the brief's anticipate mode also has studied swipes. Keep both, with the swipe's foul and beaten outcomes tiered higher when he's quicker? Or drop the swipe from anticipate mode?
+4. **Oliver Xu.** Nothing attributed to him could be read, so his claims ship as draft. If you know a readable post or interview, send it. Otherwise they stay draft.

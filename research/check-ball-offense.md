@@ -12,7 +12,7 @@ Not read: Breakthrough Basketball (rip-through basics, shooting tips, finishing 
 
 **Found, not yet read.** The only solid hit is a Bilibili video titled 李坤十字进攻框架 ("Li Kun's 十字进攻 framework"), `https://www.bilibili.com/video/BV1V73szMEoQ/`. Related titles in the same listing include 李坤拖曳步推球变向 (drag step, push crossover). So it looks like **a named offense framework from a trainer called 李坤**, not a common coaching term. Searches for the term itself only turned up the triangle offense and generic 交叉步突破 (crossover-step drive) lesson plans, which are unrelated.
 
-We don't know yet what the framework says, and these notes don't guess. It's logged as `rc-shizi-jingong` (unread). Next: Yao pulls the video's captions (command below), then we summarize it.
+We don't know yet what the framework says, and these notes don't guess. It's logged as `rc-shizi-jingong` (unread). Agents can't read Bilibili video. Captions are optional (Yao, 2026-11-27), so it stays a lead unless someone watches it.
 
 ## Findings by topic
 
