@@ -7,7 +7,7 @@ trap 'rm -rf "$T"' EXIT
 . "$HERE/lock.sh"
 LOCK="$T/guard"
 
-lock_run "$LOCK" sh -c 'echo entered >> "$1"; sleep 1' sh "$T/entered" &
+lock_run "$LOCK" sh -c 'echo entered >> "$1"; sleep 3' sh "$T/entered" &
 first=$!
 while [ ! -f "$T/entered" ]; do sleep 0.02; done
 if LOCK_WAIT=0.2 lock_run "$LOCK" sh -c 'echo entered >> "$1"' sh "$T/entered"; then

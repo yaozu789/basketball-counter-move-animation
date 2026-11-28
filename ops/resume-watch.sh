@@ -81,8 +81,12 @@ if [ -f "$FLAG" ] && grep -q '^bot:Cover@' "$SENT" 2>/dev/null && ! grep -q '^bo
   exit 0
 fi
 
-# Claude is only out while Cover coordinates; otherwise there's nothing to watch.
-grep -qx 'active: cover' "$LOCK" 2>/dev/null || exit 0
+# Claude is only out while Cover coordinates. Once someone else holds control (the lead
+# claimed after its wake), the recovery is over: clear its state.
+if ! grep -qx 'active: cover' "$LOCK" 2>/dev/null; then
+  done_waking
+  exit 0
+fi
 
 if [ ! -f "$FLAG" ]; then
   # Cover runs on Codex: two failed probes mean both are out.
@@ -104,7 +108,8 @@ fi
 LEAD=$(sed -n 's/^lead: *//p' "$LOCK")
 if [ -n "$LEAD" ] && claude_ok; then
   say "Claude back, Codex still out: waking the lead ($LEAD)"
-  if_cover_still wake_lead "$LEAD" \
-    && done_waking
+  # Keep .both-out until the lead actually claims: if Codex recovers first, Cover is
+  # woken and the epoch bump makes the lead's pending claim stale.
+  if_cover_still wake_lead "$LEAD"
   exit 0
 fi

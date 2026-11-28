@@ -53,7 +53,11 @@ check "retry: only Ref is sent, then flag cleared" '[ "$(sends)" = "bot:Ref " ] 
 reset; date > "$T/repo/.both-out"; touch "$T/claude_up" "$T/fail_orca_session_id_lead"; run
 check "Claude back, lead send fails: flag kept" '[ -f "$T/repo/.both-out" ] && [ -z "$(sends)" ]'
 rm -f "$T/fail_orca_session_id_lead"; run
-check "retry: lead woken, flag cleared" '[ "$(sends)" = "orca_session_id:lead " ] && [ ! -f "$T/repo/.both-out" ]'
+check "retry: lead woken, flag kept until it claims" '[ "$(sends)" = "orca_session_id:lead " ] && [ -f "$T/repo/.both-out" ]'
+run
+check "lead not woken twice while its claim is pending" '[ "$(sends)" = "orca_session_id:lead " ]'
+REPO="$T/repo" sh "$HERE/claim.sh" cover coach orca_session_id:lead >/dev/null 2>&1; run
+check "lead claimed: recovery state cleared" '[ ! -f "$T/repo/.both-out" ] && [ ! -f "$T/repo/.resume-watch.sent" ]'
 
 reset; date > "$T/repo/.both-out"; run
 check "both still out: nothing sent, flag kept" '[ -z "$(sends)" ] && [ -f "$T/repo/.both-out" ]'
@@ -99,5 +103,13 @@ rm -f "$T/codex_up" "$T/fail_bot_Cover"; touch "$T/claude_up"; run
 check "after a failed Cover wake, lead woken at the new epoch" '[ "$(sends)" = "bot:Ref orca_session_id:lead " ] && grep -q "claim.sh cover@4 coach" "$T/bodies"'
 REPO="$T/repo" sh "$HERE/claim.sh" cover@4 coach orca_session_id:lead >/dev/null 2>&1; rc=$?
 check "the new lead wake can claim" '[ "$rc" = 0 ] && grep -qx "active: coach" "$T/repo/.coordinator"'
+
+# Ref's sequence: the lead's wake is accepted but it hasn't claimed when Codex recovers.
+printf 'active: cover\nsession: bot:Cover\nepoch: 5\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
+reset; date > "$T/repo/.both-out"; touch "$T/claude_up"; run
+rm -f "$T/claude_up"; touch "$T/codex_up"; run
+check "Codex recovers before the lead claims: Cover and Ref woken, epoch bumped" '[ "$(sends)" = "orca_session_id:lead bot:Cover bot:Ref " ] && grep -qx "epoch: 6" "$T/repo/.coordinator"'
+REPO="$T/repo" sh "$HERE/claim.sh" cover@5 coach orca_session_id:lead >/dev/null 2>&1; rc=$?
+check "the lead's delayed claim is refused" '[ "$rc" = 1 ] && grep -qx "active: cover" "$T/repo/.coordinator"'
 
 [ "$fails" -eq 0 ] && echo "all resume-watch tests passed" || { echo "$fails failed"; exit 1; }
