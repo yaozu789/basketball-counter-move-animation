@@ -548,3 +548,17 @@
     - { url: "https://coachprincetonbasketball.com/basketball-moves", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "'Add a counter': a second action when he takes away the first" }
     - { url: "https://coachingtoolbox.net/moves-on-the-move", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "practice a go-to move with its counter" }
   agreement: consistent
+
+# ---------------------------------------------------------------- player profiles (Y26, Y27)
+# Notes in research/player-profiles.md. Data sources live in that note's tables, not here.
+# The two studies are logged as coaching_article: the schema has no study kind (the same choice as 李桦春 above).
+
+- id: rc-wingspan-blocks
+  claim: A longer wingspan goes with more blocks and lower opponent three-point shooting, but the link is moderate at best - length helps a defender, it doesn't decide the matchup alone
+  sources:
+    - { url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7601684", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "García-Rubio et al. 2020, IJERPH 17(20):7355, peer-reviewed: 1999-2018 combine vs rookie-season stats; frontcourt wingspan vs blocks r = 0.368, the only medium correlation" }
+    - { url: "https://sportsanalytics.studentorg.berkeley.edu/articles/hands_up.html", kind: coaching_article, accessed: 2026-11-28, read: article_text, note: "Berkeley Sports Analytics 2021, student blog, team level (30 teams, 2020-21): team wingspan significant only for blocks, opponent 3P% and defensive rebounding" }
+    - { url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7241640", kind: coaching_article, accessed: 2026-11-28, read: article_text, counts: false, note: "Lockie et al. 2020: cites a study of height, reach and wingspan vs NBA defensive metrics (r = 0.229-0.268); that study itself wasn't read" }
+    - { url: "https://vault.si.com/vault/2012/11/05/the-case-for-wingspan", kind: coaching_article, accessed: 2026-11-28, read: not_read, note: "HTTP 404" }
+  agreement: consistent
+  gap: "Neither read source measures contests or 1v1 outcomes directly; both are blocks and team-level defense. Size/length shifting a contest tier in a 1v1 is our model, not a measured result"
