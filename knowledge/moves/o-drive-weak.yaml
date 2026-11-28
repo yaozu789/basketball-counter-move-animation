@@ -3,7 +3,7 @@ type: move
 side: ball_handler
 name: Drive weak
 why: "He's sitting on your strong side; go where he sends you, fast"
-explanation: "Read his shade, then attack his weak-side hip with a hard first step, ball low and protected by your off arm."
+explanation: "Read his shade, then attack his weak-side hip with a hard first step, ball low and protected by your off arm. Push the ball out before your pivot foot lifts, or it's a travel."
 from_states: [w-crowd-set, w-crowd-overplayed]
 counters: [d-force-weak, d-stay-disciplined]
 reads:
@@ -38,4 +38,4 @@ poses: ps-drive-weak
 level: rec
 verification:
   status: sourced
-  claims: [rc-first-step, rc-read-before-attack]
+  claims: [rc-first-step, rc-read-before-attack, rc-nba-gather-two-steps]

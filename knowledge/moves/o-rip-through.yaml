@@ -3,7 +3,7 @@ type: move
 side: ball_handler
 name: Rip through
 why: His hands are out and his weight is on his toes
-explanation: "Swing the ball low and hard across your body away from his hands, step past his lead foot, one dribble."
+explanation: "Swing the ball low and hard across your body away from his hands, step past his lead foot, and put the ball down before your pivot foot lifts."
 from_states: [w-defender-reaching]
 counters: [d-reach-at-jab]
 reads:
@@ -30,4 +30,4 @@ poses: ps-rip-through
 level: rec
 verification:
   status: proposed
-  claims: [rc-rip-through]
+  claims: [rc-rip-through, rc-nba-gather-two-steps]

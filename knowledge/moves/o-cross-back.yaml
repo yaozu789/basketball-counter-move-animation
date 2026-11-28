@@ -3,7 +3,7 @@ type: move
 side: ball_handler
 name: Cross back
 why: "He's leaning hard on your strong side with his weight on his toes"
-explanation: "Show the weak side, then cross low back to your strong hand and get your shoulder past his lead hip."
+explanation: "Show the weak side, then cross low back to your strong hand and get your shoulder past his lead hip. The ball leaves your hand before your pivot foot comes up."
 from_states: [w-crowd-overplayed]
 counters: [d-force-weak]
 reads:
@@ -36,4 +36,4 @@ poses: ps-cross-back
 level: rec
 verification:
   status: sourced
-  claims: [rc-cross-vs-overplay, rc-force-weak-hand]
+  claims: [rc-cross-vs-overplay, rc-force-weak-hand, rc-nba-gather-two-steps]
