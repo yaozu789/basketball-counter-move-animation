@@ -22,10 +22,10 @@ export const RIM_WORLD: readonly [number, number, number] = [0, 3.05, -5.72];
 const COURTSIDE_FOV = 32;
 const COURTSIDE_ASPECT = 16 / 9;
 const NARROW_VIEW_MAX_WIDTH = 820;
-// Mild desktop bias: clear the dock while keeping the rim below the top chrome.
-const DESKTOP_LOOK_DOWN = 0.55;
-const DESKTOP_CAM_LIFT = 0.22;
-const DESKTOP_FOV_BUMP = 3;
+// Mild desktop bias: clear overlays, keep rim in frame, leave some court around the pair.
+const DESKTOP_LOOK_DOWN = 0.45;
+const DESKTOP_CAM_LIFT = 0.18;
+const DESKTOP_FOV_BUMP = 5.5;
 
 const createBall = (): THREE.Group => {
   const group = new THREE.Group();
