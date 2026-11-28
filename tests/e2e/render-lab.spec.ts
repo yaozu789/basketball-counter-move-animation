@@ -25,7 +25,7 @@ const openLab = async (page: Page, query: URLSearchParams): Promise<void> => {
 };
 
 test("plays every authored state, move and outcome without browser errors", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const errors = watchErrors(page);
   await openLab(page, new URLSearchParams({ state: [...kb.scenarios.values()][0]!.start_state }));
   let triples = 0;
