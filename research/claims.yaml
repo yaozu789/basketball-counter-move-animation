@@ -1,0 +1,321 @@
+# Research claims for branch A (crowd and force the weak hand), step R.
+# One entry per claim. Summaries are in our own words; nothing is copied.
+#
+# sources[].kind: primary_video | coaching_article | rulebook | interview | profile | ai_summary
+#   profile and ai_summary never count toward `sourced`.
+# sources[].read: what was actually read
+#   article_text  - the page body was fetched and read
+#   rulebook_text - the rule text itself was read (2026-27 NBA Official Playing Rules PDF)
+#   not_read      - link only; `note` says why. Never counts as evidence.
+# agreement:
+#   consistent    - 2+ read, countable sources say the same thing
+#   single_source - only 1 read, countable source (flagged in the report)
+#   conflicting   - read sources disagree, or a technique conflicts with the NBA rule text
+#   unread        - no countable source has been read yet (claim stays proposed)
+#
+# Shared source URLs (accessed 2026-11-27):
+#   USSC      https://www.ussportscamps.com/tips/basketball/3-tips-ball-defense
+#   BFC47     https://www.basketballforcoaches.com/basketball-defense-tips/
+#   PGC       https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games
+#   CCFOUL    https://www.coachesclipboard.net/DefendWithoutFouling.html
+#   MOJO      https://mojo.sport/coachs-corner/common-defensive-fouls
+#   NABC7     https://coachesinsider.com/womens-basketball/seven-rules-on-defending-the-dribble-drive-article-2/
+#   NBARULES  https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf
+#   NBACOMM   https://official.nba.com/comments-on-the-rules
+#   NBARA     https://official.nba.com/nba-rule-authority-restricted-area-and-verticality-plays/
+#   WOOTTEN   https://us.humankinetics.com/blogs/excerpt/stationary-moves-are-a-key-offensive-skill
+#   HYMAN     https://coachad.com/?p=36076
+#   NBPA      https://nbpa.com/grassroots/blog/jab-step-series-with-aaron-gordon
+#   PRINCETON https://coachprincetonbasketball.com/basketball-moves
+#   BFC1V1    https://www.basketballforcoaches.com/?p=8320
+#   BFC6      https://www.basketballforcoaches.com/?p=6810
+#   SINA      https://blog.sina.com.cn/s/blog_531855a50102dsaj.html
+
+# ---------------------------------------------------------------- defense
+
+- id: rc-force-weak-hand
+  claim: Overguard the ball handler's strong side so he has to go to his weak hand or retreat
+  sources:
+    - { url: "https://www.ussportscamps.com/tips/basketball/3-tips-ball-defense", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 28: overplay the preferred side; only the other hand or a retreat dribble is left" }
+    - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "over-guard the strong side, slide without crossing feet, stay between him and the basket" }
+    - { url: "https://nfhs.org/articles/how-its-coached-and-how-its-called-basketball-guarding/", kind: coaching_article, accessed: 2026-11-27, read: not_read, note: "HTTP 403 to agents" }
+    - { url: "https://www.breakthroughbasketball.com/defense/onball", kind: coaching_article, accessed: 2026-11-27, read: not_read, note: "HTTP 403 to agents" }
+  agreement: consistent
+
+
+- id: rc-force-weak-foot-cue
+  claim: Which foot to drop when overguarding the strong side
+  sources:
+    - { url: "https://www.ussportscamps.com/tips/basketball/3-tips-ball-defense", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "vs a right-hander: approach straight on, drop the right foot back, left hand up" }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 28: a higher lead foot on the preferred side (the opposite foot cue)" }
+  agreement: conflicting
+  conflict: "The two read sources give opposite foot cues; the brief uses 'drop the foot on that side'. Needs Yao or a third source (Codex spot-check, 2026-11-27)"
+
+- id: rc-triple-threat-hands
+  claim: Against a triple threat, keep a hand high above the ball to take away the shot, without leaving your feet
+  sources:
+    - { url: "https://www.ussportscamps.com/tips/basketball/3-tips-ball-defense", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "hand above the ball when it is below his midsection" }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 39" }
+    - { url: "https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'stick hand' high and active to take away the jumper" }
+  agreement: consistent
+
+- id: rc-low-hand-on-ball
+  claim: Keep the other hand low, below the ball, to tap or poke it loose
+  sources:
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 39: one hand traces the ball, the other below it" }
+  agreement: single_source
+
+- id: rc-reaction-gap
+  claim: Keep a gap off the ball handler that lets you read his first move without giving up a driving angle
+  sources:
+    - { url: "https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'reactionary gap'" }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 37 (gives the gap as about an arm's length)" }
+  agreement: consistent
+
+- id: rc-arms-length
+  claim: That gap is about one arm's length, fingertips just reaching him
+  sources:
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 37" }
+  agreement: single_source
+
+- id: rc-stay-low
+  claim: Stay low and wide in stance for the whole possession; standing tall or narrow costs balance and gets you beaten
+  sources:
+    - { url: "https://www.ussportscamps.com/tips/basketball/3-tips-ball-defense", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tips 4, 5, 35" }
+    - { url: "https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "standing too upright listed as a common error" }
+  agreement: consistent
+
+- id: rc-win-first-dribble
+  claim: Stop the ball early - pressure it and keep your hips in front of his so he can't get started
+  sources:
+    - { url: "https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'guard your yard'" }
+    - { url: "https://coachesinsider.com/womens-basketball/seven-rules-on-defending-the-dribble-drive-article-2/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "NABC / T.J. Otzelberger: constant ball pressure, hips in front, level him off" }
+  agreement: consistent
+
+- id: rc-first-two-dribbles
+  claim: Success on the ball means winning his first two dribbles, in about a six-foot box in front of you
+  sources:
+    - { url: "https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'guard your yard'" }
+  agreement: single_source
+
+- id: rc-jrue-first-dribble
+  claim: Jrue Holiday stays attached to the driver's hip and steers the drive with his body, one step at a time, using strength to play bigger than his size
+  sources:
+    - { url: "https://www.theringer.com/nba/2020/6/17/21293838/top-5-nba-on-ball-defenders-kawhi-leonard", kind: profile, accessed: 2026-11-27, read: article_text, note: "writer's analysis, no coach quoted" }
+    - { url: "https://africa.espn.com/nba/story/_/id/44872325/how-6-foot-4-guard-jrue-holiday-boston-celtics-became-one-most-feared-defenders-nba", kind: profile, accessed: 2026-11-27, read: article_text, note: "same story as the abc7ny link in the brief; hip attachment is the writer describing film" }
+    - { url: "https://www.youtube.com/watch?v=HgQMs_hbgOk", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "the original breakdown behind the summyt summary; agents cannot read YouTube, captions optional" }
+  agreement: unread
+
+- id: rc-legal-guarding-position
+  claim: Under NBA rules a defender may set a legal guarding position in the dribbler's path at any speed or distance; if the dribbler then runs into him it is an offensive foul. He may keep moving after setting it, but not toward the dribbler
+  sources:
+    - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-27, read: rulebook_text, note: "Comments on the Rules II.C Block-Charge; guarding-position comments near Rule 12B" }
+    - { url: "https://official.nba.com/comments-on-the-rules", kind: rulebook, accessed: 2026-11-27, read: article_text, note: "web copy of the same comments, section II.A.2 and II.C" }
+  agreement: single_source   # both links are the same NBA text, so they count once
+
+- id: rc-nba-restricted-area-secondary-only
+  claim: The NBA restricted-area arc (4 ft) only stops a charge for a secondary defender. The primary on-ball defender in a 1v1 can draw a charge inside it if he has legal guarding position
+  sources:
+    - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-27, read: rulebook_text, note: "Comments on the Rules II.C" }
+    - { url: "https://official.nba.com/nba-rule-authority-restricted-area-and-verticality-plays/", kind: rulebook, accessed: 2026-11-27, read: article_text, note: "2014 NBA Rule Authority page: official rule explanation, not rulebook text; distinct from the PDF" }
+  agreement: consistent
+
+- id: rc-nba-defender-contact-illegal
+  claim: NBA rules make contact initiated by the defender on a ball handler facing up on the perimeter illegal (hands, forearm, body check); forearm contact is only allowed in post / lower-defensive-box situations
+  sources:
+    - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-27, read: rulebook_text, note: "Rule 12B Section I(b) and its exceptions" }
+  agreement: single_source
+
+- id: rc-jrue-hip-check
+  claim: Jrue Holiday slides in and pins the driver's hips to knock him off his line
+  sources:
+    - { url: "https://www.theringer.com/nba/2020/6/17/21293838/top-5-nba-on-ball-defenders-kawhi-leonard", kind: profile, accessed: 2026-11-27, read: article_text, note: "bumping drives along one step at a time" }
+    - { url: "https://summyt.app/summaries/entertainment/jrue-holiday-lockdown-breakdown-HgQMs_hbgOk", kind: ai_summary, accessed: 2026-11-27, read: not_read, note: "HTTP 410 Gone; was the brief's only source for the hip check" }
+    - { url: "https://www.youtube.com/watch?v=HgQMs_hbgOk", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "agents cannot read YouTube; captions optional" }
+  agreement: conflicting
+  conflict: "A defender-started hip check on a perimeter ball handler is illegal contact under Rule 12B I(b) (rc-nba-defender-contact-illegal). Question for Yao: model it as 'beat him to the spot and take his contact on the hip/chest' (legal), or keep it as a foul-risk move?"
+
+- id: rc-swipe-exposed-ball
+  claim: Only go for the ball when it is exposed, and swipe up from below with the palm up rather than slapping down; lunging without a likely steal gets you beaten
+  sources:
+    - { url: "https://mojo.sport/coachs-corner/common-defensive-fouls", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "wait for the ball to be exposed" }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tips 36, 40" }
+  agreement: consistent
+
+- id: rc-jrue-same-side-steal
+  claim: Jrue Holiday's trademark on-ball steal comes with his inside hand, timed off a read of which way the driver is going
+  sources:
+    - { url: "https://www.nbcsportsboston.com/nba/boston-celtics/jrue-holiday-steal-celtics-pacers-game-3/616050/", kind: interview, accessed: 2026-11-27, read: article_text, note: "NBC Sports Boston, 2024-05-26: coach Joe Mazzulla calls it a trademark inside-hand steal; Holiday says he read the drive and reacted" }
+    - { url: "https://summyt.app/summaries/entertainment/jrue-holiday-lockdown-breakdown-HgQMs_hbgOk", kind: ai_summary, accessed: 2026-11-27, read: not_read, note: "HTTP 410 Gone" }
+    - { url: "https://www.youtube.com/watch?v=HgQMs_hbgOk", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "agents cannot read YouTube; captions optional" }
+    - { url: "https://africa.espn.com/nba/story/_/id/44872325/how-6-foot-4-guard-jrue-holiday-boston-celtics-became-one-most-feared-defenders-nba", kind: profile, accessed: 2026-11-27, read: article_text, note: "related but different: coach Charles Lee describes an off-hand swipe on drives while holding the driver's arm ('The Holiday'). The arm hold is illegal contact; not a model for the swipe" }
+  agreement: single_source
+  gap: "The brief's mechanics (chest to chest first, then the swipe at the gather on the dribble side) come only from the dead AI summary and the unread video. The 'win the first dribble then swipe' part stays proposed"
+
+- id: rc-no-reach
+  claim: Don't reach in - defend with your feet and body; reaching costs balance and position and causes more fouls and blow-bys than steals
+  sources:
+    - { url: "https://www.coachesclipboard.net/DefendWithoutFouling.html", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://mojo.sport/coachs-corner/common-defensive-fouls", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 36: don't lunge unless fairly sure of the steal" }
+  agreement: consistent
+
+- id: rc-stay-between-man-basket
+  claim: Keep yourself between your man and the basket by moving your feet, not by reaching
+  sources:
+    - { url: "https://www.coachesclipboard.net/DefensiveTips.html", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+  agreement: single_source   # two pages from the same site count once
+
+- id: rc-cushion-vs-quicker
+  claim: Against a quicker ball handler, give ground and stay in front rather than gamble and reach
+  sources:
+    - { url: "https://coachesinsider.com/mens-basketball/on-ball-defense-2", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "Lee Rose, Winning Basketball Fundamentals (Human Kinetics), 2021" }
+  agreement: single_source
+  tension: "Supports the cushion half of the brief's 'anticipate' mode (Y17), but says not to gamble, while the brief's anticipate mode includes studied swipes. Y17 itself is unchanged; this is about how the mode is filled"
+
+- id: rc-no-bite-on-fakes
+  claim: Stay on the floor on shot fakes; a defender who leaves his feet on a fake is beaten
+  sources:
+    - { url: "https://www.ussportscamps.com/tips/basketball/3-tips-ball-defense", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://www.coachesclipboard.net/DefendWithoutFouling.html", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tips 12, 41" }
+  agreement: consistent
+
+- id: rc-contest-vertical
+  claim: Contest a shot with a high hand while staying straight up; NBA verticality lets a defender jump straight up with arms up, but leaning in, jumping sideways or forward is a foul
+  sources:
+    - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-27, read: rulebook_text, note: "guarding comments: entitled to a vertical position" }
+    - { url: "https://official.nba.com/nba-rule-authority-restricted-area-and-verticality-plays/", kind: rulebook, accessed: 2026-11-27, read: article_text }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 41: hand in the face, stay on the ground vs jump shooters" }
+  agreement: consistent
+
+- id: rc-turn-and-run
+  claim: Once the driver is past you, stop sliding and sprint toward the rim with him instead of reaching
+  sources:
+    - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'run with' drill: sprint to the hoop even when beaten, run with the ball instead of reaching" }
+    - { url: "https://www.breakthroughbasketball.com/pdfs/11defensedrills.pdf", kind: coaching_article, accessed: 2026-11-27, read: not_read, note: "search snippet only ('turn and run'); Breakthrough returns 403 to agents" }
+  agreement: single_source
+  gap: "The brief's 'on a rim-side angle' detail has no read source (search snippets only); proposed"
+
+- id: rc-jrue-chase-down
+  claim: Jrue Holiday's recovery speed keeps him in plays after he is beaten, and he contests or blocks from behind
+  sources:
+    - { url: "https://mediumlights.substack.com/p/jrue-holidays-defense-against-the", kind: profile, accessed: 2026-11-27, read: article_text, note: "fan film breakdown (2021 playoffs)" }
+  agreement: unread
+
+- id: rc-oliver-studied-risk
+  claim: Oliver Xu treats defense as probability - angles and timing, being right more often than wrong, and taking steal risks he has studied instead of always playing safe
+  sources:
+    - { url: "https://www.linkedin.com/in/oliverxuu/", kind: profile, accessed: 2026-11-27, read: not_read, note: "LinkedIn blocks agents (HTTP 999); brief says the source is a post, the link is the profile page" }
+    - { url: "https://www.youtube.com/watch?v=xfQu5Yj5VjI", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "agents cannot read YouTube; captions optional" }
+  agreement: unread
+
+- id: rc-oliver-mirror
+  claim: Oliver Xu's on-ball key - mirror the attacker's movement, hand up to discourage the shot without fixating on one spot
+  sources:
+    - { url: "https://www.youtube.com/watch?v=xfQu5Yj5VjI", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "agents cannot read YouTube, captions optional; the brief cites his TikTok, no link given" }
+    - { url: "https://www.youtube.com/watch?v=gPVKHsBTBY0", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "agents cannot read YouTube; captions optional" }
+  agreement: unread
+
+# ---------------------------------------------------------------- offense
+
+- id: rc-read-before-attack
+  claim: Before attacking, read the defender's position, distance, feet, hands and weight; drive when he lunges, overcommits or loses balance
+  sources:
+    - { url: "https://blog.sina.com.cn/s/blog_531855a50102dsaj.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "抬头观察 / 时机" }
+    - { url: "https://nbpa.com/grassroots/blog/jab-step-series-with-aaron-gordon", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "read feet and hands: forcing you, tight, or giving space" }
+  agreement: consistent
+
+- id: rc-jab-series
+  claim: The jab is a short, hard step on a fixed pivot that makes the defender react; jab and go if he steps in or opens up, jab and shoot if he backs off, jab and cross if he overcommits to the jab side. An overlong jab lets him recover
+  sources:
+    - { url: "https://coachad.com/?p=36076", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://us.humankinetics.com/blogs/excerpt/stationary-moves-are-a-key-offensive-skill", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "Wootten, Coaching Basketball Successfully" }
+    - { url: "https://nbpa.com/grassroots/blog/jab-step-series-with-aaron-gordon", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+  agreement: consistent
+
+- id: rc-cross-vs-overplay
+  claim: When the defender slides or leans hard toward the jab or the overplayed side, cross back low the other way and put him on your hip
+  sources:
+    - { url: "https://coachad.com/?p=36076", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://us.humankinetics.com/blogs/excerpt/stationary-moves-are-a-key-offensive-skill", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+  agreement: consistent
+
+- id: rc-rocker-step
+  claim: Rocker step - jab, rock back without moving the pivot, then drive or pull up; it counters a defender who sits on the jab-and-go
+  sources:
+    - { url: "https://nbpa.com/grassroots/blog/jab-step-series-with-aaron-gordon", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+  agreement: single_source
+
+- id: rc-shot-fake-vs-riser
+  claim: A convincing shot fake gets an eager defender off the floor; drive when his weight goes up
+  sources:
+    - { url: "https://blog.sina.com.cn/s/blog_531855a50102dsaj.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "瞄篮 / 上举假动作" }
+    - { url: "https://coachprincetonbasketball.com/basketball-moves", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+  agreement: consistent
+
+- id: rc-first-step
+  claim: The first step decides the drive - get your head and shoulders past his, protect the ball with the off arm, and keep accelerating past his first recovery step
+  sources:
+    - { url: "https://blog.sina.com.cn/s/blog_531855a50102dsaj.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "转体探肩 / 加速" }
+    - { url: "https://us.humankinetics.com/blogs/excerpt/stationary-moves-are-a-key-offensive-skill", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+  agreement: consistent
+
+- id: rc-rip-through
+  claim: The rip through swings the ball low and hard across the body into a one-dribble drive, which also gets the ball away from a defender's hands
+  sources:
+    - { url: "https://www.ussportscamps.com/tips/basketball/nike-basketball-camp-rip-through-one-bounce-dribble-layup", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "drill only; does not tie it to reaching hands" }
+    - { url: "https://www.basketballforcoaches.com/?p=8320", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "pump and go into a rip through" }
+    - { url: "https://www.breakthroughbasketball.com/training/rip-through-basics", kind: coaching_article, accessed: 2026-11-27, read: not_read, note: "HTTP 403" }
+  agreement: consistent
+  gap: "No read source ties the rip through specifically to reaching hands; the brief's trigger ('his hands are reaching') stays proposed"
+
+- id: rc-spin-when-cut-off
+  claim: When the defender is on your hip and a crossover won't work, spin away from him with the ball kept tight
+  sources:
+    - { url: "https://coachprincetonbasketball.com/basketball-moves", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "gives the trigger: on your hip, crossover won't work" }
+    - { url: "https://www.basketballforcoaches.com/?p=6810", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "generic spin technique only, no trigger" }
+  agreement: single_source   # only one source gives the cut-off trigger
+
+- id: rc-pullup-vs-space
+  claim: Pull up for the jumper when the defender retreats or gives space to protect the rim
+  sources:
+    - { url: "https://coachprincetonbasketball.com/basketball-moves", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://nbpa.com/grassroots/blog/jab-step-series-with-aaron-gordon", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://us.humankinetics.com/blogs/excerpt/stationary-moves-are-a-key-offensive-skill", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+  agreement: consistent
+  gap: "Sources cover a defender giving space, not one who overruns; 'pull up if he overruns' (5b) stays proposed"
+
+- id: rc-retreat-reset
+  claim: When the drive is cut off, a retreat dribble backs out and resets the attack
+  sources:
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 28, defense side: the overplay leaves him the other hand or a retreat dribble" }
+    - { url: "https://www.coachesclipboard.net/ReadandReactOffenseNotes.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "free preview only: circle-reverse dribble as a reset after failed penetration" }
+  agreement: consistent
+
+- id: rc-floater-vs-length
+  claim: Against a longer or shot-blocking defender, finish with a high-arc floater from about 8 to 12 feet
+  sources:
+    - { url: "https://coachprincetonbasketball.com/basketball-moves", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+  agreement: single_source
+
+- id: rc-nba-gather-two-steps
+  claim: NBA travel rule - after the gather a dribbler may take two steps to stop, pass or shoot; a standing catch may pivot; the ball must leave the hand before the pivot foot lifts to start a dribble
+  sources:
+    - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-27, read: rulebook_text, note: "Rule 4 Section III (the gather), Rule 10 Section XIII (traveling)" }
+  agreement: single_source
+
+- id: rc-nba-carry
+  claim: NBA carry rule - a dribbler may not put a hand under the ball and carry it or bring it to a pause and keep dribbling
+  sources:
+    - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-27, read: rulebook_text, note: "Rule 10 Section II(d)" }
+  agreement: single_source
+
+- id: rc-shizi-jingong
+  claim: "十字进攻 appears to be a named offense framework by a trainer called 李坤 (Li Kun), with drag-step and push-crossover moves among its parts. Content not read; meaning not yet known"
+  sources:
+    - { url: "https://www.bilibili.com/video/BV1V73szMEoQ/", kind: primary_video, accessed: 2026-11-27, read: not_read, note: "title '李坤十字进攻框架'; search listing only; agents cannot read Bilibili, captions optional" }
+  agreement: unread
