@@ -35,3 +35,7 @@ In the repo, this list lives in `IDEAS.md`, protected by `CODEOWNERS` so only Ya
 | Y23 | Fundamentals are built in, like "hands down, man down" |
 | Y24 | Later scenarios: bully ball, small guarding big and how to steal |
 | Y25 | His ideas are labeled so agents can't change them |
+| Y26 | Player profiles: matchups against real players (e.g. Wembanyama, Giannis), so the app shows the odds of playing against NBA players. The odds should drop hard; that gap is the point |
+| Y27 | Custom figures: per-player body proportions (height, length) so a player's size shows on the figure. Ball-and-stick first; richer visuals later |
+| Y28 | A game mode, integrated later |
+| Y29 | Two versions: a private custom version for Yao (real players, richer visuals) and a public version with ball-and-stick figures only. Build first, check licensing later |
