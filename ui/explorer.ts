@@ -450,15 +450,26 @@ const renderState = (): void => {
 };
 
 const updateMatchup = (next: Matchup): void => {
+  if (scene === null) return;
   matchup = next;
   pendingMove = null;
+  forcedOutcome = null;
   animationPending = false;
   explorer = session.setMatchup(next);
+  matchup = explorer.matchup;
+  terminal = explorer.terminal;
+  currentStateId =
+    explorer.stateId ??
+    [...explorer.breadcrumbs].reverse().find((entry) => entry.stateId !== null)?.stateId ??
+    scenario.start_state;
+  perspective = kb.states.get(currentStateId)!.decider;
+  currentSegments = explorer.segments ?? initialSegments;
+  lastResult = explorer.breadcrumbs.at(-1)?.label ?? "";
+  scene.setTimeline(currentSegments, false);
+  scene.seek(explorer.frameTimeMs);
   app.dataset.animationState = "idle";
   renderMatchup();
-  renderChoices();
-  renderReads();
-  renderNameBars();
+  renderState();
 };
 
 const finishTransition = (): void => {
