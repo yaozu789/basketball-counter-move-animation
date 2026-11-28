@@ -61,9 +61,10 @@ export interface BallFrame {
 }
 
 export interface CameraInputs {
-  readonly target: Vec3Tuple;
   readonly courtside: Vec3Tuple;
+  readonly courtsideTarget: Vec3Tuple;
   readonly topdown: Vec3Tuple;
+  readonly topdownTarget: Vec3Tuple;
 }
 
 export interface RenderFrame {
@@ -77,6 +78,7 @@ export interface RenderFrame {
 const ARM_LENGTHS: readonly [number, number] = [0.35, 0.35];
 const LEG_LENGTHS: readonly [number, number] = [0.48, 0.48];
 const ZERO: Vec3Tuple = [0, 0, 0];
+const DRIBBLE_RELEASE_FRACTION = 0.24;
 
 const add = (a: Vec3Tuple, b: Vec3Tuple): Vec3Tuple => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const subtract = (a: Vec3Tuple, b: Vec3Tuple): Vec3Tuple => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -384,11 +386,35 @@ const ballFrame = (
   players: Readonly<Record<string, PlayerFrame>>,
 ): BallFrame => {
   const keys = segmentBallTrack(segment);
-  const at = activeBallKey(keys, t)?.at ?? "held_both";
   const snapshots = segmentBallSnapshots(segment);
   const snapshot = progress < 0.5 ? snapshots?.start : snapshots?.end;
   const holder = snapshot?.holder ?? Object.keys(players)[0]!;
   const player = players[holder] ?? Object.values(players)[0]!;
+  const authoredAt = activeBallKey(keys, t)?.at ?? "held_both";
+  const targetPose = segment.tracks[holder]?.at(-1)?.pose;
+  const authoredDribble = authoredAt.startsWith("dribble_") || authoredAt.startsWith("cross_to_");
+  const ripThrough = targetPose === "bh_rip_through";
+  const startsDribble =
+    segment.part === "attempt" &&
+    segment.ball.start.status === "triple_threat" &&
+    (authoredDribble || ripThrough);
+  const heldAt =
+    segment.ball.start.hand === "both"
+      ? "held_both"
+      : segment.ball.start.hand === "weak"
+        ? "held_weak"
+        : "held_strong";
+  const releaseProgress = startsDribble
+    ? clamp01((progress - DRIBBLE_RELEASE_FRACTION) / (1 - DRIBBLE_RELEASE_FRACTION))
+    : progress;
+  const continuesRipDribble =
+    segment.part === "resolution" && ripThrough && segment.ball.end.status === "live_dribble";
+  const at =
+    startsDribble && progress < DRIBBLE_RELEASE_FRACTION
+      ? heldAt
+      : ripThrough && (startsDribble || continuesRipDribble)
+        ? "dribble_weak"
+        : authoredAt;
   const left = player.joints.leftWrist;
   const right = player.joints.rightWrist;
   const hand = at.includes("weak") ? left : right;
@@ -410,7 +436,9 @@ const ballFrame = (
     return { position: add(hand, readOffset), mode: "hand", at, holder };
   }
   if (at.startsWith("dribble_")) {
-    const cycle = ((t - segment.t0) / 360) * Math.PI * 2;
+    const cycle = startsDribble
+      ? releaseProgress * Math.PI * 2
+      : ((t - segment.t0) / 360) * Math.PI * 2;
     return {
       position: [
         hand[0],
@@ -427,9 +455,9 @@ const ballFrame = (
     const from = at.endsWith("strong") ? left : right;
     return {
       position: [
-        mix(from[0], toward[0], progress),
-        0.16 + Math.abs(progress - 0.5) * 0.9,
-        mix(from[2], toward[2], progress) - 0.12,
+        mix(from[0], toward[0], releaseProgress),
+        0.16 + Math.abs(releaseProgress - 0.5) * 0.9,
+        mix(from[2], toward[2], releaseProgress) - 0.12,
       ],
       mode: "dribble",
       at,
@@ -518,23 +546,16 @@ export const frame = (segments: readonly Segment[], t: number): RenderFrame => {
     };
   }
 
-  const roots = Object.values(players).map((player) => player.root);
-  const center =
-    roots.length === 0
-      ? ZERO
-      : scale(
-          roots.reduce<Vec3Tuple>((sum, root) => add(sum, root), ZERO),
-          1 / roots.length,
-        );
   return {
     t: time,
     segmentIndex: selected.index,
     players,
     ball: ballFrame(segment, time, progress, players),
     camera: {
-      target: [center[0], 1.05, center[2] - 0.8],
-      courtside: [9.35, 2.12, 10.62],
+      courtside: [8.35, 1.7, 9.1],
+      courtsideTarget: [0, 1.2, 3.7],
       topdown: [0, 24, 6.22],
+      topdownTarget: [0, 0, 6.22],
     },
   };
 };

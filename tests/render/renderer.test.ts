@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { load, type Kb } from "../../engine/load.ts";
+import { load } from "../../engine/load.ts";
 import { offered } from "../../engine/rules.ts";
 import { step } from "../../engine/step.ts";
 import type { Segment } from "../../engine/timeline.ts";
@@ -35,24 +35,6 @@ const distance = (a: Vec3Tuple, b: Vec3Tuple): number =>
 const angleDistance = (a: number, b: number): number =>
   Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
-const reachable = (kb: Kb, matchup: Matchup): Set<string> => {
-  const seen = new Set<string>();
-  const queue = [[...kb.scenarios.values()][0]!.start_state];
-  while (queue.length > 0) {
-    const stateId = queue.pop()!;
-    if (seen.has(stateId)) continue;
-    seen.add(stateId);
-    for (const move of offered(kb, stateId, matchup))
-      for (const outcome of move.outcomes) {
-        const next =
-          outcome.next_state ??
-          (outcome.reset === undefined ? null : [...kb.scenarios.values()][0]!.start_state);
-        if (next !== null) queue.push(next);
-      }
-  }
-  return seen;
-};
-
 type Triple = {
   readonly stateId: string;
   readonly moveId: string;
@@ -60,17 +42,29 @@ type Triple = {
   readonly matchup: Matchup;
 };
 
-const reachableTriples = (kb: Kb): Triple[] => {
-  const triples = new Map<string, Triple>();
-  for (const matchup of matchups)
-    for (const stateId of reachable(kb, matchup))
-      for (const move of offered(kb, stateId, matchup))
-        for (const outcome of move.outcomes) {
-          const key = `${stateId}/${move.id}/${outcome.key}`;
-          if (!triples.has(key))
-            triples.set(key, { stateId, moveId: move.id, outcomeKey: outcome.key, matchup });
-        }
-  return [...triples.values()];
+const authoredTriples = (kb: ReturnType<typeof load>): Triple[] => {
+  const neutral: Matchup = {
+    quickness: "even",
+    size_length: "even",
+    strength: "even",
+    strong_hand_handle: "even",
+    weak_hand_handle: "even",
+    shooting_threat: "streaky",
+    scouted_strong_hand: "known",
+    strong_hand: { p1: "right" },
+  };
+  const triples: Triple[] = [];
+  for (const move of kb.moves.values())
+    for (const stateId of move.from_states) {
+      const matchup = [neutral, ...matchups].find((candidate) =>
+        offered(kb, stateId, candidate).some((candidateMove) => candidateMove.id === move.id),
+      );
+      if (matchup === undefined)
+        throw new Error(`no eligible matchup for ${move.id} at ${stateId}`);
+      for (const outcome of move.outcomes)
+        triples.push({ stateId, moveId: move.id, outcomeKey: outcome.key, matchup });
+    }
+  return triples;
 };
 
 const ballTrack = (segment: Segment): readonly { readonly t: number; readonly at: string }[] => {
@@ -81,9 +75,56 @@ const ballTrack = (segment: Segment): readonly { readonly t: number; readonly at
   return value.ballTrack ?? (Array.isArray(value.ball) ? value.ball : []);
 };
 
+type DribbleStartSample = {
+  readonly ballMode: string;
+  readonly ankle: Vec3Tuple;
+  readonly toe: Vec3Tuple;
+};
+
+const isDribbleStart = (segment: Segment, holderId: string): boolean => {
+  const authored = ballTrack(segment).some(
+    (key) =>
+      key.t === segment.t0 && (key.at.startsWith("dribble_") || key.at.startsWith("cross_to_")),
+  );
+  return (
+    segment.part === "attempt" &&
+    segment.ball.start.status === "triple_threat" &&
+    (authored || segment.tracks[holderId]?.at(-1)?.pose === "bh_rip_through")
+  );
+};
+
+const pivotFoot = (segment: Segment, holderId: string): "left" | "right" => {
+  const targetPose = segment.tracks[holderId]!.at(-1)!.pose;
+  const planted = VOCABULARY[targetPose]?.planted ?? [];
+  if (planted.length === 1) return planted[0]!;
+  return targetPose.includes("strong") ? "left" : "right";
+};
+
+const checkDribbleStart = (
+  samples: readonly DribbleStartSample[],
+  label: string,
+): { readonly released: boolean; readonly movedAfterRelease: boolean } => {
+  if (samples.length === 0) throw new Error(`${label}: no F-18 samples`);
+  const origin = samples[0]!;
+  let released = origin.ballMode !== "hand";
+  let movedAfterRelease = false;
+  for (const sample of samples) {
+    const moved =
+      distance(sample.ankle, origin.ankle) > 0.002 || distance(sample.toe, origin.toe) > 0.002;
+    if (moved && !released) throw new Error(`${label}: pivot moved before ball release`);
+    if (sample.ballMode === "hand" && moved)
+      throw new Error(`${label}: pivot drifted while ball was in hand`);
+    if (sample.ballMode !== "hand") released = true;
+    else continue;
+    if (moved) movedAfterRelease = true;
+  }
+  if (!released) throw new Error(`${label}: ball never left the hand`);
+  return { released, movedAfterRelease };
+};
+
 describe("renderer production gate", () => {
   const kb = load();
-  const triples = reachableTriples(kb);
+  const triples = authoredTriples(kb);
 
   it("defines every pose id used by authored knowledge", () => {
     const used = new Set(
@@ -96,16 +137,64 @@ describe("renderer production gate", () => {
     expect([...used].filter((pose) => VOCABULARY[pose] === undefined)).toEqual([]);
   });
 
+  it("proves the F-18 guard rejects a lifted pivot before release", () => {
+    expect(() =>
+      checkDribbleStart(
+        [
+          { ballMode: "hand", ankle: [0, 0, 0], toe: [0, 0, -0.3] },
+          { ballMode: "hand", ankle: [0, 0.003, 0], toe: [0, 0.003, -0.3] },
+          { ballMode: "dribble", ankle: [0, 0.003, 0], toe: [0, 0.003, -0.3] },
+        ],
+        "lifted-pivot fixture",
+      ),
+    ).toThrow("pivot moved before ball release");
+  });
+
   it("samples every reachable state, move and outcome at 120 Hz", () => {
     let samples = 0;
     let plantWarnings = 0;
     let dribbleStarts = 0;
+    let dribbleStartSamples = 0;
     let jabs = 0;
 
     for (const triple of triples) {
       const result = step(kb, triple.stateId, triple.moveId, triple.matchup, {
         forcedOutcome: triple.outcomeKey,
       });
+      const attempt = result.segments[0];
+      const holderId = Object.entries(attempt.anchors.start).find(
+        ([, anchor]) => anchor.role === "ball_handler",
+      )?.[0];
+      if (holderId !== undefined && isDribbleStart(attempt, holderId)) {
+        const pivot = pivotFoot(attempt, holderId);
+        const start = result.segments[0]!.t0;
+        const end = result.segments.at(-1)!.t1;
+        const transitionSamples: DribbleStartSample[] = [];
+        for (let time = start; time <= end + 0.001; time += 1000 / 120) {
+          const value = frame(result.segments, Math.min(time, end));
+          const player = value.players[holderId]!;
+          transitionSamples.push({
+            ballMode: value.ball.mode,
+            ankle: pivot === "left" ? player.joints.leftAnkle : player.joints.rightAnkle,
+            toe: pivot === "left" ? player.joints.leftToe : player.joints.rightToe,
+          });
+          if (time >= end) break;
+        }
+        const checked = checkDribbleStart(
+          transitionSamples,
+          `${triple.stateId}/${triple.moveId}/${triple.outcomeKey}`,
+        );
+        const destination = result.segments.at(-1)!.anchors.end;
+        const roots = mapPlayers(destination);
+        const starts = mapPlayers(attempt.anchors.start);
+        const rootMoved = Math.hypot(
+          roots[holderId]!.x - starts[holderId]!.x,
+          roots[holderId]!.z - starts[holderId]!.z,
+        );
+        if (rootMoved > 0.02) expect(checked.movedAfterRelease).toBe(true);
+        dribbleStarts += 1;
+        dribbleStartSamples += transitionSamples.length;
+      }
       for (const segment of result.segments) {
         const expected = mapPlayers(segment.anchors.end);
         const plantedOrigins = new Map<string, Partial<Record<"left" | "right", Vec3Tuple>>>();
@@ -149,40 +238,13 @@ describe("renderer production gate", () => {
           expect(angleDistance(player.yaw, anchor.yaw)).toBeLessThanOrEqual((0.5 * Math.PI) / 180);
         }
 
-        const track = ballTrack(segment);
-        const startsDribble =
-          segment.part === "attempt" &&
-          track.some(
-            (key) =>
-              key.t === segment.t0 &&
-              (key.at.startsWith("dribble_") || key.at.startsWith("cross_to_")),
-          ) &&
-          segment.ball.start.status === "triple_threat";
-        if (startsDribble) {
-          const start = frame([segment], segment.t0);
-          expect(start.ball.mode).not.toBe("hand");
-          const holderId = Object.entries(segment.anchors.start).find(
-            ([, anchor]) =>
-              (anchor as unknown as { readonly role?: string }).role === "ball_handler",
-          )?.[0];
-          expect(holderId).toBeDefined();
-          const player = start.players[holderId!]!;
-          const targetPose = segment.tracks[holderId!]!.at(-1)!.pose;
-          const pivot = /strong/.test(targetPose) ? "left" : "right";
-          expect(
-            player.plantedFeet,
-            `${triple.stateId}/${triple.moveId}/${triple.outcomeKey} ${segment.part} ${targetPose}`,
-          ).toContain(pivot);
-          dribbleStarts += 1;
-        }
-
-        const holderId = Object.entries(segment.anchors.start).find(
-          ([, anchor]) => (anchor as unknown as { readonly role?: string }).role === "ball_handler",
+        const segmentHolderId = Object.entries(segment.anchors.start).find(
+          ([, anchor]) => anchor.role === "ball_handler",
         )?.[0];
-        if (holderId !== undefined) {
-          const targetPose = segment.tracks[holderId]!.at(-1)!.pose;
+        if (segmentHolderId !== undefined) {
+          const targetPose = segment.tracks[segmentHolderId]!.at(-1)!.pose;
           if (targetPose === "bh_jab_strong" || targetPose === "bh_jab_weak") {
-            const endpointPlayer = endpoint.players[holderId]!;
+            const endpointPlayer = endpoint.players[segmentHolderId]!;
             const jabFoot =
               targetPose === "bh_jab_strong"
                 ? endpointPlayer.joints.rightAnkle
@@ -200,7 +262,7 @@ describe("renderer production gate", () => {
     }
 
     console.log(
-      `render gate: ${triples.length} triples, ${samples} frame samples, ${dribbleStarts} dribble starts, ${jabs} jabs, ${plantWarnings} planted-foot warnings`,
+      `render gate: ${triples.length} triples, ${samples} frame samples, ${dribbleStarts} dribble starts / ${dribbleStartSamples} F-18 samples, ${jabs} jabs, ${plantWarnings} planted-foot warnings`,
     );
     expect(triples.length).toBeGreaterThan(0);
     expect(dribbleStarts).toBeGreaterThan(0);

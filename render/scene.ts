@@ -53,7 +53,7 @@ export class RendererScene {
   private readonly onFrame: (snapshot: RendererSnapshot, value: RenderFrame) => void;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
-  private readonly courtCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 70);
+  private readonly courtCamera = new THREE.PerspectiveCamera(32, 1, 0.1, 70);
   private readonly planCamera = new THREE.OrthographicCamera(-8.4, 8.4, 7.4, -7.4, 0.1, 70);
   private readonly figures = new Map<string, StickFigure>();
   private readonly ball = createBall();
@@ -183,9 +183,10 @@ export class RendererScene {
       value.ball.position[2] + COURT_OFFSET_Z,
     );
     this.ball.rotation.set(timeMs * 0.00045, timeMs * 0.0007, timeMs * 0.00022);
-    const target = value.camera.target;
     const position =
       this.cameraMode === "courtside" ? value.camera.courtside : value.camera.topdown;
+    const target =
+      this.cameraMode === "courtside" ? value.camera.courtsideTarget : value.camera.topdownTarget;
     const camera = this.cameraMode === "courtside" ? this.courtCamera : this.planCamera;
     camera.position.set(position[0], position[1], position[2] + COURT_OFFSET_Z);
     camera.lookAt(target[0], target[1], target[2] + COURT_OFFSET_Z);
