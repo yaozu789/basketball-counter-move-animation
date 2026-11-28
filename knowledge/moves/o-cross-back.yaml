@@ -11,8 +11,8 @@ reads:
 mechanisms: [deception]
 outcomes:
   - key: beaten
-    label: "he's beaten (slice 4)"
-    terminal: not_modeled
+    label: "he's beaten"
+    next_state: w-defender-beaten
     likelihood: { base: likely }
   - key: recovers
     label: he recovers

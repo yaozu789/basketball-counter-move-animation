@@ -1,0 +1,25 @@
+id: d-keep-sliding
+type: move
+side: on_ball_defender
+name: Keep sliding
+why: Try to slide back in front (failure move)
+explanation: "Keep shuffling sideways after he's already past your hip."
+from_states: [w-defender-beaten]
+counters: [o-cross-back, o-drive-weak, o-rip-through]
+reads:
+  ball_handler: { momentum: toward_basket }
+mechanisms: [leverage]
+outcomes:
+  - key: trailing
+    label: trailing far behind
+    next_state: w-trailing
+    likelihood: { base: likely }
+  - key: foul
+    label: "foul, re-check"
+    reset: defensive_foul
+    likelihood: { base: unlikely }
+poses: ps-keep-sliding
+level: rec
+verification:
+  status: sourced
+  claims: [rc-turn-and-run]

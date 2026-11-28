@@ -1,0 +1,42 @@
+id: d-go-vertical
+type: move
+side: on_ball_defender
+name: Go vertical
+why: "Ball is up high at the rim: jump straight up, arms up"
+explanation: "Get to the rim side, jump straight up with your arms vertical. Don't lean or swing down."
+from_states: [w-rim-contest]
+counters: [o-finish-at-rim]
+reads:
+  ball: { position: high }
+  ball_handler: { eyes_on_rim: yes }
+mechanisms: [length]
+outcomes:
+  - key: contested
+    label: contested finish
+    terminal: finish_contested
+    likelihood: { base: likely }
+  - key: blocked
+    label: blocked
+    terminal: stop
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { size_length: defender_edge }
+          step: 1
+  - key: open
+    label: he finishes around you
+    terminal: finish_open
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { size_length: attacker_edge }
+          step: 1
+  - key: foul
+    label: "foul, re-check"
+    reset: defensive_foul
+    likelihood: { base: rare }
+poses: ps-go-vertical
+level: rec
+verification:
+  status: sourced
+  claims: [rc-contest-vertical, rc-nba-restricted-area-secondary-only]

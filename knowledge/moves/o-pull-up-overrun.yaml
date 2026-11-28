@@ -1,0 +1,37 @@
+id: o-pull-up-overrun
+type: move
+side: ball_handler
+name: Pull up
+why: He ran past your stop
+explanation: "Stop short and rise while he's still flying toward the rim."
+from_states: [w-overrun]
+counters: [d-turn-and-run]
+reads:
+  on_ball_defender: { position: overrun }
+mechanisms: [space]
+outcomes:
+  - key: open
+    label: open jumper
+    terminal: shot_open
+    likelihood: { base: likely }
+  - key: contested
+    label: he recovers to contest
+    terminal: shot_contested
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { quickness: defender_edge }
+          step: 1
+  - key: blocked
+    label: blocked from behind
+    terminal: stop
+    likelihood:
+      base: rare
+      shifts:
+        - when: { size_length: defender_edge }
+          step: 1
+poses: ps-pull-up-overrun
+level: rec
+verification:
+  status: proposed
+  claims: [rc-pullup-vs-space]

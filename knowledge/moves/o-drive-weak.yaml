@@ -15,8 +15,8 @@ outcomes:
     next_state: w-drive-weak
     likelihood: { base: likely }
   - key: blow_by
-    label: blow-by (slice 4)
-    terminal: not_modeled
+    label: blow-by
+    next_state: w-defender-beaten
     likelihood:
       base: unlikely
       shifts:

@@ -1,0 +1,31 @@
+id: d-turn-and-run
+type: move
+side: on_ball_defender
+name: Turn and run
+why: "He's past your hip: stop sliding and sprint"
+explanation: "Admit you're beaten, open up and sprint on a pursuit angle to get back between him and the rim."
+from_states: [w-defender-beaten]
+counters: [o-cross-back, o-drive-weak, o-rip-through]
+reads:
+  ball_handler: { momentum: toward_basket }
+mechanisms: [speed]
+outcomes:
+  - key: trailing
+    label: "on his hip, trailing"
+    next_state: w-trailing
+    likelihood: { base: likely }
+  - key: overrun
+    label: you overrun his stop
+    next_state: w-overrun
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { quickness: defender_edge }
+          step: 1
+        - when: { quickness: attacker_edge }
+          step: -1
+poses: ps-turn-and-run
+level: rec
+verification:
+  status: sourced
+  claims: [rc-turn-and-run]

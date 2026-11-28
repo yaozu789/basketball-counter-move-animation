@@ -21,8 +21,8 @@ outcomes:
         - when: { quickness: defender_edge }
           step: 1
   - key: beaten
-    label: beaten (slice 4)
-    terminal: not_modeled
+    label: beaten
+    next_state: w-defender-beaten
     likelihood:
       base: unlikely
       shifts:

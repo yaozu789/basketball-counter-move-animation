@@ -1,0 +1,21 @@
+id: ps-pull-up-overrun
+type: pose_sequence
+description: Attacker stops short and rises as the defender flies by
+part: attempt
+beats: 4
+tracks:
+  ball_handler:
+    keys:
+      - beat: 0
+        pose: bh_dribble_drive
+      - beat: 4
+        pose: bh_jumper_rise
+  on_ball_defender:
+    keys:
+      - beat: 0
+        pose: df_stance_crowd_shade
+      - beat: 4
+        pose: df_sprint
+ball:
+  - beat: 0
+    at: release

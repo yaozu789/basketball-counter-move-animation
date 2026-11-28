@@ -11,8 +11,8 @@ reads:
 mechanisms: [leverage]
 outcomes:
   - key: by
-    label: by him (slice 4)
-    terminal: not_modeled
+    label: by him
+    next_state: w-defender-beaten
     likelihood: { base: likely }
   - key: foul
     label: "he fouls, re-check"

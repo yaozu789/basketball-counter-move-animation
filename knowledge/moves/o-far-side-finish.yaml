@@ -1,0 +1,26 @@
+id: o-far-side-finish
+type: move
+side: ball_handler
+name: Far-side finish
+why: "He's longer than you: keep the ball away from his reach"
+explanation: "Finish on the far side of your body or the far side of the rim, shoulder between him and the ball."
+from_states: [w-trailing]
+counters: [d-keep-sliding, d-turn-and-run]
+reads:
+  on_ball_defender: { position: trailing }
+matchup: { size_length: defender_edge }
+mechanisms: [length]
+outcomes:
+  - key: up
+    label: goes up far side
+    next_state: w-far-side
+    likelihood: { base: likely }
+  - key: travel
+    label: travels
+    terminal: turnover
+    likelihood: { base: rare }
+poses: ps-far-side-finish
+level: rec
+verification:
+  status: proposed
+  claims: []

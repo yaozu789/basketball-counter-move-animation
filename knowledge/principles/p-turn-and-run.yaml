@@ -1,0 +1,12 @@
+id: p-turn-and-run
+type: principle
+side: on_ball_defender
+rule: "Once he's past your hip, stop sliding and sprint"
+why: "Sliding can't catch a player who is already past you; sprinting on an angle can get you back in the play."
+followed_by: [d-turn-and-run]
+broken_by: [d-keep-sliding]
+exploited_by: [o-finish-at-rim]
+level: fundamental
+verification:
+  status: sourced
+  claims: [rc-turn-and-run]

@@ -35,8 +35,8 @@ outcomes:
         - when: { quickness: attacker_edge }
           step: 1
   - key: miss
-    label: "missed, beaten (slice 4)"
-    terminal: not_modeled
+    label: "missed, beaten"
+    next_state: w-defender-beaten
     likelihood: { base: even }
 poses: ps-swipe-same-side
 level: rec

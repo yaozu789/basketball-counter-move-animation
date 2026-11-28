@@ -1,0 +1,25 @@
+id: o-finish-at-rim
+type: move
+side: ball_handler
+name: Finish at the rim
+why: "He's trailing: take it all the way before he recovers"
+explanation: Two steps after the gather and go up strong at the rim.
+from_states: [w-trailing]
+counters: [d-keep-sliding, d-turn-and-run]
+reads:
+  on_ball_defender: { position: trailing }
+mechanisms: [speed]
+outcomes:
+  - key: up
+    label: goes up
+    next_state: w-rim-contest
+    likelihood: { base: likely }
+  - key: travel
+    label: travels
+    terminal: turnover
+    likelihood: { base: rare }
+poses: ps-finish-at-rim
+level: rec
+verification:
+  status: proposed
+  claims: [rc-nba-gather-two-steps]
