@@ -18,7 +18,7 @@ Paste each bot's instructions into its setup. Exact settings depend on Orca's bo
 Your last run showed the risk. When Cover took over, Coach got locked out of messaging workers, and when Coach came back, its rebuild overwrote a fix Cover had made. Two coordinators touching the same work is how fixes get lost. So:
 
 1. **One coordinator at a time.** The file `.coordinator` in the main checkout (`/Users/yaozuli/dev/basketball-counter-move-animation`, gitignored) has one line, `active: coach` or `active: cover`. Only the active one dispatches workers or merges. It lives outside git on purpose: branch protection would make a takeover wait for a PR approval. `HANDOFF.md` repeats it in its log
-2. **Cover wakes automatically, the moment Claude fails.** Claude Code fires a `StopFailure` hook when a turn dies on an API error. The hook (`.claude/settings.json` in the repo and in Coach's bot folder) matches `rate_limit`, `overloaded`, `server_error`, `billing_error`, `account_on_hold` and `authentication_failed`, and runs `ops/wake-cover.sh`, which messages the Cover bot (`orca orchestration send --to bot:cover`). That message wakes it. No schedule. If `.coordinator` already says `active: cover`, the hook does nothing. It only fires when a Claude turn actually fails, so a Coach crash that isn't an API error won't wake Cover: restart Coach
+2. **Cover wakes automatically, the moment Claude fails.** Claude Code fires a `StopFailure` hook when a turn dies on an API error. The hook (`.claude/settings.json` in the repo and in Coach's bot folder) matches `rate_limit`, `overloaded`, `server_error`, `billing_error`, `account_on_hold` and `authentication_failed`, and runs `ops/wake-cover.sh`, which messages the Cover bot (`orca orchestration send --to bot:Cover --type handoff`). That message wakes it. No schedule. If `.coordinator` already says `active: cover`, the hook does nothing. It only fires when a Claude turn actually fails, so a Coach crash that isn't an API error won't wake Cover: restart Coach
 3. **Take over by writing first.** Before doing anything else, Cover sets `active: cover` in `.coordinator` and logs the time and reason in `HANDOFF.md`
 4. **No Claude while Cover is active.** Cover does everything Coach would, including schema, research and knowledge. Every worker it launches runs a non-Claude model: Codex for engine work, Cursor pinned to `gpt-5.6-sol-xhigh` for scene and UI (never `auto`, which can pick Claude). Cover's own schema, research and knowledge PRs get their cross-model review from Cursor on `cursor-grok-4.5-high`, since Engine is the same model family as Cover
 5. **Log as you go.** The active coordinator updates `HANDOFF.md` after every merge, dispatch or decision: current step, open PRs, workers in flight, what's done, what's next, questions waiting on Yao
@@ -112,7 +112,7 @@ You are Court. You build the 3D scene, poses and UI for the Basketball Counter E
 
 Do this once, after both bots exist and this doc is on `main` (the hook script runs from the main checkout):
 
-- The Cover bot must be named `cover`: `ops/wake-cover.sh` messages `bot:cover`
+- The Cover bot must be named `Cover`: `ops/wake-cover.sh` messages `bot:Cover`
 - Copy the repo's `.claude/settings.json` into Coach's bot folder (`~/.orca/bots/<coach name>/.claude/settings.json`), since a bot runs in its own folder, not the repo
 - Wake log: `.cover-wake.log` in the main checkout
 - Test: run `ops/wake-cover.sh` by hand and check Cover's chat gets the message
