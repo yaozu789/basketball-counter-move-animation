@@ -1,8 +1,8 @@
 export type Vec3Tuple = readonly [number, number, number];
 
-export interface BodyPose {
-  readonly id: string;
-  readonly label: string;
+export type Foot = "left" | "right";
+
+export interface PoseDef {
   readonly pelvis: Vec3Tuple;
   readonly chest: Vec3Tuple;
   readonly head: Vec3Tuple;
@@ -11,6 +11,13 @@ export interface BodyPose {
   readonly toes: readonly [Vec3Tuple, Vec3Tuple];
   readonly elbowHints: readonly [Vec3Tuple, Vec3Tuple];
   readonly kneeHints: readonly [Vec3Tuple, Vec3Tuple];
+  readonly planted?: readonly Foot[];
+  readonly pelvisYaw?: number;
+}
+
+export interface BodyPose extends PoseDef {
+  readonly id: string;
+  readonly label: string;
   readonly ball: Vec3Tuple;
   readonly travel: Vec3Tuple;
   readonly yaw: number;

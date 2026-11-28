@@ -1,25 +1,23 @@
 import * as THREE from "three";
-import { interpolatePose, smoothstep } from "../poses/interpolate.ts";
-import { poseBeats } from "../poses/library.ts";
-import { sampleJabToDrive } from "../poses/timeline.ts";
-import type { BodyPose } from "../poses/types.ts";
-import { SceneClock, type ClockSample } from "./clock.ts";
+import type { Segment } from "../engine/timeline.ts";
+import { SceneClock, type ClockSample, type PlaybackSpeed } from "./clock.ts";
 import { populateCourt } from "./court.ts";
 import { StickFigure } from "./figure.ts";
+import { frame, type RenderFrame } from "./frame.ts";
 
 export type CameraMode = "courtside" | "topdown";
 
-export interface SceneSnapshot {
-  readonly beatIndex: number;
-  readonly beatLabel: string;
-  readonly poseLabels: readonly [string, string];
-  readonly progress: number;
+export interface RendererSnapshot {
+  readonly timeMs: number;
+  readonly durationMs: number;
   readonly averageFrameMs: number;
+  readonly p95FrameMs: number;
+  readonly drawCalls: number;
   readonly paused: boolean;
+  readonly complete: boolean;
 }
 
-const LOOP_SECONDS = 10;
-const HOLD_FRACTION = 0.56;
+const COURT_OFFSET_Z = -5.72;
 
 const createBall = (): THREE.Group => {
   const group = new THREE.Group();
@@ -50,32 +48,36 @@ const createBall = (): THREE.Group => {
   return group;
 };
 
-export class SceneSpike {
+export class RendererScene {
   private readonly host: HTMLElement;
-  private readonly onFrame: (snapshot: SceneSnapshot) => void;
+  private readonly onFrame: (snapshot: RendererSnapshot, value: RenderFrame) => void;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
-  private readonly courtCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 70);
-  private readonly planCamera = new THREE.PerspectiveCamera(42, 1, 0.1, 70);
-  private readonly stanceCamera = new THREE.PerspectiveCamera(32, 1, 0.1, 40);
-  private readonly playerA = new StickFigure(new THREE.Vector3(0.5, 0, 2.45), 0, 0xff6b20);
-  private readonly playerB = new StickFigure(new THREE.Vector3(-0.22, 0, 0.7), Math.PI, 0x3a8dff);
+  private readonly courtCamera = new THREE.PerspectiveCamera(32, 1, 0.1, 70);
+  private readonly planCamera = new THREE.OrthographicCamera(-8.4, 8.4, 7.4, -7.4, 0.1, 70);
+  private readonly figures = new Map<string, StickFigure>();
   private readonly ball = createBall();
   private readonly clock = new SceneClock();
-  private cameraMode: CameraMode | "stance" = "courtside";
-  private stancePlayer: 0 | 1 = 0;
-  private stanceViewOffsetZ = 0;
-  private snapshot: SceneSnapshot = {
-    beatIndex: 0,
-    beatLabel: poseBeats[0]?.label ?? "",
-    poseLabels: ["", ""],
-    progress: 0,
+  private cameraMode: CameraMode = "courtside";
+  private segments: readonly Segment[];
+  private durationMs = 0;
+  private snapshot: RendererSnapshot = {
+    timeMs: 0,
+    durationMs: 0,
     averageFrameMs: 0,
+    p95FrameMs: 0,
+    drawCalls: 0,
     paused: false,
+    complete: false,
   };
 
-  constructor(host: HTMLElement, onFrame: (snapshot: SceneSnapshot) => void) {
+  constructor(
+    host: HTMLElement,
+    segments: readonly Segment[],
+    onFrame: (snapshot: RendererSnapshot, value: RenderFrame) => void,
+  ) {
     this.host = host;
+    this.segments = segments;
     this.onFrame = onFrame;
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -97,57 +99,53 @@ export class SceneSpike {
     this.scene.background = new THREE.Color(0x010306);
     this.scene.fog = new THREE.FogExp2(0x010306, 0.026);
     populateCourt(this.scene);
-    this.scene.add(this.playerA.group, this.playerB.group, this.ball);
-
-    this.courtCamera.position.set(9.35, 2.12, 4.9);
-    this.courtCamera.lookAt(0, 1.5, -1.8);
-    this.planCamera.position.set(0, 24, 0.5);
+    this.scene.add(this.ball);
     this.planCamera.up.set(0, 0, -1);
-    this.planCamera.lookAt(0, 0, 0.2);
 
     window.addEventListener("resize", this.resize);
     this.resize();
     this.clock.subscribe(this.renderFrame);
+    this.setTimeline(segments, false);
     this.clock.start();
   }
 
   setCamera(mode: CameraMode): void {
     this.cameraMode = mode;
-    this.playerA.group.visible = true;
-    this.playerB.group.visible = true;
-    this.ball.visible = true;
     this.renderFrame(this.clock.sample());
   }
 
-  setStanceView(player: 0 | 1): void {
-    this.stanceViewOffsetZ = player === 0 ? -2.8 : 2.8;
-    this.useStanceCamera(player);
+  setTimeline(segments: readonly Segment[], autoplay: boolean): void {
+    if (segments.length === 0) throw new Error("A render timeline cannot be empty");
+    this.segments = segments;
+    this.durationMs = segments.at(-1)!.t1;
+    for (const [id, anchor] of Object.entries(segments[0]!.anchors.start)) {
+      if (this.figures.has(id)) continue;
+      const role = (anchor as unknown as { readonly role?: string }).role;
+      const figure = new StickFigure(role === "ball_handler" ? 0xff6b20 : 0x3a8dff);
+      this.figures.set(id, figure);
+      this.scene.add(figure.group);
+    }
+    this.clock.seek(0);
+    if (autoplay) this.clock.play();
   }
 
-  setSideView(player: 0 | 1): void {
-    this.stanceViewOffsetZ = 0;
-    this.useStanceCamera(player);
-  }
-
-  private useStanceCamera(player: 0 | 1): void {
-    this.cameraMode = "stance";
-    this.stancePlayer = player;
-    this.playerA.group.visible = player === 0;
-    this.playerB.group.visible = player === 1;
-    this.ball.visible = player === 0;
-    this.renderFrame(this.clock.sample());
-  }
-
-  setPose(index: number): void {
-    const bounded = Math.max(0, Math.min(poseBeats.length - 1, Math.floor(index)));
-    this.clock.seek((bounded * LOOP_SECONDS) / poseBeats.length + 0.05);
-  }
-
-  resume(): void {
+  play(): void {
     this.clock.play();
   }
 
-  getSnapshot(): SceneSnapshot {
+  pause(): void {
+    this.clock.pause();
+  }
+
+  seek(timeMs: number): void {
+    this.clock.seek(Math.max(0, Math.min(this.durationMs, timeMs)) / 1000);
+  }
+
+  setSpeed(speed: PlaybackSpeed): void {
+    this.clock.setSpeed(speed);
+  }
+
+  getSnapshot(): RendererSnapshot {
     return this.snapshot;
   }
 
@@ -162,62 +160,46 @@ export class SceneSpike {
     const height = Math.max(1, this.host.clientHeight);
     this.renderer.setSize(width, height, false);
     this.courtCamera.aspect = width / height;
-    this.planCamera.aspect = width / height;
-    this.stanceCamera.aspect = width / height;
+    const halfHeight = 7.4;
+    const halfWidth = halfHeight * (width / height);
+    this.planCamera.left = -halfWidth;
+    this.planCamera.right = halfWidth;
+    this.planCamera.top = halfHeight;
+    this.planCamera.bottom = -halfHeight;
     this.courtCamera.updateProjectionMatrix();
     this.planCamera.updateProjectionMatrix();
-    this.stanceCamera.updateProjectionMatrix();
     this.renderFrame(this.clock.sample());
   };
 
   private readonly renderFrame = (sample: ClockSample): void => {
-    const loopTime = ((sample.seconds % LOOP_SECONDS) + LOOP_SECONDS) % LOOP_SECONDS;
-    const segmentSeconds = LOOP_SECONDS / poseBeats.length;
-    const beatIndex = Math.floor(loopTime / segmentSeconds);
-    const nextIndex = (beatIndex + 1) % poseBeats.length;
-    const localTime = (loopTime - beatIndex * segmentSeconds) / segmentSeconds;
-    const transition =
-      localTime <= HOLD_FRACTION
-        ? 0
-        : smoothstep((localTime - HOLD_FRACTION) / (1 - HOLD_FRACTION));
-    const currentBeat = poseBeats[beatIndex] ?? poseBeats[0];
-    const nextBeat = poseBeats[nextIndex] ?? poseBeats[0];
-    if (currentBeat === undefined || nextBeat === undefined) return;
-
-    const poseA: BodyPose =
-      currentBeat.id === "probe" && nextBeat.id === "commit"
-        ? sampleJabToDrive(transition)
-        : interpolatePose(currentBeat.poses[0], nextBeat.poses[0], transition);
-    const poseB: BodyPose = interpolatePose(currentBeat.poses[1], nextBeat.poses[1], transition);
-    this.playerA.applyPose(poseA);
-    this.playerB.applyPose(poseB);
-    this.ball.position.copy(this.playerA.localPointToWorld(poseA.ball));
-    this.ball.rotation.set(sample.seconds * 0.45, sample.seconds * 0.7, sample.seconds * 0.22);
-    if (this.cameraMode === "stance") {
-      const targetGroup = this.stancePlayer === 0 ? this.playerA.group : this.playerB.group;
-      const target = targetGroup.position.clone();
-      target.y = 0.96;
-      this.stanceCamera.position.set(target.x + 4.8, 1.02, target.z + this.stanceViewOffsetZ);
-      this.stanceCamera.lookAt(target);
+    const timeMs = Math.min(this.durationMs, sample.seconds * 1000);
+    const value = frame(this.segments, timeMs);
+    for (const [id, player] of Object.entries(value.players)) {
+      this.figures.get(id)?.applyFrame(player, COURT_OFFSET_Z);
     }
-
-    const visibleBeat = transition < 0.5 ? currentBeat : nextBeat;
-    const visibleIndex = transition < 0.5 ? beatIndex : nextIndex;
-    this.snapshot = {
-      beatIndex: visibleIndex,
-      beatLabel: visibleBeat.label,
-      poseLabels: [poseA.label, poseB.label],
-      progress: loopTime / LOOP_SECONDS,
-      averageFrameMs: sample.averageFrameMs,
-      paused: sample.paused,
-    };
-    const camera =
-      this.cameraMode === "courtside"
-        ? this.courtCamera
-        : this.cameraMode === "topdown"
-          ? this.planCamera
-          : this.stanceCamera;
+    this.ball.position.set(
+      value.ball.position[0],
+      value.ball.position[1],
+      value.ball.position[2] + COURT_OFFSET_Z,
+    );
+    this.ball.rotation.set(timeMs * 0.00045, timeMs * 0.0007, timeMs * 0.00022);
+    const position =
+      this.cameraMode === "courtside" ? value.camera.courtside : value.camera.topdown;
+    const target =
+      this.cameraMode === "courtside" ? value.camera.courtsideTarget : value.camera.topdownTarget;
+    const camera = this.cameraMode === "courtside" ? this.courtCamera : this.planCamera;
+    camera.position.set(position[0], position[1], position[2] + COURT_OFFSET_Z);
+    camera.lookAt(target[0], target[1], target[2] + COURT_OFFSET_Z);
     this.renderer.render(this.scene, camera);
-    this.onFrame(this.snapshot);
+    this.snapshot = {
+      timeMs,
+      durationMs: this.durationMs,
+      averageFrameMs: sample.averageFrameMs,
+      p95FrameMs: sample.p95FrameMs,
+      drawCalls: this.renderer.info.render.calls,
+      paused: sample.paused,
+      complete: timeMs >= this.durationMs,
+    };
+    this.onFrame(this.snapshot, value);
   };
 }
