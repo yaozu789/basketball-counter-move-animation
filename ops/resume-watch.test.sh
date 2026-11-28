@@ -108,4 +108,11 @@ check "Cover 2 re-woken at the new epoch after a failed Cover wake" '[ "$(sends)
 REPO="$T/repo" sh "$HERE/claim.sh" cover@4 cover2 bot:Cover2 >/dev/null 2>&1; rc=$?
 check "the new Cover 2 wake can claim" '[ "$rc" = 0 ] && grep -qx "active: cover2" "$T/repo/.coordinator"'
 
+# A watcher that died holding the lock doesn't block recovery.
+sh -c 'exit 0' & dead=$!; wait "$dead"
+printf 'active: cover\nsession: bot:Cover\nepoch: 9\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
+reset; date > "$T/repo/.both-out"; mkdir "$T/repo/.coordinator.lock"; echo "$dead" > "$T/repo/.coordinator.lock/pid"
+touch "$T/codex_up"; run
+check "stale lock from a dead watcher: Cover and Ref still woken" '[ "$(sends)" = "bot:Cover bot:Ref " ] && [ ! -d "$T/repo/.coordinator.lock" ]'
+
 [ "$fails" -eq 0 ] && echo "all resume-watch tests passed" || { echo "$fails failed"; exit 1; }

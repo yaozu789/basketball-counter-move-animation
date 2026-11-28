@@ -39,4 +39,17 @@ claim cover coach orca_session_id:lead; rc=$?
 check "write fails: non-zero exit, control unchanged" '[ "$rc" = 3 ] && grep -qx "active: cover" "$T/.coordinator"'
 rmdir "$T/.coordinator.tmp"
 
+sh -c 'exit 0' & dead=$!; wait "$dead"
+printf 'active: cover\nsession: bot:Cover\n' > "$T/.coordinator"
+mkdir "$T/.coordinator.lock"; echo "$dead" > "$T/.coordinator.lock/pid"
+claim cover coach orca_session_id:lead; rc=$?
+check "lock left by a dead process is reclaimed" '[ "$rc" = 0 ] && grep -qx "active: coach" "$T/.coordinator"'
+
+sleep 30 & live=$!
+printf 'active: cover\nsession: bot:Cover\n' > "$T/.coordinator"
+mkdir "$T/.coordinator.lock"; echo "$live" > "$T/.coordinator.lock/pid"
+LOCK_WAIT=2 claim cover coach orca_session_id:lead; rc=$?
+check "lock held by a live process is respected" '[ "$rc" = 2 ] && grep -qx "active: cover" "$T/.coordinator"'
+kill "$live" 2>/dev/null; rm -rf "$T/.coordinator.lock"
+
 [ "$fails" -eq 0 ] && echo "all claim tests passed" || { echo "$fails failed"; exit 1; }

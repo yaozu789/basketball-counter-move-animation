@@ -10,6 +10,7 @@ LOCK="$REPO/.coordinator"
 FLAG="$REPO/.both-out"
 SENT="$REPO/.resume-watch.sent"
 LOG="$REPO/.resume-watch.log"
+. "$(dirname "$0")/lock.sh"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -42,12 +43,7 @@ done_waking() { rm -f "$FLAG" "$SENT"; }
 # so a takeover during a probe can't be undone by a late wake.
 if_cover_still() {
   guard="$REPO/.coordinator.lock"
-  i=0
-  until mkdir "$guard" 2>/dev/null; do
-    i=$((i + 1))
-    [ "$i" -ge 30 ] && { say "coordinator busy; retrying next run"; return 1; }
-    sleep 1
-  done
+  lock_acquire "$guard" || { say "coordinator busy; retrying next run"; return 1; }
   if grep -qx 'active: cover' "$LOCK"; then
     "$@"
     rc=$?
@@ -55,7 +51,7 @@ if_cover_still() {
     say "control moved during the probe; not sending"
     rc=1
   fi
-  rmdir "$guard"
+  lock_release "$guard"
   return $rc
 }
 # Called under the guard: moving the epoch on makes any wake already sent to Cover 2 or the lead stale.

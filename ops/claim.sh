@@ -8,15 +8,10 @@ REPO=${REPO:-/Users/yaozuli/dev/basketball-counter-move-animation}
 LOCK="$REPO/.coordinator"
 GUARD="$REPO/.coordinator.lock"
 
-# One claim at a time. A guard older than 5 minutes is left over from a killed run.
-[ -d "$GUARD" ] && [ -n "$(find "$GUARD" -maxdepth 0 -mmin +5)" ] && rmdir "$GUARD"
-i=0
-until mkdir "$GUARD" 2>/dev/null; do
-  i=$((i + 1))
-  [ "$i" -ge 30 ] && { echo "claim: .coordinator is busy" >&2; exit 2; }
-  sleep 1
-done
-trap 'rmdir "$GUARD"' EXIT
+# One claim at a time, under the lock the resume watcher also uses.
+. "$(dirname "$0")/lock.sh"
+lock_acquire "$GUARD" || { echo "claim: .coordinator is busy" >&2; exit 2; }
+trap 'lock_release "$GUARD"' EXIT
 
 expected=${1%@*}
 want_epoch=""
