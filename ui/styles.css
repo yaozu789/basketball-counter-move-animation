@@ -420,7 +420,7 @@ button {
 }
 
 .explorer {
-  --dock-height: 278px;
+  --dock-height: 228px;
 }
 
 .explorer-header {
@@ -1300,20 +1300,40 @@ button {
 
 @media (max-height: 760px) {
   .explorer {
-    --dock-height: 250px;
+    --dock-height: 184px;
   }
 
   .decision-dock {
-    bottom: 12px;
+    bottom: 10px;
     min-height: var(--dock-height);
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .decision-dock__heading {
+    gap: 18px;
+  }
+
+  .decision-dock__heading h1 {
+    font-size: clamp(18px, 1.8vw, 26px);
+  }
+
+  .state-description {
+    display: none;
   }
 
   .choice-list {
-    min-height: 92px;
+    min-height: 70px;
+    margin-top: 6px;
   }
 
   .move-card {
-    padding-top: 7px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .timeline-controls {
+    margin-top: 4px;
   }
 
   .live-reads {

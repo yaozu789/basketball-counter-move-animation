@@ -21,6 +21,9 @@ const COURT_OFFSET_Z = -5.72;
 const COURTSIDE_FOV = 32;
 const COURTSIDE_ASPECT = 16 / 9;
 const NARROW_VIEW_MAX_WIDTH = 820;
+const DESKTOP_LOOK_DOWN = 2.35;
+const DESKTOP_CAM_LIFT = 0.7;
+const DESKTOP_FOV_BUMP = 6;
 
 const createBall = (): THREE.Group => {
   const group = new THREE.Group();
@@ -171,7 +174,8 @@ export class RendererScene {
         2 * Math.atan(Math.tan(horizontalFov / 2) / aspect),
       );
     } else {
-      this.courtCamera.fov = COURTSIDE_FOV;
+      // Slightly wider FOV plus look-down bias keeps feet above the desktop dock.
+      this.courtCamera.fov = COURTSIDE_FOV + DESKTOP_FOV_BUMP;
     }
     const halfHeight = 7.4;
     const halfWidth = Math.max(8.4, halfHeight * aspect);
@@ -201,8 +205,18 @@ export class RendererScene {
     const target =
       this.cameraMode === "courtside" ? value.camera.courtsideTarget : value.camera.topdownTarget;
     const camera = this.cameraMode === "courtside" ? this.courtCamera : this.planCamera;
-    camera.position.set(position[0], position[1], position[2] + COURT_OFFSET_Z);
-    camera.lookAt(target[0], target[1], target[2] + COURT_OFFSET_Z);
+    const desktopCourtside =
+      this.cameraMode === "courtside" && this.host.clientWidth > NARROW_VIEW_MAX_WIDTH;
+    camera.position.set(
+      position[0],
+      position[1] + (desktopCourtside ? DESKTOP_CAM_LIFT : 0),
+      position[2] + COURT_OFFSET_Z,
+    );
+    camera.lookAt(
+      target[0],
+      target[1] - (desktopCourtside ? DESKTOP_LOOK_DOWN : 0),
+      target[2] + COURT_OFFSET_Z,
+    );
     this.renderer.render(this.scene, camera);
     this.snapshot = {
       timeMs,
