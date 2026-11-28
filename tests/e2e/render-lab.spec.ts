@@ -91,6 +91,22 @@ test("captures every state from courtside and top-down with visible read caption
   expect(errors).toEqual([]);
 });
 
+test("captures Yao's lamp comparison from both cameras", async ({ page }) => {
+  mkdirSync(EVIDENCE_DIR, { recursive: true });
+  const errors = watchErrors(page);
+  const variant = process.env.LAMP_EVIDENCE === "before" ? "before" : "after";
+  await openLab(page, new URLSearchParams({ state: [...kb.scenarios.values()][0]!.start_state }));
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  for (const camera of ["courtside", "topdown"] as const) {
+    await page.evaluate((mode) => window.__RENDER_LAB__.setCamera(mode), camera);
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${EVIDENCE_DIR}/lamp-${variant}__${camera}.png` });
+  }
+  expect(errors).toEqual([]);
+});
+
 test("records one full branch A possession from the courtside camera", async ({ browser }) => {
   test.setTimeout(90_000);
   mkdirSync(`${EVIDENCE_DIR}/.video`, { recursive: true });

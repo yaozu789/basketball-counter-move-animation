@@ -140,7 +140,7 @@ const createHoop = (): THREE.Group => {
   return group;
 };
 
-const createLamp = (): THREE.Group => {
+const createLamp = (x = -7.2, z = 2.7, height = 1): THREE.Group => {
   const group = new THREE.Group();
   const poleMaterial = new THREE.MeshStandardMaterial({
     color: 0x3b4c52,
@@ -191,7 +191,8 @@ const createLamp = (): THREE.Group => {
   cone.position.set(0.58, 3.23, 0);
   group.add(cone);
 
-  group.position.set(-7.2, 0, 2.7);
+  group.position.set(x, 0, z);
+  group.scale.y = height;
   return group;
 };
 
@@ -367,7 +368,14 @@ export const populateCourt = (scene: THREE.Scene): void => {
   );
   surface.position.set(0, -0.06, 0.2);
   surface.receiveShadow = true;
-  scene.add(surface, createCourtLines(), createHoop(), createLamp(), createBackdrop());
+  scene.add(
+    surface,
+    createCourtLines(),
+    createHoop(),
+    createLamp(),
+    createLamp(-8.45, 0.5, 0.71),
+    createBackdrop(),
+  );
 
   const skyFill = new THREE.HemisphereLight(0x34516d, 0x07100e, 0.55);
   scene.add(skyFill);
@@ -380,6 +388,11 @@ export const populateCourt = (scene: THREE.Scene): void => {
   lamp.shadow.bias = -0.00018;
   lamp.shadow.radius = 5;
   scene.add(lamp, lamp.target);
+
+  const rimLamp = new THREE.SpotLight(0xffd7a0, 1100, 17, 0.4, 0.76, 2);
+  rimLamp.position.set(-7.87, 4.62, 0.5);
+  rimLamp.target.position.set(0, 3.1, HOOP_Z);
+  scene.add(rimLamp, rimLamp.target);
 
   const rimLight = new THREE.DirectionalLight(0x527da0, 0.62);
   rimLight.position.set(5, 7, 8);
