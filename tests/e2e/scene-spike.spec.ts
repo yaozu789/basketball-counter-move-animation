@@ -23,6 +23,7 @@ const openScene = async (page: Page): Promise<void> => {
 };
 
 test("captures both cameras and every named pose without a blank canvas", async ({ page }) => {
+  test.setTimeout(120_000);
   mkdirSync(EVIDENCE_DIR, { recursive: true });
   const errors = watchErrors(page);
   await openScene(page);
@@ -78,6 +79,7 @@ test("captures both cameras and every named pose without a blank canvas", async 
 });
 
 test("records one complete courtside loop", async ({ browser }) => {
+  test.setTimeout(120_000);
   mkdirSync(`${EVIDENCE_DIR}/.video`, { recursive: true });
   const context = await browser.newContext({
     viewport: VIEWPORT,

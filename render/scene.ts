@@ -54,8 +54,8 @@ export class SceneSpike {
   private readonly onFrame: (snapshot: SceneSnapshot) => void;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
-  private readonly courtCamera = new THREE.PerspectiveCamera(41, 1, 0.1, 70);
-  private readonly planCamera = new THREE.PerspectiveCamera(36, 1, 0.1, 70);
+  private readonly courtCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 70);
+  private readonly planCamera = new THREE.PerspectiveCamera(42, 1, 0.1, 70);
   private readonly playerA = new StickFigure(new THREE.Vector3(0.5, 0, 2.45), 0, 0xff6b20);
   private readonly playerB = new StickFigure(new THREE.Vector3(-0.22, 0, 0.7), Math.PI, 0x3a8dff);
   private readonly ball = createBall();
@@ -96,8 +96,8 @@ export class SceneSpike {
     this.scene.add(this.playerA.group, this.playerB.group, this.ball);
 
     this.courtCamera.position.set(9.35, 2.12, 4.9);
-    this.courtCamera.lookAt(0, 1.3, -1.8);
-    this.planCamera.position.set(0, 22, 0.5);
+    this.courtCamera.lookAt(0, 1.5, -1.8);
+    this.planCamera.position.set(0, 24, 0.5);
     this.planCamera.up.set(0, 0, -1);
     this.planCamera.lookAt(0, 0, 0.2);
 
