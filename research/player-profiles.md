@@ -2,6 +2,29 @@
 
 Research pass, 2026-11-28. Research only: nothing here is built yet. The aim is to find public sources for each matchup trait and for the body measurements a custom figure needs. Then this note maps two NBA players and a rec player onto a level scale. The only basketball claim in this pass is `rc-wingspan-blocks` in `research/claims.yaml`. Data sources go in the tables below, not in claims.
 
+## Rule: agents never fetch NBA.com, stats.nba.com or Sports-Reference sites
+
+**Agents never fetch NBA.com, stats.nba.com, or any Sports-Reference site (Basketball-Reference included).** Yao enters values from those sites by hand, and each value records the page it came from. This is the conservative answer to the agent-access question, and Yao can relax it.
+
+Why:
+
+- NBA.com's robots.txt disallows `ClaudeBot`, `anthropic-ai` and `Claude-Web` site-wide.
+- Sports-Reference's terms (clause 5) bar using its content for "prompting, or instructing artificial intelligence models".
+
+This pass fetched two player pages from each site before those terms were read. **Every value from those fetches has been removed from this note**, and nothing else here is built on them. In the worked example, those cells now say "Yao enters by hand from <source>".
+
+Agents may use sources whose terms allow it:
+
+- Peer-reviewed open-access papers on PMC.
+- Press articles.
+- The CDC.
+- ANSUR II.
+- Hupu, whose terms are unchecked, so its values stay flagged.
+
+**Official combine data doesn't qualify.** The NBA publishes it only on NBA.com and stats.nba.com. The combine pages aren't on the robots.txt allow list for AI agents, and Section 9 of the terms applies to them. So agents get combine figures only where press coverage reprints them, credited to the NBA. Each outlet's own terms are unchecked.
+
+This pass also read the NBA.com and Sports-Reference terms pages, the robots.txt and the stats FAQ, quoted in the license notes below. Later terms checks on those sites are Yao's too.
+
 What the schema compares today (`schema/enums.ts`):
 
 - **Five compared traits**, each `attacker_edge` / `even` / `defender_edge`: `quickness`, `size_length`, `strength`, `strong_hand_handle`, `weak_hand_handle`.
@@ -13,8 +36,7 @@ What the schema compares today (`schema/enums.ts`):
 Read (page body fetched and read on 2026-11-28, unless marked):
 
 - **Player pages:**
-  - Basketball-Reference for Wembanyama (`wembavi01`) and Giannis (`antetgi01`).
-  - NBA.com player pages for both. See the robots.txt flag below.
+  - Basketball-Reference (`wembavi01`, `antetgi01`) and NBA.com player pages were fetched for both players. **Their values are discarded under the rule above.**
   - Hupu's Spurs roster page (`nba.hupu.com/players/victorwembanyama-251049.html`). The Giannis URL served the same Spurs roster.
 - **Terms:**
   - Sports-Reference "Data use", "Bot traffic" and the Site Terms of Use.
@@ -58,29 +80,29 @@ Not read, and why:
 
 | Trait | Best public source | Other sources | How to get it | Agents | Private | Public | Gap and honest proxy |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Quickness** | NBA Draft Combine drills: `LANE_AGILITY_TIME`, `MODIFIED_LANE_AGILITY_TIME`, `THREE_QUARTER_SPRINT`, plus vertical leaps | NBA.com tracking `SpeedDistance` (`AVG_SPEED`, `AVG_SPEED_OFF` and `_DEF`, from Second Spectrum). 2K speed, acceleration and lateral quickness (last resort) | Combine: the NBA.com stats page, or the JSON API through `nba_api` (`DraftCombineDrillResults`). Tracking: `LeagueDashPtStats` | No (robots.txt, JS pages, API timeouts). Yao can read them in a browser | Yes, with "a prominent attribution to NBA.com" | No: private non-commercial use only | The combine covers only players who attended it, and **neither Wembanyama nor Giannis did**. Average speed is effort and role, not burst. No public source measures first-step or lateral quickness. Proxy: default every NBA player to `nba` (level 4), and raise one to `nba_elite` only on a scouted reason Yao accepts. A rec player times their own ¾-court sprint against the combine mean (3.20 ± 0.09 s, Lockie 2020) |
-| **Size / length** | Combine anthropometrics: `HEIGHT_WO_SHOES`, `WINGSPAN`, `STANDING_REACH`, `WEIGHT`, `HAND_LENGTH` and `HAND_WIDTH` | Listed height and weight on NBA.com, Basketball-Reference and Hupu. Team announcements and press measurements | As above (`DraftCombinePlayerAnthro`). Listed values are on plain HTML pages | Basketball-Reference: yes. Hupu: yes. NBA.com: see the robots.txt flag | Yes (facts, with attribution) | Facts can be stated with attribution. NBA.com's table can't be republished | Standing reach is the best single number for a 1v1 contest, and it's **missing for both players**: no combine, and no team published one. Proxy: reach ≈ 1.33 × barefoot height (2018–19 combine means: reach 2.61 m, height 1.96 m, from Lockie 2020), flagged `derived` |
-| **Strength** | None measures it. The combine bench press (185 lb reps) is in `DraftCombineDrillResults`, but it's old and sparse | Weight and BMI. Free-throw rate and and-ones (Basketball-Reference shooting pages). Post-up points per possession (NBA.com play types, from Synergy). 2K strength (last resort) | Basketball-Reference HTML. NBA.com as above | Basketball-Reference: yes | Yes | Facts only | **No good public source.** Proxy: weight on its frame, plus free-throw rate for NBA players. Default NBA players to level 4 and raise only with both (heavy for his height and a top free-throw rate). Mass isn't strength, so this stays flagged |
-| **Strong-hand handle** | None is per hand. The closest are NBA.com play types (isolation and pick-and-roll ball handler: frequency, points per possession, turnover rate), drives (from Second Spectrum) and dribble-count shooting splits | Basketball-Reference turnover rate and usage. 2K ball handle (last resort). BBall Index grades (paid, unread) | NBA.com: `SynergyPlayTypes`, `LeagueDashPtStats` (Drives) and `PlayerDashPtShots` (`DribbleShooting`) | No (NBA.com, as above) | Yes, NBA.com private use only | No | **No public data splits ball handling by hand.** Searching the `nba_api` docs found no hand, left/right or drive-direction field. Proxy: use the play-type numbers as an overall handle, and treat it as the strong-hand handle |
+| **Quickness** | NBA Draft Combine drills: `LANE_AGILITY_TIME`, `MODIFIED_LANE_AGILITY_TIME`, `THREE_QUARTER_SPRINT`, plus vertical leaps | NBA.com tracking `SpeedDistance` (`AVG_SPEED`, `AVG_SPEED_OFF` and `_DEF`, from Second Spectrum). 2K speed, acceleration and lateral quickness (last resort) | Combine: the NBA.com stats page, or the JSON API through `nba_api` (`DraftCombineDrillResults`). Tracking: `LeagueDashPtStats` | No (agent rule). Yao reads them in a browser | Yes, with "a prominent attribution to NBA.com" | No: private non-commercial use only | The combine covers only players who attended it, and **neither Wembanyama nor Giannis did**. Average speed is effort and role, not burst. No public source measures first-step or lateral quickness. Proxy: default every NBA player to `nba` (level 4), and raise one to `nba_elite` only on a scouted reason Yao accepts. A rec player times their own ¾-court sprint against the combine mean (3.20 ± 0.09 s, Lockie 2020) |
+| **Size / length** | Combine anthropometrics: `HEIGHT_WO_SHOES`, `WINGSPAN`, `STANDING_REACH`, `WEIGHT`, `HAND_LENGTH` and `HAND_WIDTH` | Listed height and weight on NBA.com, Basketball-Reference and Hupu. Team announcements and press measurements | As above (`DraftCombinePlayerAnthro`). Listed values are on plain HTML pages | Hupu: yes. NBA.com and Basketball-Reference: no (agent rule) | Yes (facts, with attribution) | Facts can be stated with attribution. NBA.com's table can't be republished | Standing reach is the best single number for a 1v1 contest, and it's **missing for both players**: no combine, and no team published one. Proxy: reach ≈ 1.33 × barefoot height (2018–19 combine means: reach 2.61 m, height 1.96 m, from Lockie 2020), flagged `derived` |
+| **Strength** | None measures it. The combine bench press (185 lb reps) is in `DraftCombineDrillResults`, but it's old and sparse | Weight and BMI. Free-throw rate and and-ones (Basketball-Reference shooting pages). Post-up points per possession (NBA.com play types, from Synergy). 2K strength (last resort) | Basketball-Reference HTML. NBA.com as above | No (agent rule) | Yes | Facts only | **No good public source.** Proxy: weight on its frame, plus free-throw rate for NBA players. Default NBA players to level 4 and raise only with both (heavy for his height and a top free-throw rate). Mass isn't strength, so this stays flagged |
+| **Strong-hand handle** | None is per hand. The closest are NBA.com play types (isolation and pick-and-roll ball handler: frequency, points per possession, turnover rate), drives (from Second Spectrum) and dribble-count shooting splits | Basketball-Reference turnover rate and usage. 2K ball handle (last resort). BBall Index grades (paid, unread) | NBA.com: `SynergyPlayTypes`, `LeagueDashPtStats` (Drives) and `PlayerDashPtShots` (`DribbleShooting`) | No (agent rule) | Yes, NBA.com private use only | No | **No public data splits ball handling by hand.** Searching the `nba_api` docs found no hand, left/right or drive-direction field. Proxy: use the play-type numbers as an overall handle, and treat it as the strong-hand handle |
 | **Weak-hand handle** | **None** | Film only: Yao tags a player's drives by hand, for example on 20 clips | Video (League Pass, YouTube highlights). Agents can't read video | No | Yao's own notes: yes | Yao's notes: yes | **No public source at all.** Proxy: default to one level below the strong-hand handle, flagged `default`, until Yao's film tags replace it. This is the trait Y16 rests on, so profiles should show when it's a default |
 
 ### Attacker-only values
 
 | Value | Best public source | How to get it | Agents | Private | Public | Gap and honest proxy |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Shooting threat** (`none` / `streaky` / `reliable`) | Basketball-Reference: 3P%, 3PA per game, FT% (season and career) | Player page HTML | Yes (read for both players) | Yes, with attribution | Facts with attribution. See the AI clause below | Good data. Pull-up shooting (NBA.com `PullUpShot`) fits a 1v1 at the top better, but it's NBA.com only. FT% is a stable read on touch |
-| **Strong hand** (`left` / `right`) | Basketball-Reference's "Shoots:" field | Player page HTML | Yes (both players: Right) | Yes | Facts | The shooting hand isn't always the dribbling hand. Nothing public gives a dominant dribble hand. Proxy: the shooting hand, flagged, until Yao checks film |
+| **Shooting threat** (`none` / `streaky` / `reliable`) | Basketball-Reference: 3P%, 3PA per game, FT% (season and career) | Player page HTML | No (agent rule): Yao enters by hand | Yes, with attribution | Facts with attribution. See the AI clause below | Good data. Pull-up shooting (NBA.com `PullUpShot`) fits a 1v1 at the top better, but it's NBA.com only. FT% is a stable read on touch |
+| **Strong hand** (`left` / `right`) | Basketball-Reference's "Shoots:" field | Player page HTML | No (agent rule): Yao enters by hand | Yes | Facts | The shooting hand isn't always the dribbling hand. Nothing public gives a dominant dribble hand. Proxy: the shooting hand, flagged, until Yao checks film |
 
 ### Body measurements for the figure (Y27)
 
 | Measurement | Best source | Wembanyama | Giannis | Rec baseline |
 | --- | --- | --- | --- | --- |
-| Height | Combine `HEIGHT_WO_SHOES`. Otherwise team or league listings | Listed 7'4" / 224 cm (NBA.com, Basketball-Reference). Spurs official 7'3½" barefoot (2023, via NBC) | Listed 6'11" / 211 cm (NBA.com, Basketball-Reference). 6'8½" on draft day 2013 (Bucks GM, in ESPN 2016) | 175 cm (CDC, US men 20+, 2021–23: 68.9 in). ANSUR II men: 175.6 cm |
+| Height | Combine `HEIGHT_WO_SHOES`. Otherwise team or league listings | Spurs official 7'3½" / 222 cm barefoot (2023, via NBC). Hupu roster 2.18 m (older). Current listing: Yao enters by hand from NBA.com or Basketball-Reference | 6'11" / 211 cm, shoes not stated (ESPN 2016; Bleacher Report 2015). 6'8½" on draft day 2013 (Bucks GM, in ESPN 2016). Current listing: Yao enters by hand from NBA.com or Basketball-Reference | 175 cm (CDC, US men 20+, 2021–23: 68.9 in). ANSUR II men: 175.6 cm |
 | Wingspan | Combine `WINGSPAN` | ~8'0" / 244 cm, **reported, unofficial** (ESPN via SI and NBC 2023; 新浪 "臂展 2米44") | 7'3" / 221 cm (ESPN with P3, 2016). 7'4" / 224 cm (the Bucks via Bleacher Report, 2015) | 181 cm (ANSUR II span mean; span/stature 1.033) |
-| Standing reach | Combine `STANDING_REACH` | **None published.** 网易号 2026 says 3.11 m with no source (`counts: false`). Derived: 2.95 m (1.33 × 222 cm) | **None published.** Derived: 2.81 m (1.33 × 211 cm). Max vertical reach 12'2" / 3.71 m (the Bucks, 2015) | Derived: 2.28 m (1.30 × 175.6 cm; NCAA team ratio 2.50 / 1.93 in Lockie 2020) |
-| Weight | Combine `WEIGHT`, listings | 235 lb / 107 kg (NBA.com; Basketball-Reference 106 kg; Hupu 104 kg, older) | 250 lb / 113 kg (NBA.com, Basketball-Reference) | 90.3 kg (CDC, general population, not rec players). ANSUR II men: 85.5 kg |
-| Shoulder width | **No basketball source.** ANSUR II has `biacromialbreadth` and `bideltoidbreadth` for soldiers | Derived: ~53 cm (biacromial 0.237 × stature) | Derived: ~50 cm | 41.6 cm biacromial, 51.0 cm bideltoid (ANSUR II means) |
-| Hand length | Combine `HAND_LENGTH` | Not read | 12 in (ESPN with P3, 2016) | Not needed for ball-and-stick figures |
+| Standing reach | Combine `STANDING_REACH` | **None published.** 网易号 2026 says 3.11 m with no source (`counts: false`). Derived: 2.95 m (1.33 × 222 cm) | **None published.** Derived: 2.81 m (1.33 × 211 cm, the press height; shoes not stated). Max vertical reach 12'2" / 3.71 m (the Bucks, 2015) | Derived: 2.28 m (1.30 × 175.6 cm; NCAA team ratio 2.50 / 1.93 in Lockie 2020) |
+| Weight | Combine `WEIGHT`, listings | Hupu 104 kg; 新浪 2023 103 kg / 229 lb (older). Current listing: Yao enters by hand from NBA.com or Basketball-Reference | 222 lb / 101 kg in 2015–16 (ESPN 2016, out of date). Current listing: Yao enters by hand from NBA.com or Basketball-Reference | 90.3 kg (CDC, general population, not rec players). ANSUR II men: 85.5 kg |
+| Shoulder width | **No basketball source.** ANSUR II has `biacromialbreadth` and `bideltoidbreadth` for soldiers | Derived: ~53 cm (biacromial 0.237 × 222 cm) | Derived: ~50 cm (0.237 × 211 cm) | 41.6 cm biacromial, 51.0 cm bideltoid (ANSUR II means) |
+| Hand span and length | Combine `HAND_WIDTH` and `HAND_LENGTH` (two separate measures) | Not read | **Span** 12 in, measured thumb tip to pinky tip (ESPN with P3, 2016). Length unknown | Not needed for ball-and-stick figures |
 
 The ANSUR ratios come from soldiers, not elite long-limbed athletes, so the shoulder estimates for NBA players are the weakest numbers here. The figure can scale them, but they shouldn't be shown as measured.
 
@@ -91,8 +113,8 @@ All terms text was read on 2026-11-28. This is a reading of the terms, not legal
 | Source | What it says | Private build | Public build |
 | --- | --- | --- | --- |
 | **NBA.com** (Terms section 9, "NBA Statistics") | Use needs "a prominent attribution to NBA.com". Statistics "may only be used, displayed, or published for legitimate news reporting or private, non-commercial purposes". Not "in connection with any fantasy game or other commercial product". Not in any product that "features a database … of comprehensive, regularly updated statistics" without "express prior consent". Section 1 bars republishing "Basketball Content" without written permission. The stats FAQ: "not available for download for either academic or personal use" | Yes, with attribution, for viewing. A downloaded data file conflicts with the FAQ | **Red flag.** A public app isn't news reporting, and a product (Y5) is commercial |
-| **NBA.com robots.txt** | `Disallow: /` for `ClaudeBot`, `anthropic-ai`, `Claude-Web`, `GPTBot` and others. It allows only a few paths (`/players`, `/player/*profile$`, game pages) | **Red flag for agents.** This pass fetched two `/player/<id>/<name>` pages before reading robots.txt. Those paths aren't on the allow list. Later reads of NBA.com should be done by Yao in a browser | Same |
-| **Sports-Reference** (Terms clause 5, "Data use", "Bot traffic") | Clause 5 welcomes "sharing, using, modifying, repackaging, or publishing data found on individual SRL webpages … whether for commercial or non-commercial purposes", if SRL is credited. It bars a competing database and harmful automated access. It also bars using content "for purposes of training, fine-tuning, prompting, or instructing artificial intelligence models". The data-use page says not to "create websites or tools based on data you scrape". No more than 20 requests a minute, or a block "for up to a day". "Facts cannot be copyrighted" | Hand-entered facts with credit: yes. **Red flag: agents reading pages into a model is arguably "prompting" an AI model**, which this pass did for two pages. Later reads should be by Yao, by hand | Facts with credit look allowed. Scraping into a tool does not |
+| **NBA.com robots.txt** | `Disallow: /` for `ClaudeBot`, `anthropic-ai`, `Claude-Web`, `GPTBot` and others. It allows only a few paths (`/players`, `/player/*profile$`, game pages) | **Red flag for agents.** This pass fetched two `/player/<id>/<name>` pages before reading robots.txt. Those paths aren't on the allow list. Their values are discarded, and agents no longer fetch NBA.com (rule at the top) | Same |
+| **Sports-Reference** (Terms clause 5, "Data use", "Bot traffic") | Clause 5 welcomes "sharing, using, modifying, repackaging, or publishing data found on individual SRL webpages … whether for commercial or non-commercial purposes", if SRL is credited. It bars a competing database and harmful automated access. It also bars using content "for purposes of training, fine-tuning, prompting, or instructing artificial intelligence models". The data-use page says not to "create websites or tools based on data you scrape". No more than 20 requests a minute, or a block "for up to a day". "Facts cannot be copyrighted" | Hand-entered facts with credit: yes. **Red flag: agents reading pages into a model is arguably "prompting" an AI model**, which this pass did for two pages. Their values are discarded, and agents no longer fetch Sports-Reference sites (rule at the top) | Facts with credit look allowed. Scraping into a tool does not |
 | **`nba_api`** (Python wrapper) | The code is MIT. The data "is subject to the NBA.com Terms of Use" | Same as NBA.com | Same as NBA.com |
 | **Synergy, Second Spectrum** | Sold to teams and leagues through sales. No consumer tier | No access | No access |
 | **Cleaning the Glass** | $5 a month or $50 a year. "Feel free to use any stats from this site in articles, on podcasts, or on social media, as long as you say where you got them from" | Paid, with attribution | The terms page wasn't read. Articles and social media are allowed; an app isn't mentioned |
@@ -112,7 +134,7 @@ All terms text was read on 2026-11-28. This is a reading of the terms, not legal
 - **Partly there:**
   - **Standing reach and wingspan** for players who skipped the combine: only press figures, or a value derived from height.
   - **Shoulder width:** no basketball source at all.
-- **Good:** shooting threat and the shooting hand (Basketball-Reference), and height and weight (every listing).
+- **Good:** shooting threat and the shooting hand (Basketball-Reference, entered by Yao by hand), and height and weight (every listing; NBA.com and Basketball-Reference by hand).
 
 ## Proposed level scale
 
@@ -174,13 +196,13 @@ Values found, where each came from, and the level each maps to. `D` means derive
 | Trait or value | Wembanyama | Level | Giannis | Level | Rec baseline | Level |
 | --- | --- | --- | --- | --- | --- | --- |
 | Quickness | No combine. Tracking not read | 4 `nba` (def) | No combine. Tracking not read. Yao may argue for 5 | 4 `nba` (def) | — | 2 `rec` |
-| Size / length | Reach ~2.95 m (D). Wingspan 244 cm (R). Height 224 cm | 5 `nba_elite` | Reach ~2.81 m (D). Wingspan 221–224 cm. Height 211 cm | 5 `nba_elite` (just over the line) | Reach 2.28 m (D). Span 181 cm | 2 `rec` |
-| Strength | 107 kg on 224 cm: light for his height | 4 `nba` (def) | 113 kg on 211 cm. Free-throw rate not read | 5 `nba_elite` (provisional, from weight alone) | 85–90 kg | 2 `rec` |
+| Size / length | Reach ~2.95 m (D). Wingspan 244 cm (R). Height 222 cm barefoot (Spurs 2023) | 5 `nba_elite` | Reach ~2.81 m (D). Wingspan 221–224 cm. Height 211 cm (press, 2015–16) | 5 `nba_elite` (just over the line) | Reach 2.28 m (D). Span 181 cm | 2 `rec` |
+| Strength | Weight: Yao enters by hand from NBA.com or Basketball-Reference (Hupu: 104 kg on 222 cm, older) | 4 `nba` (def) | Weight and free-throw rate: Yao enters by hand from NBA.com or Basketball-Reference | 4 `nba` (def). The rule raises him to 5 only if both inputs back it | 85–90 kg | 2 `rec` |
 | Strong-hand handle | Play types not read | 4 `nba` (def) | Play types not read | 4 `nba` (def) | — | 2 `rec` |
 | Weak-hand handle | No source | 3 (def: strong − 1) | No source | 3 (def: strong − 1) | — | 1 (def: strong − 1) |
 | Ball pressure (defender side) | STL% not read | 4 (def) | STL% not read | 4 (def) | — | 2 |
-| Shooting threat | Career 3P% .340 on 6.4 3PA a game, FT% .810 (Basketball-Reference, through 2026-27 game 19) | `streaky` (a borderline call) | Career 3P% .284 on 2.2 3PA a game, FT% .690 | `none` | Yao sets | `streaky` (def) |
-| Strong hand | "Shoots: Right" | right (proxy) | "Shoots: Right" | right (proxy) | Yao sets | — |
+| Shooting threat | Yao enters by hand from Basketball-Reference (3P%, 3PA, FT%) | Yao maps it with the thresholds above | Yao enters by hand from Basketball-Reference (3P%, 3PA, FT%) | Yao maps it with the thresholds above | Yao sets | `streaky` (def) |
+| Strong hand | Yao enters by hand from Basketball-Reference ("Shoots:") | proxy | Yao enters by hand from Basketball-Reference ("Shoots:") | proxy | Yao sets | — |
 
 **Edges this produces:**
 
@@ -188,13 +210,11 @@ Values found, where each came from, and the level each maps to. `D` means derive
 | --- | --- | --- | --- |
 | Quickness | 2 v 4: **big defender edge** | **big defender edge** | 4 v 4: even |
 | Size / length | 2 v 5: **big defender edge** | **big defender edge** | 5 v 5: even |
-| Strength | 2 v 4: **big defender edge** | 2 v 5: **big defender edge** | 5 v 4: attacker edge |
+| Strength | 2 v 4: **big defender edge** | 2 v 4: **big defender edge** | 4 v 4: even (until Yao's inputs) |
 | Strong-hand handle | 2 v 4: **big defender edge** | **big defender edge** | 4 v 4: even |
 | Weak-hand handle | 1 v 4: **big defender edge** | **big defender edge** | 3 v 4: defender edge |
 
-In the Giannis-vs-Wembanyama matchup, Giannis's shooting threat is `none`, so the defender can sag.
-
-The rec-vs-NBA columns are big defender edges on all five traits, which is the gap Y26 asks for. Giannis against Wembanyama comes down to strength against length, which is the matchup the press describes.
+The rec-vs-NBA columns are big defender edges on all five traits, which is the gap Y26 asks for. Giannis against Wembanyama is even on every trait except the weak hand, on defaults alone. It becomes strength against length only if Yao's weight and free-throw inputs put Giannis at level 5. Shooting threat stays blank until Yao enters it.
 
 ## Questions for Yao (logged here; this task can't edit `DECISIONS.md`)
 
@@ -202,4 +222,4 @@ The rec-vs-NBA columns are big defender edges on all five traits, which is the g
 2. **Handle edges:** profiles need a defender-side ball-pressure level. Add it as a profile field?
 3. **Shooting threat:** keep it absolute with 3 values, or move it to 5 levels so a rec `reliable` and an NBA `reliable` differ?
 4. **NBA defaults:** quickness and handles default to level 4 for every NBA player. Who raises a player to 5, and on what evidence?
-5. **Agent access:** NBA.com's robots.txt shuts out Claude's crawlers, and Sports-Reference's terms bar "prompting" AI models with its content. Should NBA.com and Basketball-Reference numbers come only from Yao reading the pages by hand?
+5. **Agent access:** answered for now with the conservative default, the rule at the top. Agents never fetch NBA.com, stats.nba.com or Sports-Reference sites, and Yao enters their values by hand. Yao can relax it.
