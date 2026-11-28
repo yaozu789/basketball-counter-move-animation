@@ -20,7 +20,8 @@ const fmt = (f: Finding) =>
 let errors = 0;
 for (const root of roots) {
   const name = root === repo ? "repo" : `fixture-${basename(root)}`;
-  const { kb, findings, coverageMarkdown } = runAll(root, { coverageGate: gate });
+  // The coverage gate applies to the real knowledge; fixtures are too small to cover branches.
+  const { kb, findings, coverageMarkdown } = runAll(root, { coverageGate: gate && root === repo });
   const e = findings.filter((f) => f.severity === "error");
   const w = findings.filter((f) => f.severity === "warning");
   errors += e.length;
