@@ -1,5 +1,4 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { VOCABULARY } from "../../poses/vocabulary.ts";
 import {
   expectedAgreement,
   qualifies,
@@ -433,20 +432,38 @@ const V16: Validator = {
   },
 };
 
+export function poseHandoffFindings(
+  kb: Kb,
+  vocabulary: Readonly<Record<string, unknown>> = VOCABULARY,
+): Finding[] {
+  const out: Finding[] = [];
+  for (const sequence of kb.poses.values()) {
+    const missing = new Set<string>();
+    for (const track of Object.values(sequence.tracks)) {
+      if (track === undefined) continue;
+      for (const key of track.keys) {
+        if (vocabulary[key.pose] === undefined) missing.add(key.pose);
+      }
+    }
+    for (const pose of missing)
+      out.push(
+        finding(
+          kb,
+          "V18",
+          "error",
+          sequence.id,
+          `pose sequence ${sequence.id} uses pose '${pose}' without a production definition`,
+        ),
+      );
+  }
+  return out;
+}
+
 const V18: Validator = {
   id: "V18",
   name: "Pose handoff",
   run(kb) {
-    if (kb.poses.size === 0 || existsSync(join(kb.root, "poses"))) return [];
-    return [
-      finding(
-        kb,
-        "V18",
-        "warning",
-        null,
-        `${kb.poses.size} pose sequences declared; poses/ has no keyframes yet (warning until step 4)`,
-      ),
-    ];
+    return poseHandoffFindings(kb);
   },
 };
 

@@ -74,7 +74,7 @@ Make or miss is not modeled (shots end open or contested). Fouls are outcomes on
 | V13 | Claim agreement matches its read, countable sources; `sourced` needs one qualifying claim (Y-2); single-source is flagged |
 | V14 | Principle links: followed/broken by its side, exploited by the other |
 | V16 | Every scenario player is anchored in every state with the right role; only the on-ball pair shares a spot |
-| V18 | Declared poses without keyframes (warning until step 4) |
+| V18 | Every pose ID in a declared sequence has a definition in the production renderer vocabulary |
 | V19 | Attempt vs resolution segments; key beats ascend within the segment |
 | V20 | Only openers (moves from the start state) carry a `branch` |
 
