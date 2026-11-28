@@ -1,0 +1,26 @@
+id: o-finish
+type: move
+side: ball_handler
+name: Finish
+why: He's trailing you
+explanation: Take it to the rim before he recovers.
+from_states: [w-trailing]
+counters: [d-turn-run]
+reads:
+  on_ball_defender: { position: trailing }
+mechanisms: [speed]
+outcomes:
+  - key: open
+    label: open finish
+    terminal: finish_open
+    likelihood: { base: likely }
+  - key: blocked
+    label: blocked
+    terminal: stop
+    likelihood:
+      base: unlikely
+      shifts:
+        - { when: { size_length: defender_edge }, step: 1 }
+poses: ps-finish
+level: rec
+verification: { status: proposed }

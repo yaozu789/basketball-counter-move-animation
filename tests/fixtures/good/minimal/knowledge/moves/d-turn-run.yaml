@@ -1,0 +1,15 @@
+id: d-turn-run
+type: move
+side: on_ball_defender
+name: Turn and run
+why: He's past you, stop sliding
+explanation: Turn and sprint with him toward the rim.
+from_states: [w-beaten]
+reads:
+  ball_handler: { momentum: toward_basket }
+mechanisms: [speed]
+outcomes:
+  - { key: chase, label: chasing, next_state: w-trailing }
+poses: ps-turn-run
+level: rec
+verification: { status: proposed }

@@ -1,0 +1,36 @@
+id: w-beaten
+type: state
+label: Beaten
+description: Fixture state w-beaten.
+decider: on_ball_defender
+window: recovery
+level: rec
+players:
+  bh:
+    {
+      role: ball_handler,
+      spot: paint,
+      facing: basket,
+      stance: running,
+      strong_hand_shown: yes,
+      weight: forward,
+      shoulders_hips: turned_weak,
+      momentum: toward_basket,
+      eyes_on_rim: yes,
+    }
+  df:
+    {
+      role: on_ball_defender,
+      spot: nail,
+      facing: basket,
+      stance: high,
+      distance: arm,
+      position: trailing,
+      shade: square,
+      weight: heels,
+      hands: quiet,
+      momentum: none,
+      hips: turned,
+    }
+  ob: { role: off_ball, spot: top_deep, facing: basket, stance: high }
+ball: { holder: bh, status: live_dribble, hand: weak, position: exposed }

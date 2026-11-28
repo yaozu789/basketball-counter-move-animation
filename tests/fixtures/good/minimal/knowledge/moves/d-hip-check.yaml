@@ -1,0 +1,26 @@
+id: d-hip-check
+type: move
+side: on_ball_defender
+name: Hip check
+why: Pin his hips off his line
+explanation: Slide in and bump the hip. A defender-started bump is a foul under NBA Rule 12B.
+legality: illegal
+from_states: [w-drive]
+counters: [o-drive-weak]
+reads:
+  ball_handler: { momentum: toward_basket }
+matchup:
+  strength: defender_edge
+mechanisms: [displacement]
+outcomes:
+  - key: foul
+    label: foul, re-check
+    reset: defensive_foul
+    likelihood: { base: even }
+  - key: stop
+    label: knocked off line
+    terminal: stop
+    likelihood: { base: even }
+poses: ps-hip-check
+level: advanced
+verification: { status: proposed }

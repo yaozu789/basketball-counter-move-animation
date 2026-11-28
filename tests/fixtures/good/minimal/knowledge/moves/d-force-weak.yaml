@@ -1,0 +1,17 @@
+id: d-force-weak
+type: move
+side: on_ball_defender
+name: Force weak
+why: Overguard his strong side
+explanation: Shade his strong hand so the drive has to go to his weak hand.
+from_states: [w-spaced]
+reads:
+  ball: { status: triple_threat }
+matchup:
+  scouted_strong_hand: known
+mechanisms: [commitment]
+outcomes:
+  - { key: forced, label: forced weak, next_state: w-forced }
+poses: ps-force
+level: rec
+verification: { status: sourced, claims: [rc-fix-overguard] }

@@ -112,8 +112,8 @@
   claim: Under NBA rules a defender may set a legal guarding position in the dribbler's path at any speed or distance; if the dribbler then runs into him it is an offensive foul. He may keep moving after setting it, but not toward the dribbler
   sources:
     - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-27, read: rulebook_text, note: "Comments on the Rules II.C Block-Charge; guarding-position comments near Rule 12B" }
-    - { url: "https://official.nba.com/comments-on-the-rules", kind: rulebook, accessed: 2026-11-27, read: article_text, note: "web copy of the same comments, section II.A.2 and II.C" }
-  agreement: single_source   # both links are the same NBA text, so they count once
+    - { url: "https://official.nba.com/comments-on-the-rules", kind: rulebook, accessed: 2026-11-27, read: article_text, counts: false, note: "web copy of the same comments as the PDF, section II.A.2 and II.C" }
+  agreement: single_source
 
 - id: rc-nba-restricted-area-secondary-only
   claim: The NBA restricted-area arc (4 ft) only stops a charge for a secondary defender. The primary on-ball defender in a 1v1 can draw a charge inside it if he has legal guarding position
@@ -166,8 +166,8 @@
   claim: Keep yourself between your man and the basket by moving your feet, not by reaching
   sources:
     - { url: "https://www.coachesclipboard.net/DefensiveTips.html", kind: coaching_article, accessed: 2026-11-27, read: article_text }
-    - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-27, read: article_text }
-  agreement: single_source   # two pages from the same site count once
+    - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, counts: false, note: "same site as the tips page" }
+  agreement: single_source
 
 - id: rc-cushion-vs-quicker
   claim: Against a quicker ball handler, give ground and stay in front rather than gamble and reach
@@ -277,8 +277,8 @@
   claim: When the defender is on your hip and a crossover won't work, spin away from him with the ball kept tight
   sources:
     - { url: "https://coachprincetonbasketball.com/basketball-moves", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "gives the trigger: on your hip, crossover won't work" }
-    - { url: "https://www.basketballforcoaches.com/?p=6810", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "generic spin technique only, no trigger" }
-  agreement: single_source   # only one source gives the cut-off trigger
+    - { url: "https://www.basketballforcoaches.com/?p=6810", kind: coaching_article, accessed: 2026-11-27, read: article_text, counts: false, note: "generic spin technique only, no trigger" }
+  agreement: single_source
 
 - id: rc-pullup-vs-space
   claim: Pull up for the jumper when the defender retreats or gives space to protect the rim

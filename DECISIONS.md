@@ -72,9 +72,11 @@ Y1–Y25 live in `IDEAS.md` and are not changed by anything below.
 | L-15 | Step 2 review is in slices (opener; first exchange; contained subtree; beaten subtree), each a PR with a fixed 4-question checklist | One person reviewing ~30 moves needs structure |
 | L-16 | Step 6 corrections: Claude Code fixes the knowledge, Codex writes the check | Corrections become checks (build principles) |
 
-## 4. Open questions for Yao
+## 4. Questions for Yao (answered: defaults accepted)
 
-| # | Question | Default until answered |
+Yao, 2026-11-27: "Q1–Q6 feel trivial, continue." **Every default below is accepted** as the decision.
+
+| # | Question | Decision (the default) |
 | --- | --- | --- |
 | Q-1 | Tier chips without research behind them: show them in a dotted "estimate" style? Keep 4 tiers (likely / even / unlikely / rare)? | Dotted estimate style; 4 tiers |
 | Q-2 | Y-8 check: "drive weak hand" is always a button when he's forced weak, and a weak handle only makes it go worse more often. Right? | As Y-8 |
@@ -82,3 +84,18 @@ Y1–Y25 live in `IDEAS.md` and are not changed by anything below.
 | Q-4 | Force-weak foot cue: drop the strong-side foot back (US Sports Camps, the brief) or step it forward (Basketball For Coaches)? | Drop it back, as the brief says |
 | Q-5 | Agents push with Yao's GitHub token, so admin bypass works for them too. Separate agent account now, or later? | Same token; gap logged here |
 | Q-6 | Oliver Xu: nothing attributed to him could be read. A readable post or interview, if you know one | His claims stay draft |
+
+## 5. Step 1a calls (Claude Code, 2026-11-27; Yao may veto)
+
+| # | Decision | Why |
+| --- | --- | --- |
+| F-1 | Install with npm 11+ (`npm ci`). Node 24 in CI ships it; Node 22.18+ works locally | npm 10.9.8 crashes resolving vitest's optional peers (arborist `edgesOut` bug). Regenerate the lockfile with `npm install --package-lock-only --cpu=wasm32`, then `npm ci`: a plain macOS install drops the `@emnapi/*` entries that Linux CI's `npm ci` requires |
+| F-2 | Keep `typescript-eslint` 8.72.2 and `eslint` 10.14.0 despite a moderate minimatch advisory; revisit 2026-12-11 | The fixed versions (8.74.0, 10.16.0) are under two weeks old. Dev-only lint globbing on our own files, no untrusted input |
+| F-3 | A defensive foul is `reset: defensive_foul` on an outcome, not a terminal; V08 counts it as bad for the defender | Implements Y-6 without losing "no sure things" for defender moves |
+| F-4 | Moves carry `legality: legal \| illegal` | Implements Y-10 |
+| F-5 | Claim sources may say `counts: false` with a note; V13 checks `agreement` against the count mechanically | Two links to one text, or a source that doesn't back the specific detail, shouldn't count twice |
+| F-6 | Schema errors (V01) stop the run; V11 owns moves with no conditions, V06 skips them | Each bad fixture must trip only its own validator |
+| F-7 | V18 (pose handoff) is warning-only until step 4, so it has no bad fixture yet | The brief makes it an error only after step 4 |
+| F-8 | Coverage (V04, V05, V12, V15) runs on a preview of offered-moves and tier logic in `tools/validate/coverage.ts`, replaced by `engine/rules.ts` in step 3 | R4 needs the report from 1a; `engine/` belongs to Codex |
+| F-9 | The state map (`npm run map`) shows the default matchup only; trait sliders arrive in the step 5 UI | Avoids a third copy of the rules logic in the map page |
+| F-10 | `ui/main.ts` and `index.html` are placeholders so the build and e2e harness run; Cursor replaces them in step 5 | Step 1a must prove Vite and Playwright work |

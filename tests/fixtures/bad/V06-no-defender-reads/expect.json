@@ -1,0 +1,5 @@
+{
+  "validator": "V06",
+  "record": "o-finish",
+  "why": "attacker move with no reads on the defender"
+}

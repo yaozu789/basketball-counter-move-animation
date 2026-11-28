@@ -1,0 +1,30 @@
+id: d-wall
+type: move
+side: on_ball_defender
+name: Wall up
+why: Stay in front, chest square
+explanation: Beat him to the spot and stay vertical.
+branch: sag
+from_states: [w-drive]
+counters: [o-drive-weak]
+reads:
+  ball_handler: { momentum: toward_basket }
+matchup:
+  strength: [even, defender_edge]
+mechanisms: [leverage]
+outcomes:
+  - key: stop
+    label: stopped
+    terminal: stop
+    likelihood: { base: even }
+  - key: through
+    label: finishes
+    terminal: finish_open
+    likelihood:
+      base: unlikely
+      shifts:
+        - { when: { quickness: attacker_edge }, step: 1 }
+        - { when: { size_length: defender_edge }, step: -1 }
+poses: ps-wall
+level: rec
+verification: { status: proposed }

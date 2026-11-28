@@ -1,0 +1,10 @@
+id: ps-crowd
+type: pose_sequence
+description: Defender steps up into crowd range, hand high
+part: attempt
+beats: 4
+tracks:
+  ball_handler: { keys: [{ beat: 0, pose: bh_triple_threat }, { beat: 4, pose: bh_triple_threat }] }
+  on_ball_defender:
+    { keys: [{ beat: 0, pose: df_stance_arm }, { beat: 4, pose: df_stance_crowd_shade }] }
+ball: [{ beat: 0, at: held_both }]

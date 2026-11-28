@@ -1,0 +1,18 @@
+id: d-crowd
+type: move
+side: on_ball_defender
+name: Crowd him
+why: Close the space so he can't shoot or rock
+explanation: Step up from arm's length to crowd range with a hand high on the ball.
+branch: crowd
+from_states: [w-check]
+reads:
+  ball: { status: triple_threat }
+matchup:
+  quickness: [even, defender_edge]
+mechanisms: [displacement]
+outcomes:
+  - { key: spaced, label: crowding, next_state: w-spaced }
+poses: ps-crowd
+level: rec
+verification: { status: sourced, claims: [rc-fix-overguard] }

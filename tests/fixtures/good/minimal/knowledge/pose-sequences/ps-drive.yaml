@@ -1,0 +1,10 @@
+id: ps-drive
+type: pose_sequence
+description: Attacker rips weak and pushes the first dribble
+part: attempt
+beats: 5
+tracks:
+  ball_handler:
+    { keys: [{ beat: 0, pose: bh_triple_threat }, { beat: 5, pose: bh_first_step_weak }] }
+  on_ball_defender: { keys: [{ beat: 0, pose: df_stance_arm }, { beat: 5, pose: df_slide_weak }] }
+ball: [{ beat: 0, at: held_weak }]

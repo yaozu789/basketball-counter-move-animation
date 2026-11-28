@@ -1,0 +1,10 @@
+id: p-stay-in-front
+type: principle
+side: on_ball_defender
+rule: Beat him to the spot instead of reaching
+why: Reaching costs balance; a defender who reaches gets driven past or fouls.
+followed_by: [d-wall]
+broken_by: [d-hip-check]
+exploited_by: [d-swipe]
+level: fundamental
+verification: { status: sourced, claims: [rc-fix-no-reach] }

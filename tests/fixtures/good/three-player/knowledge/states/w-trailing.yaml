@@ -1,0 +1,36 @@
+id: w-trailing
+type: state
+label: He trails
+description: Fixture state w-trailing.
+decider: ball_handler
+window: decision
+level: rec
+players:
+  bh:
+    {
+      role: ball_handler,
+      spot: rim,
+      facing: basket,
+      stance: running,
+      strong_hand_shown: yes,
+      weight: forward,
+      shoulders_hips: turned_weak,
+      momentum: toward_basket,
+      eyes_on_rim: yes,
+    }
+  df:
+    {
+      role: on_ball_defender,
+      spot: paint,
+      facing: basket,
+      stance: running,
+      distance: arm,
+      position: trailing,
+      shade: square,
+      weight: toes,
+      hands: active,
+      momentum: toward_basket,
+      hips: turned,
+    }
+  ob: { role: off_ball, spot: top_deep, facing: basket, stance: high }
+ball: { holder: bh, status: gathering, hand: both, position: high }
