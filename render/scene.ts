@@ -56,11 +56,13 @@ export class SceneSpike {
   private readonly scene = new THREE.Scene();
   private readonly courtCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 70);
   private readonly planCamera = new THREE.PerspectiveCamera(42, 1, 0.1, 70);
+  private readonly stanceCamera = new THREE.PerspectiveCamera(32, 1, 0.1, 40);
   private readonly playerA = new StickFigure(new THREE.Vector3(0.5, 0, 2.45), 0, 0xff6b20);
   private readonly playerB = new StickFigure(new THREE.Vector3(-0.22, 0, 0.7), Math.PI, 0x3a8dff);
   private readonly ball = createBall();
   private readonly clock = new SceneClock();
-  private cameraMode: CameraMode = "courtside";
+  private cameraMode: CameraMode | "stance" = "courtside";
+  private stancePlayer: 0 | 1 = 0;
   private snapshot: SceneSnapshot = {
     beatIndex: 0,
     beatLabel: poseBeats[0]?.label ?? "",
@@ -109,6 +111,18 @@ export class SceneSpike {
 
   setCamera(mode: CameraMode): void {
     this.cameraMode = mode;
+    this.playerA.group.visible = true;
+    this.playerB.group.visible = true;
+    this.ball.visible = true;
+    this.renderFrame(this.clock.sample());
+  }
+
+  setStanceView(player: 0 | 1): void {
+    this.cameraMode = "stance";
+    this.stancePlayer = player;
+    this.playerA.group.visible = player === 0;
+    this.playerB.group.visible = player === 1;
+    this.ball.visible = player === 0;
     this.renderFrame(this.clock.sample());
   }
 
@@ -137,8 +151,10 @@ export class SceneSpike {
     this.renderer.setSize(width, height, false);
     this.courtCamera.aspect = width / height;
     this.planCamera.aspect = width / height;
+    this.stanceCamera.aspect = width / height;
     this.courtCamera.updateProjectionMatrix();
     this.planCamera.updateProjectionMatrix();
+    this.stanceCamera.updateProjectionMatrix();
     this.renderFrame(this.clock.sample());
   };
 
@@ -162,6 +178,14 @@ export class SceneSpike {
     this.playerB.applyPose(poseB);
     this.ball.position.copy(this.playerA.localPointToWorld(poseA.ball));
     this.ball.rotation.set(sample.seconds * 0.45, sample.seconds * 0.7, sample.seconds * 0.22);
+    if (this.cameraMode === "stance") {
+      const targetGroup = this.stancePlayer === 0 ? this.playerA.group : this.playerB.group;
+      const target = targetGroup.position.clone();
+      target.y = 0.96;
+      const viewOffsetZ = this.stancePlayer === 0 ? -2.8 : 2.8;
+      this.stanceCamera.position.set(target.x + 4.8, 1.02, target.z + viewOffsetZ);
+      this.stanceCamera.lookAt(target);
+    }
 
     const visibleBeat = transition < 0.5 ? currentBeat : nextBeat;
     const visibleIndex = transition < 0.5 ? beatIndex : nextIndex;
@@ -173,10 +197,13 @@ export class SceneSpike {
       averageFrameMs: sample.averageFrameMs,
       paused: sample.paused,
     };
-    this.renderer.render(
-      this.scene,
-      this.cameraMode === "courtside" ? this.courtCamera : this.planCamera,
-    );
+    const camera =
+      this.cameraMode === "courtside"
+        ? this.courtCamera
+        : this.cameraMode === "topdown"
+          ? this.planCamera
+          : this.stanceCamera;
+    this.renderer.render(this.scene, camera);
     this.onFrame(this.snapshot);
   };
 }

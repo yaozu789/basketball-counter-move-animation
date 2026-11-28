@@ -27,6 +27,7 @@ export const interpolatePose = (from: BodyPose, to: BodyPose, amount: number): B
   head: mixVector(from.head, to.head, amount),
   hands: mixPair(from.hands, to.hands, amount),
   feet: mixPair(from.feet, to.feet, amount),
+  toes: mixPair(from.toes, to.toes, amount),
   elbowHints: mixPair(from.elbowHints, to.elbowHints, amount),
   kneeHints: mixPair(from.kneeHints, to.kneeHints, amount),
   ball: mixVector(from.ball, to.ball, amount),

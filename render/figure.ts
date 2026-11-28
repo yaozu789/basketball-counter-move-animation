@@ -98,7 +98,7 @@ export class StickFigure {
       this.group.add(mesh);
     }
 
-    for (let index = 0; index < 11; index += 1) {
+    for (let index = 0; index < 13; index += 1) {
       const bone = new THREE.Mesh(boneGeometry, bodyMaterial);
       bone.castShadow = true;
       this.bones.push(bone);
@@ -135,6 +135,8 @@ export class StickFigure {
     const rightWrist = vector(pose.hands[1]);
     const leftAnkle = vector(pose.feet[0]);
     const rightAnkle = vector(pose.feet[1]);
+    const leftToe = vector(pose.toes[0]);
+    const rightToe = vector(pose.toes[1]);
     const leftElbow = solveTwoBone(
       leftShoulder,
       leftWrist,
@@ -176,8 +178,10 @@ export class StickFigure {
       [rightElbow, rightWrist],
       [leftHip, leftKnee],
       [leftKnee, leftAnkle],
+      [leftAnkle, leftToe],
       [rightHip, rightKnee],
       [rightKnee, rightAnkle],
+      [rightAnkle, rightToe],
       [leftShoulder, rightShoulder],
       [leftHip, rightHip],
       [pelvis, chest],

@@ -4,6 +4,7 @@ import { SceneSpike, type CameraMode } from "../render/scene.ts";
 interface SceneSpikeApi {
   setCamera(mode: CameraMode): void;
   setPose(index: number): void;
+  setStanceView(player: 0 | 1): void;
   resume(): void;
   getMetrics(): { readonly averageFrameMs: number };
 }
@@ -126,6 +127,7 @@ requireElement<HTMLButtonElement>("[data-resume]").addEventListener("click", () 
 window.__SCENE_SPIKE__ = {
   setCamera: chooseCamera,
   setPose: (index) => scene.setPose(index),
+  setStanceView: (player) => scene.setStanceView(player),
   resume: () => scene.resume(),
   getMetrics: () => ({ averageFrameMs: scene.getSnapshot().averageFrameMs }),
 };

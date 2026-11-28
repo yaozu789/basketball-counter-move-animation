@@ -62,16 +62,24 @@ test("captures both cameras and every named pose without a blank canvas", async 
   await page.screenshot({ path: `${EVIDENCE_DIR}/topdown.png` });
 
   const poses = [
-    { file: "attacker-triple-threat.png", index: 0 },
-    { file: "attacker-jab-step.png", index: 1 },
-    { file: "attacker-first-step-drive.png", index: 2 },
-    { file: "defender-crowd-stance.png", index: 0 },
-    { file: "defender-lateral-slide.png", index: 1 },
-    { file: "defender-hand-up-contest.png", index: 2 },
+    { file: "attacker-triple-threat.png", index: 0, player: 0 },
+    { file: "attacker-jab-step.png", index: 1, player: 0 },
+    { file: "attacker-first-step-drive.png", index: 2, player: 0 },
+    { file: "defender-crowd-stance.png", index: 0, player: 1 },
+    { file: "defender-lateral-slide.png", index: 1, player: 1 },
+    { file: "defender-hand-up-contest.png", index: 2, player: 1 },
   ] as const;
-  await page.evaluate(() => window.__SCENE_SPIKE__.setCamera("courtside"));
+  await page.evaluate(() => {
+    for (const selector of [".brand", ".camera-switch", ".scene-note", ".playback"]) {
+      const element = document.querySelector<HTMLElement>(selector);
+      if (element !== null) element.style.display = "none";
+    }
+  });
   for (const pose of poses) {
-    await page.evaluate((index) => window.__SCENE_SPIKE__.setPose(index), pose.index);
+    await page.evaluate(({ index, player }) => {
+      window.__SCENE_SPIKE__.setPose(index);
+      window.__SCENE_SPIKE__.setStanceView(player);
+    }, pose);
     await page.screenshot({ path: `${EVIDENCE_DIR}/${pose.file}` });
   }
 

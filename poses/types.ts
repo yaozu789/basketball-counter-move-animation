@@ -8,6 +8,7 @@ export interface BodyPose {
   readonly head: Vec3Tuple;
   readonly hands: readonly [Vec3Tuple, Vec3Tuple];
   readonly feet: readonly [Vec3Tuple, Vec3Tuple];
+  readonly toes: readonly [Vec3Tuple, Vec3Tuple];
   readonly elbowHints: readonly [Vec3Tuple, Vec3Tuple];
   readonly kneeHints: readonly [Vec3Tuple, Vec3Tuple];
   readonly ball: Vec3Tuple;
