@@ -5,7 +5,7 @@ import { hashSeed, mulberry32 } from "./rng.ts";
 import { offered, resolveTier } from "./rules.ts";
 import { segmentsFor } from "./timeline.ts";
 
-type Options = { seed: string | number; stepIndex?: number } | { forcedOutcome: string };
+type Options = { seed: string | number; stepIndex: number } | { forcedOutcome: string };
 
 export function step(kb: Kb, stateId: string, moveId: string, matchup: Matchup, options: Options) {
   const move = offered(kb, stateId, matchup).find((item) => item.id === moveId);
@@ -16,7 +16,7 @@ export function step(kb: Kb, stateId: string, moveId: string, matchup: Matchup, 
     if (found === undefined) throw new Error(`unknown outcome ${options.forcedOutcome}`);
     outcome = found;
   } else {
-    const random = mulberry32(hashSeed(options.seed, options.stepIndex ?? 0, stateId, moveId))();
+    const random = mulberry32(hashSeed(options.seed, options.stepIndex, stateId, moveId))();
     const weights = move.outcomes.map((item) =>
       weight(resolveTier(kb, moveId, item.key, matchup, stateId)),
     );

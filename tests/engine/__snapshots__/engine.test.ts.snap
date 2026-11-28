@@ -600,7 +600,7 @@ exports[`steps, crawler and timeline invariants > snapshots every authored branc
           "t": 400,
         },
       ],
-      "move": "o-spin",
+      "move": "o-retreat",
       "part": "attempt",
       "side": "ball_handler",
       "t0": 0,
@@ -614,7 +614,7 @@ exports[`steps, crawler and timeline invariants > snapshots every authored branc
           },
           {
             "ease": "inout",
-            "pose": "bh_spin",
+            "pose": "bh_retreat_dribble",
             "t": 400,
           },
         ],
@@ -626,7 +626,7 @@ exports[`steps, crawler and timeline invariants > snapshots every authored branc
           },
           {
             "ease": "inout",
-            "pose": "df_absorb_bump",
+            "pose": "df_stance_arm",
             "t": 400,
           },
         ],
@@ -637,12 +637,12 @@ exports[`steps, crawler and timeline invariants > snapshots every authored branc
         "end": {
           "p1": {
             "facing": "basket",
-            "spot": "nail",
+            "spot": "top",
             "stance": "low",
           },
           "p2": {
             "facing": "ball_handler",
-            "spot": "nail",
+            "spot": "top",
             "stance": "low",
           },
         },
@@ -669,7 +669,7 @@ exports[`steps, crawler and timeline invariants > snapshots every authored branc
           "t": 600,
         },
       ],
-      "move": "o-spin",
+      "move": "o-retreat",
       "part": "resolution",
       "side": "ball_handler",
       "t0": 400,
@@ -678,24 +678,24 @@ exports[`steps, crawler and timeline invariants > snapshots every authored branc
         "p1": [
           {
             "ease": "hold",
-            "pose": "bh_spin",
+            "pose": "bh_retreat_dribble",
             "t": 400,
           },
           {
             "ease": "hold",
-            "pose": "bh_spin",
+            "pose": "bh_retreat_dribble",
             "t": 600,
           },
         ],
         "p2": [
           {
             "ease": "hold",
-            "pose": "df_absorb_bump",
+            "pose": "df_stance_arm",
             "t": 400,
           },
           {
             "ease": "hold",
-            "pose": "df_absorb_bump",
+            "pose": "df_stance_arm",
             "t": 600,
           },
         ],
@@ -708,183 +708,43 @@ exports[`steps, crawler and timeline invariants > snapshots every authored branc
         "end": {
           "p1": {
             "facing": "basket",
-            "spot": "nail",
+            "spot": "top",
             "stance": "low",
           },
           "p2": {
             "facing": "ball_handler",
-            "spot": "nail",
+            "spot": "top",
             "stance": "low",
           },
         },
         "start": {
           "p1": {
             "facing": "basket",
-            "spot": "nail",
-            "stance": "low",
-          },
-          "p2": {
-            "facing": "ball_handler",
-            "spot": "nail",
-            "stance": "low",
-          },
-        },
-      },
-      "ball": [
-        {
-          "at": "dribble_strong",
-          "t": 0,
-        },
-        {
-          "at": "dribble_strong",
-          "t": 400,
-        },
-      ],
-      "move": "d-jump-the-spin",
-      "part": "attempt",
-      "side": "on_ball_defender",
-      "t0": 0,
-      "t1": 400,
-      "tracks": {
-        "p1": [
-          {
-            "ease": "inout",
-            "pose": "bh_dribble_drive",
-            "t": 0,
-          },
-          {
-            "ease": "inout",
-            "pose": "bh_spin",
-            "t": 400,
-          },
-        ],
-        "p2": [
-          {
-            "ease": "inout",
-            "pose": "df_stance_crowd_shade",
-            "t": 0,
-          },
-          {
-            "ease": "inout",
-            "pose": "df_sprint",
-            "t": 400,
-          },
-        ],
-      },
-    },
-    {
-      "anchors": {
-        "end": {
-          "p1": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
-          },
-          "p2": {
-            "facing": "basket",
-            "spot": "nail",
-            "stance": "high",
-          },
-        },
-        "start": {
-          "p1": {
-            "facing": "basket",
-            "spot": "nail",
+            "spot": "top",
             "stance": "low",
           },
           "p2": {
             "facing": "ball_handler",
-            "spot": "nail",
+            "spot": "top",
             "stance": "low",
           },
         },
       },
       "ball": [
         {
-          "at": "dribble_strong",
-          "t": 400,
-        },
-        {
-          "at": "dribble_strong",
-          "t": 600,
-        },
-      ],
-      "move": "d-jump-the-spin",
-      "part": "resolution",
-      "side": "on_ball_defender",
-      "t0": 400,
-      "t1": 600,
-      "tracks": {
-        "p1": [
-          {
-            "ease": "hold",
-            "pose": "bh_spin",
-            "t": 400,
-          },
-          {
-            "ease": "hold",
-            "pose": "bh_spin",
-            "t": 600,
-          },
-        ],
-        "p2": [
-          {
-            "ease": "hold",
-            "pose": "df_sprint",
-            "t": 400,
-          },
-          {
-            "ease": "hold",
-            "pose": "df_sprint",
-            "t": 600,
-          },
-        ],
-      },
-    },
-  ],
-  [
-    {
-      "anchors": {
-        "end": {
-          "p1": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
-          },
-          "p2": {
-            "facing": "basket",
-            "spot": "nail",
-            "stance": "high",
-          },
-        },
-        "start": {
-          "p1": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
-          },
-          "p2": {
-            "facing": "basket",
-            "spot": "nail",
-            "stance": "high",
-          },
-        },
-      },
-      "ball": [
-        {
           "at": "dribble_weak",
           "t": 0,
         },
         {
           "at": "dribble_weak",
-          "t": 400,
+          "t": 300,
         },
       ],
-      "move": "d-keep-sliding",
+      "move": "d-close-space",
       "part": "attempt",
       "side": "on_ball_defender",
       "t0": 0,
-      "t1": 400,
+      "t1": 300,
       "tracks": {
         "p1": [
           {
@@ -894,8 +754,8 @@ exports[`steps, crawler and timeline invariants > snapshots every authored branc
           },
           {
             "ease": "inout",
-            "pose": "bh_dribble_drive",
-            "t": 400,
+            "pose": "bh_retreat_dribble",
+            "t": 300,
           },
         ],
         "p2": [
@@ -906,8 +766,8 @@ exports[`steps, crawler and timeline invariants > snapshots every authored branc
           },
           {
             "ease": "inout",
-            "pose": "df_slide_weak",
-            "t": 400,
+            "pose": "df_slide_strong",
+            "t": 300,
           },
         ],
       },
@@ -917,346 +777,66 @@ exports[`steps, crawler and timeline invariants > snapshots every authored branc
         "end": {
           "p1": {
             "facing": "basket",
-            "spot": "rim",
-            "stance": "running",
+            "spot": "top",
+            "stance": "low",
           },
           "p2": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
+            "facing": "ball_handler",
+            "spot": "top",
+            "stance": "low",
           },
         },
         "start": {
           "p1": {
             "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
+            "spot": "top",
+            "stance": "low",
           },
           "p2": {
-            "facing": "basket",
-            "spot": "nail",
-            "stance": "high",
+            "facing": "ball_handler",
+            "spot": "top",
+            "stance": "low",
           },
         },
       },
       "ball": [
         {
           "at": "dribble_weak",
-          "t": 400,
+          "t": 300,
         },
         {
           "at": "dribble_weak",
-          "t": 600,
+          "t": 500,
         },
       ],
-      "move": "d-keep-sliding",
+      "move": "d-close-space",
       "part": "resolution",
       "side": "on_ball_defender",
-      "t0": 400,
-      "t1": 600,
+      "t0": 300,
+      "t1": 500,
       "tracks": {
         "p1": [
           {
             "ease": "hold",
-            "pose": "bh_dribble_drive",
-            "t": 400,
+            "pose": "bh_retreat_dribble",
+            "t": 300,
           },
           {
             "ease": "hold",
-            "pose": "bh_dribble_drive",
-            "t": 600,
+            "pose": "bh_retreat_dribble",
+            "t": 500,
           },
         ],
         "p2": [
           {
             "ease": "hold",
-            "pose": "df_slide_weak",
-            "t": 400,
+            "pose": "df_slide_strong",
+            "t": 300,
           },
           {
             "ease": "hold",
-            "pose": "df_slide_weak",
-            "t": 600,
-          },
-        ],
-      },
-    },
-  ],
-  [
-    {
-      "anchors": {
-        "end": {
-          "p1": {
-            "facing": "basket",
-            "spot": "rim",
-            "stance": "running",
-          },
-          "p2": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
-          },
-        },
-        "start": {
-          "p1": {
-            "facing": "basket",
-            "spot": "rim",
-            "stance": "running",
-          },
-          "p2": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
-          },
-        },
-      },
-      "ball": [
-        {
-          "at": "gather",
-          "t": 0,
-        },
-        {
-          "at": "gather",
-          "t": 400,
-        },
-      ],
-      "move": "o-far-side-finish",
-      "part": "attempt",
-      "side": "ball_handler",
-      "t0": 0,
-      "t1": 400,
-      "tracks": {
-        "p1": [
-          {
-            "ease": "inout",
-            "pose": "bh_dribble_drive",
-            "t": 0,
-          },
-          {
-            "ease": "inout",
-            "pose": "bh_layup_takeoff",
-            "t": 400,
-          },
-        ],
-        "p2": [
-          {
-            "ease": "inout",
-            "pose": "df_stance_crowd_shade",
-            "t": 0,
-          },
-          {
-            "ease": "inout",
-            "pose": "df_sprint",
-            "t": 400,
-          },
-        ],
-      },
-    },
-    {
-      "anchors": {
-        "end": {
-          "p1": {
-            "facing": "basket",
-            "spot": "rim",
-            "stance": "airborne",
-          },
-          "p2": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
-          },
-        },
-        "start": {
-          "p1": {
-            "facing": "basket",
-            "spot": "rim",
-            "stance": "running",
-          },
-          "p2": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
-          },
-        },
-      },
-      "ball": [
-        {
-          "at": "gather",
-          "t": 400,
-        },
-        {
-          "at": "gather",
-          "t": 600,
-        },
-      ],
-      "move": "o-far-side-finish",
-      "part": "resolution",
-      "side": "ball_handler",
-      "t0": 400,
-      "t1": 600,
-      "tracks": {
-        "p1": [
-          {
-            "ease": "hold",
-            "pose": "bh_layup_takeoff",
-            "t": 400,
-          },
-          {
-            "ease": "hold",
-            "pose": "bh_layup_takeoff",
-            "t": 600,
-          },
-        ],
-        "p2": [
-          {
-            "ease": "hold",
-            "pose": "df_sprint",
-            "t": 400,
-          },
-          {
-            "ease": "hold",
-            "pose": "df_sprint",
-            "t": 600,
-          },
-        ],
-      },
-    },
-  ],
-  [
-    {
-      "anchors": {
-        "end": {
-          "p1": {
-            "facing": "basket",
-            "spot": "rim",
-            "stance": "airborne",
-          },
-          "p2": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
-          },
-        },
-        "start": {
-          "p1": {
-            "facing": "basket",
-            "spot": "rim",
-            "stance": "airborne",
-          },
-          "p2": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
-          },
-        },
-      },
-      "ball": [
-        {
-          "at": "release",
-          "t": 0,
-        },
-        {
-          "at": "release",
-          "t": 400,
-        },
-      ],
-      "move": "d-chase-contest",
-      "part": "attempt",
-      "side": "on_ball_defender",
-      "t0": 0,
-      "t1": 400,
-      "tracks": {
-        "p1": [
-          {
-            "ease": "inout",
-            "pose": "bh_dribble_drive",
-            "t": 0,
-          },
-          {
-            "ease": "inout",
-            "pose": "bh_layup_takeoff",
-            "t": 400,
-          },
-        ],
-        "p2": [
-          {
-            "ease": "inout",
-            "pose": "df_stance_crowd_shade",
-            "t": 0,
-          },
-          {
-            "ease": "inout",
-            "pose": "df_chase_contest",
-            "t": 400,
-          },
-        ],
-      },
-    },
-    {
-      "anchors": {
-        "end": {
-          "p1": {
-            "facing": "basket",
-            "spot": "rim",
-            "stance": "airborne",
-          },
-          "p2": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
-          },
-        },
-        "start": {
-          "p1": {
-            "facing": "basket",
-            "spot": "rim",
-            "stance": "airborne",
-          },
-          "p2": {
-            "facing": "basket",
-            "spot": "paint",
-            "stance": "running",
-          },
-        },
-      },
-      "ball": [
-        {
-          "at": "release",
-          "t": 400,
-        },
-        {
-          "at": "release",
-          "t": 600,
-        },
-      ],
-      "move": "d-chase-contest",
-      "part": "resolution",
-      "side": "on_ball_defender",
-      "t0": 400,
-      "t1": 600,
-      "tracks": {
-        "p1": [
-          {
-            "ease": "hold",
-            "pose": "bh_layup_takeoff",
-            "t": 400,
-          },
-          {
-            "ease": "hold",
-            "pose": "bh_layup_takeoff",
-            "t": 600,
-          },
-        ],
-        "p2": [
-          {
-            "ease": "hold",
-            "pose": "df_chase_contest",
-            "t": 400,
-          },
-          {
-            "ease": "hold",
-            "pose": "df_chase_contest",
-            "t": 600,
+            "pose": "df_slide_strong",
+            "t": 500,
           },
         ],
       },

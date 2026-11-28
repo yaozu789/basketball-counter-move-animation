@@ -2,18 +2,21 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   allMatchups,
-  coverage,
   offered as previewOffered,
   resolveTier as previewTier,
 } from "../../tools/validate/coverage.ts";
 import { loadKb } from "../../tools/validate/load.ts";
+import { load } from "../../engine/load.ts";
 import { offered, resolveTier } from "../../engine/rules.ts";
 import { step } from "../../engine/step.ts";
 import type { Kb } from "../../engine/load.ts";
 
 const roots = [".", "tests/fixtures/good/minimal", "tests/fixtures/good/three-player"];
 const matchups = allMatchups();
-const kbs = roots.map((root) => ({ name: root, kb: loadKb(resolve(root)).kb }));
+const kbs = [
+  ...roots.map((root) => ({ name: root, kb: loadKb(resolve(root)).kb })),
+  { name: "generated/kb.json", kb: load("generated/kb.json") },
+];
 
 function reachable(kb: Kb, matchup: (typeof matchups)[number]) {
   const seen = new Set<string>();
@@ -31,6 +34,51 @@ function reachable(kb: Kb, matchup: (typeof matchups)[number]) {
   }
   return seen;
 }
+
+function witnessPath(
+  kb: Kb,
+  openerId: string,
+  matchup: (typeof matchups)[number],
+): string[] | null {
+  const start = [...kb.scenarios.values()][0]!.start_state;
+  function walk(
+    id: string,
+    visited: Set<string>,
+    sides: string[],
+    path: string[],
+  ): string[] | null {
+    for (const move of offered(kb, id, matchup)) {
+      if (id === start && path.length === 0 && move.id !== openerId) continue;
+      for (const outcome of move.outcomes) {
+        const nextSides = [...sides, move.side];
+        const turns = nextSides.filter(
+          (side, index) => index === 0 || side !== nextSides[index - 1],
+        ).length;
+        const nextPath = [...path, `${move.id}.${outcome.key}`];
+        const next = outcome.next_state ?? (outcome.reset ? start : null);
+        if (next === null || next === start) {
+          if (turns >= 4) return nextPath;
+          continue;
+        }
+        if (visited.has(next)) continue;
+        const found = walk(next, new Set([...visited, next]), nextSides, nextPath);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+  return walk(start, new Set([start]), [], []);
+}
+
+describe("generated knowledge", () => {
+  it("loads the validator output with the same typed states, moves and poses", () => {
+    const validator = kbs[0]!.kb;
+    const generated = kbs.at(-1)!.kb;
+    expect([...generated.states]).toEqual([...validator.states]);
+    expect([...generated.moves]).toEqual([...validator.moves]);
+    expect([...generated.poses]).toEqual([...validator.poses]);
+  });
+});
 
 describe("engine rules", () => {
   it("matches the validator preview for every reachable state and matchup", () => {
@@ -124,7 +172,8 @@ describe("steps, crawler and timeline invariants", () => {
         for (const id of reachable(kb, matchup)) {
           const moves = offered(kb, id, matchup);
           const forbidden = [...kb.moves.values()].find((move) => !moves.includes(move));
-          if (forbidden) expect(() => step(kb, id, forbidden.id, matchup, { seed: 1 })).toThrow();
+          if (forbidden)
+            expect(() => step(kb, id, forbidden.id, matchup, { seed: 1, stepIndex: 0 })).toThrow();
           for (const move of moves) {
             const seeded = step(kb, id, move.id, matchup, { seed: "possession", stepIndex: 2 });
             expect(JSON.stringify(seeded)).toBe(
@@ -178,30 +227,37 @@ describe("steps, crawler and timeline invariants", () => {
       `crawler: ${matchups.length} matchups, ${triples} reachable outcome triples across ${kbs.length} knowledge sets`,
     );
     expect(triples).toBeGreaterThan(0);
-  });
+  }, 15_000);
 
   it("snapshots every authored branch witness path", () => {
     const { kb } = kbs[0]!;
-    const report = coverage(kb as never, true).markdown;
-    const witness = [...report.matchAll(/^- \*\*([^*]+)\*\*: \d+ turns via `([^`]+)`/gm)];
-    expect(witness.length).toBeGreaterThan(0);
-    for (const [, branch, path] of witness) {
+    const start = [...kb.scenarios.values()][0]!.start_state;
+    const openers = [...kb.moves.values()].filter(
+      (move) => move.branch !== undefined && move.from_states.includes(start),
+    );
+    expect(openers.length).toBeGreaterThan(0);
+    for (const opener of openers) {
+      const witness = matchups
+        .map((matchup) => ({ matchup, path: witnessPath(kb, opener.id, matchup) }))
+        .find((item) => item.path !== null);
+      expect(
+        witness,
+        `no single matchup permits a four-turn witness path for ${opener.branch}`,
+      ).toBeDefined();
+      const { matchup, path } = witness!;
       let id = [...kb.scenarios.values()][0]!.start_state;
       const timeline = [];
-      for (const edge of path!.split(" -> ")) {
+      for (const edge of path!) {
         const dot = edge.indexOf(".");
-        const result = step(
-          kb,
-          id,
-          edge.slice(0, dot),
-          matchups.find((m) => offered(kb, id, m).some((v) => v.id === edge.slice(0, dot)))!,
-          { forcedOutcome: edge.slice(dot + 1) },
-        );
+        const result = step(kb, id, edge.slice(0, dot), matchup, {
+          forcedOutcome: edge.slice(dot + 1),
+        });
         timeline.push(result.segments);
         if ("state" in result.next) id = result.next.state;
         else if ("reset" in result.next) id = result.next.reset;
       }
-      expect(timeline).toMatchSnapshot(branch);
+      console.log(`witness ${opener.branch}: ${JSON.stringify(matchup)} via ${path!.join(" -> ")}`);
+      expect(timeline).toMatchSnapshot(opener.branch);
     }
   });
 });
