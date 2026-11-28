@@ -62,7 +62,7 @@ export class SceneClock {
 
     const elapsedMs = frameMs - this.previousFrameMs;
     this.previousFrameMs = frameMs;
-    if (!this.paused && elapsedMs > 0 && elapsedMs < 100) {
+    if (!this.paused && elapsedMs > 0 && elapsedMs < 5000) {
       this.frameDurations.push(elapsedMs);
       if (this.frameDurations.length > 120) this.frameDurations.shift();
     }
