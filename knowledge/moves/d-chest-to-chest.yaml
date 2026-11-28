@@ -1,0 +1,34 @@
+id: d-chest-to-chest
+type: move
+side: on_ball_defender
+name: Chest to chest
+why: "You're as quick as him: win the first dribble"
+explanation: "Beat him to the spot, set your feet and take his drive on your chest. Don't reach."
+from_states: [w-drive-weak, w-drive-strong]
+counters: [o-cross-back, o-drive-weak]
+reads:
+  ball: { status: live_dribble }
+  ball_handler: { momentum: toward_basket }
+matchup:
+  quickness: [even, defender_edge]
+mechanisms: [leverage]
+outcomes:
+  - key: contained
+    label: contained (slice 3)
+    terminal: not_modeled
+    likelihood: { base: likely }
+  - key: beaten
+    label: beaten (slice 4)
+    terminal: not_modeled
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { strength: attacker_edge }
+          step: 1
+        - when: { quickness: defender_edge }
+          step: -1
+poses: ps-chest-to-chest
+level: rec
+verification:
+  status: sourced
+  claims: [rc-win-first-dribble, rc-take-contact-legally]

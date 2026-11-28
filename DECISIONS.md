@@ -99,3 +99,12 @@ Yao, 2026-11-27: "Q1–Q6 feel trivial, continue." **Every default below is acce
 | F-8 | Coverage (V04, V05, V12, V15) runs on a preview of offered-moves and tier logic in `tools/validate/coverage.ts`, replaced by `engine/rules.ts` in step 3 | R4 needs the report from 1a; `engine/` belongs to Codex |
 | F-9 | The state map (`npm run map`) shows the default matchup only; trait sliders arrive in the step 5 UI | Avoids a third copy of the rules logic in the map page |
 | F-10 | `ui/main.ts` and `index.html` are placeholders so the build and e2e harness run; Cursor replaces them in step 5 | Step 1a must prove Vite and Playwright work |
+
+## 6. Step 2 calls (Claude Code, 2026-11-27; Yao may veto)
+
+| # | Decision | Why |
+| --- | --- | --- |
+| F-11 | Schema v2: matchup conditions gain `ball_hand_handle`, the handle on the hand the ball is in, resolved from the state (`both` uses the weak hand) | The brief's flip tables condition on "handle on his dribbling hand" (spin, same-side swipe). Without it, one move per hand |
+| F-12 | Crowd is offered at any quickness; vs a quicker attacker the blow-by tier goes up and the defender's drive answers switch to anticipate moves. Brief branch A row 1 gated crowd on quickness even or defender edge | Y-9 offers both styles and lets tiers decide; and V15 (Y17) can't pass on branch A if a quicker attacker never reaches it |
+| F-13 | Crowd requires a scouted strong hand and the weak-hand handle even or defender edge (Y-8's flip: force weak unless his weak hand is better) | Until branches B and C exist, those matchups have no opener at the start; the coverage report shows it |
+| F-14 | Branch A is authored in review slices (L-15). Outcomes leading into a later slice end as `not_modeled` with the slice named in the label | Each slice passes every structural validator on its own, honestly |

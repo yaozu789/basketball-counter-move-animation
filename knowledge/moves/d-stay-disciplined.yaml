@@ -1,0 +1,21 @@
+id: d-stay-disciplined
+type: move
+side: on_ball_defender
+name: Stay down
+why: "It's only a jab; his pivot foot hasn't moved"
+explanation: Give a small retreat step without opening your hips. Keep your hands where they were.
+from_states: [w-jab-read]
+counters: [o-jab]
+reads:
+  ball: { status: triple_threat }
+  ball_handler: { shoulders_hips: turned_weak }
+mechanisms: [timing]
+outcomes:
+  - key: held
+    label: you held
+    next_state: w-crowd-set
+poses: ps-stay-disciplined
+level: rec
+verification:
+  status: proposed
+  claims: []

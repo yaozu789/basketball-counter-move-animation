@@ -1,0 +1,14 @@
+id: sc-check-ball-1v1
+type: scenario
+label: Check ball at the top
+description: "1v1 half court. Ball checked at the top of the key, attacker in triple threat. NBA rules."
+ruleset: nba
+start_state: w-check-ball
+possession: home
+players:
+  - id: p1
+    role: ball_handler
+    team: home
+  - id: p2
+    role: on_ball_defender
+    team: away

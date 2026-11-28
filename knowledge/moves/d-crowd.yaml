@@ -1,0 +1,24 @@
+id: d-crowd
+type: move
+side: on_ball_defender
+name: Crowd him
+why: "You know his strong hand and his weak hand isn't better than yours"
+explanation: "Step up from arm's length to crowd range, one hand high on the shot and one low on the ball, before he gets comfortable in triple threat."
+branch: crowd
+from_states: [w-check-ball]
+counters: []
+reads:
+  ball: { status: triple_threat }
+matchup:
+  scouted_strong_hand: known
+  weak_hand_handle: [even, defender_edge]
+mechanisms: [displacement]
+outcomes:
+  - key: spaced
+    label: crowding
+    next_state: w-crowd-spacing
+poses: ps-crowd
+level: rec
+verification:
+  status: sourced
+  claims: [rc-force-weak-hand, rc-triple-threat-hands]

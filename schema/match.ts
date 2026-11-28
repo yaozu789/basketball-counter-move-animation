@@ -24,6 +24,8 @@ export function readsHold(reads: Reads, state: State): boolean {
   return holds(reads.ball, state.ball);
 }
 
-export function matchupHolds(cond: MatchupCondition, m: Matchup): boolean {
-  return holds(cond, m);
+/** ball_hand_handle reads the handle on the hand the ball is in; "both" uses the weak hand. */
+export function matchupHolds(cond: MatchupCondition, m: Matchup, state: State): boolean {
+  const ballHand = state.ball.hand === "strong" ? m.strong_hand_handle : m.weak_hand_handle;
+  return holds(cond, { ...m, ball_hand_handle: ballHand });
 }

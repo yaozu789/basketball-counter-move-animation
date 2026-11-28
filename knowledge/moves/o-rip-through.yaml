@@ -1,0 +1,33 @@
+id: o-rip-through
+type: move
+side: ball_handler
+name: Rip through
+why: His hands are out and his weight is on his toes
+explanation: "Swing the ball low and hard across your body away from his hands, step past his lead foot, one dribble."
+from_states: [w-defender-reaching]
+counters: [d-reach-at-jab]
+reads:
+  on_ball_defender: { hands: reaching }
+mechanisms: [leverage]
+outcomes:
+  - key: by
+    label: by him (slice 4)
+    terminal: not_modeled
+    likelihood: { base: likely }
+  - key: foul
+    label: "he fouls, re-check"
+    reset: defensive_foul
+    likelihood: { base: unlikely }
+  - key: stripped
+    label: stripped
+    terminal: turnover
+    likelihood:
+      base: rare
+      shifts:
+        - when: { quickness: defender_edge }
+          step: 1
+poses: ps-rip-through
+level: rec
+verification:
+  status: proposed
+  claims: [rc-rip-through]

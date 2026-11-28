@@ -1,0 +1,25 @@
+id: d-force-weak
+type: move
+side: on_ball_defender
+name: Force weak
+why: Overguard his strong side
+explanation: Shade his strong side with your lead hand up so the easy way out is his weak hand.
+from_states: [w-crowd-spacing]
+counters: []
+reads:
+  ball: { status: triple_threat }
+mechanisms: [commitment]
+outcomes:
+  - key: set
+    label: "set, forcing weak"
+    next_state: w-crowd-set
+    likelihood: { base: likely }
+  - key: overplayed
+    label: overplayed on toes
+    next_state: w-crowd-overplayed
+    likelihood: { base: unlikely }
+poses: ps-force-weak
+level: rec
+verification:
+  status: sourced
+  claims: [rc-force-weak-hand]

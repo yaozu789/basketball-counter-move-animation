@@ -1,0 +1,12 @@
+id: p-dont-reach
+type: principle
+side: on_ball_defender
+rule: Beat him to the spot with your feet instead of reaching
+why: Reaching costs your balance and position. You foul or get driven past more often than you steal.
+followed_by: [d-chest-to-chest]
+broken_by: [d-reach, d-reach-at-jab]
+exploited_by: [o-rip-through]
+level: fundamental
+verification:
+  status: sourced
+  claims: [rc-no-reach]

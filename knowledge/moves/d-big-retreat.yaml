@@ -1,0 +1,21 @@
+id: d-big-retreat
+type: move
+side: on_ball_defender
+name: Back off
+why: You bit on the jab and gave ground (failure move)
+explanation: "Take a big step back on the jab. Now you're sagging, and his jumper is open."
+from_states: [w-jab-read]
+counters: [o-jab]
+reads:
+  ball: { status: triple_threat }
+  ball_handler: { shoulders_hips: turned_weak }
+mechanisms: [space]
+outcomes:
+  - key: sag
+    label: now sagging (branch B)
+    terminal: not_modeled
+poses: ps-big-retreat
+level: rec
+verification:
+  status: proposed
+  claims: []

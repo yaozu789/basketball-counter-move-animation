@@ -1,0 +1,31 @@
+id: w-drive-weak
+type: state
+label: Weak-hand drive
+description: "Attacker drives to his weak hand. Defender is sliding with him, still in front."
+decider: on_ball_defender
+window: decision
+level: rec
+players:
+  p1:
+    role: ball_handler
+    spot: nail
+    facing: basket
+    stance: low
+    strong_hand_shown: yes
+    weight: forward
+    shoulders_hips: turned_weak
+    momentum: toward_basket
+    eyes_on_rim: no
+  p2:
+    role: on_ball_defender
+    spot: nail
+    facing: ball_handler
+    stance: low
+    distance: arm
+    position: in_front
+    shade: square
+    weight: balanced
+    hands: active
+    momentum: away_from_basket
+    hips: open_weak
+ball: { holder: p1, status: live_dribble, hand: weak, position: low }

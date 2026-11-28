@@ -1,4 +1,4 @@
-# Knowledge spec (schema v1)
+# Knowledge spec (schema v2)
 
 Split from brief v8 and updated with `DECISIONS.md`. The schema code is the source of truth: `schema/enums.ts`, `schema/records.ts`, `schema/claims.ts`, `schema/match.ts`.
 
@@ -31,6 +31,7 @@ Spots are a closed, center-line list in v0 (`top_deep`, `top`, `nail`, `paint`, 
 
 - **Offered** when every `reads` condition holds in the current state and every `matchup` condition holds. A condition is one value or a list.
 - **Reads are keyed by the role being read** (`ball_handler`, `on_ball_defender`, `ball`), never "attacker"/"defender".
+- `ball_hand_handle` in a matchup condition means the handle on the hand the ball is in (from the state's `ball.hand`; `both` uses the weak hand). Schema v2.
 - **Tiers**: `rare < unlikely < even < likely`, relative within a move. Every matching shift moves the tier one step; the sum is clamped. A single-outcome move has no tier.
 - `legality: illegal` flags a move that is a foul under NBA rules when done as described (Y-10, e.g. a defender-started hip check). It still appears, flagged.
 

@@ -1,0 +1,21 @@
+id: ps-rip-through
+type: pose_sequence
+description: Attacker swings the ball low across his body past the reaching hand
+part: attempt
+beats: 4
+tracks:
+  ball_handler:
+    keys:
+      - beat: 0
+        pose: bh_triple_threat
+      - beat: 4
+        pose: bh_rip_through
+  on_ball_defender:
+    keys:
+      - beat: 0
+        pose: df_stance_crowd_shade
+      - beat: 4
+        pose: df_reach
+ball:
+  - beat: 0
+    at: held_weak
