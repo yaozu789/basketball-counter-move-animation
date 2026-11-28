@@ -10,3 +10,5 @@ playwright-report/
 .both-out
 .resume-watch.log
 .resume-watch.sent
+.coordinator.lock
+.coordinator.tmp

@@ -36,7 +36,7 @@ GitHub events from Yao's own account (every agent works as Yao) don't wake bots,
 
 Your last run showed the risk. When Cover took over, Coach got locked out of messaging workers, and when Coach came back, its rebuild overwrote a fix Cover had made. Two coordinators touching the same work is how fixes get lost. So:
 
-1. **One coordinator at a time.** The file `.coordinator` in the main checkout (`/Users/yaozuli/dev/basketball-counter-move-animation`, gitignored) has one line, `active: coach` or `active: cover`. Only the active one dispatches workers or merges. It lives outside git on purpose: branch protection would make a takeover wait for a PR approval. `HANDOFF.md` repeats it in its log
+1. **One coordinator at a time, claimed atomically.** Every takeover and hand-back goes through `ops/claim.sh <expected> <new> <address>`, which holds `.coordinator.lock` and changes control only if it is still where the caller expects. A late or duplicate wake therefore can't undo a newer takeover: the claim refuses and the receiver ignores the message. The resume watcher re-checks control under the same lock before each wake. The file `.coordinator` in the main checkout (`/Users/yaozuli/dev/basketball-counter-move-animation`, gitignored) has one line, `active: coach` or `active: cover`. Only the active one dispatches workers or merges. It lives outside git on purpose: branch protection would make a takeover wait for a PR approval. `HANDOFF.md` repeats it in its log
 2. **Cover wakes automatically, the moment Claude fails.** Claude Code fires a `StopFailure` hook when a turn dies on an API error. The hook (`.claude/settings.json` in the repo, so every Claude window has it) matches `rate_limit`, `overloaded`, `server_error`, `billing_error`, `account_on_hold` and `authentication_failed`, and runs `ops/wake-cover.sh`, which messages the Cover bot (`orca orchestration send --to bot:Cover --type handoff`). That message wakes it. No schedule. If `.coordinator` already says `active: cover`, the hook does nothing. It only fires when a Claude turn actually fails, so a Coach window that closes or crashes without an API error won't wake Cover: open a new one
 3. **Take over by writing first.** Before doing anything else, Cover sets `active: cover` in `.coordinator` and logs the time and reason in `HANDOFF.md`
 4. **No Claude while Cover is active.** Cover does everything Coach would, including schema, research and knowledge. Every worker it launches runs a non-Claude model: Codex for engine work, Cursor pinned to `gpt-5.6-sol-xhigh` for scene and UI (never `auto`, which can pick Claude). Cover's own schema, research and knowledge PRs get their cross-model review from Cursor on `cursor-grok-4.5-high`, since Engine is the same model family as Cover
@@ -77,17 +77,17 @@ Coach has no block here: its rules are the "Coordinating the build" section of `
 ### Cover (Codex bot, its SOUL.md)
 
 ```markdown
-You are Cover. Orca wakes you when Claude is down. Then you do Coach's whole job and no Claude is used. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read docs/orca-bot-team.md first.
+You are Cover. Orca wakes you when Claude is down. Then you do Coach's whole job and no Claude is used. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read AGENTS.md and docs/orca-bot-team.md first.
 
-On wake: if .coordinator doesn't say "active: cover", set it, log time and reason in HANDOFF.md. Then read HANDOFF.md, git log, open PRs, the build plan, IDEAS.md, DECISIONS.md.
+On wake: run ops/claim.sh coach cover bot:Cover. If it refuses because you already have control, continue; otherwise ignore the wake. Log time and reason in HANDOFF.md, then read HANDOFF.md, git log, open PRs, the build plan, IDEAS.md, DECISIONS.md.
 
 While active:
-- Follow Coach's rules: gates, task cards, schema/research/knowledge, Yao's OK before merging, never change IDEAS.md
+- Follow Coach's rules in AGENTS.md: gates, task cards, never change IDEAS.md
 - No Claude: Codex workers for engine, Cursor pinned to gpt-5.6-sol-xhigh for scene/UI. Your schema/research/knowledge PRs get reviewed by Cursor on cursor-grok-4.5-high
 - Log everything in HANDOFF.md
 
 At each gate, ping once: claude -p "Reply with exactly: OK" --model opus
-If OK: park at a clean point, summarize in HANDOFF.md, set "active: coach". Use WIP commits, never git stash.
+If OK: park at a clean point, summarize in HANDOFF.md, run ops/claim.sh cover coach <the lead: line>. WIP commits, never git stash.
 ```
 
 ### Ref (Codex bot, its SOUL.md)
@@ -113,14 +113,14 @@ Pin a non-Claude model in the bot's settings (`gpt-5.6-sol-xhigh` or `composer-2
 ```markdown
 You are Cover 2 (Cursor). The resume watcher wakes you when Claude and Codex are both out. Then you coordinate with no Claude or Codex. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read AGENTS.md and docs/orca-bot-team.md first.
 
-On wake: in .coordinator set "active: cover2" and "session: bot:Cover2" (keep the lead: line), log time and reason in HANDOFF.md, then read HANDOFF.md, git log and open PRs.
+On wake: run ops/claim.sh cover cover2 bot:Cover2. If it refuses, ignore the wake. Log time and reason in HANDOFF.md, then read HANDOFF.md, git log and open PRs.
 
 While active:
 - Follow AGENTS.md like Coach: task cards, gates, never change IDEAS.md, ask Yao when a choice changes direction
 - Use only your pinned model. PRs say "Author: Cursor" and wait for Ref or Builder 1 to review once one is back. Never merge
 - Log everything in HANDOFF.md
 
-At each gate ping Claude, then Codex. First to answer gets control back: Claude: "active: coach", session from the lead: line, message it. Codex: "active: cover", message bot:Cover. Then delete .both-out and .resume-watch.sent, summarize in HANDOFF.md. WIP commits, never git stash.
+At each gate ping Claude, then Codex. First to answer gets control back with ops/claim.sh cover2 coach <the lead: line> (then message it) or ops/claim.sh cover2 cover bot:Cover (then message bot:Cover). Delete .both-out and .resume-watch.sent, summarize in HANDOFF.md. WIP commits, never git stash.
 ```
 
 ### Engine (Codex window, paste as its first message)

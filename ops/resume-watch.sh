@@ -36,6 +36,36 @@ send_once() {
 }
 done_waking() { rm -f "$FLAG" "$SENT"; }
 
+# Run "$@" only if Cover still has control, holding the same guard as ops/claim.sh,
+# so a takeover during a probe can't be undone by a late wake.
+if_cover_still() {
+  guard="$REPO/.coordinator.lock"
+  i=0
+  until mkdir "$guard" 2>/dev/null; do
+    i=$((i + 1))
+    [ "$i" -ge 30 ] && { say "coordinator busy; retrying next run"; return 1; }
+    sleep 1
+  done
+  if grep -qx 'active: cover' "$LOCK"; then
+    "$@"
+    rc=$?
+  else
+    say "control moved during the probe; not sending"
+    rc=1
+  fi
+  rmdir "$guard"
+  return $rc
+}
+wake_cover_and_ref() {
+  ok=0
+  send_once bot:Cover "Codex is back: continue" \
+    "Claude and Codex both ran out. Codex is back. Continue as Cover from HANDOFF.md and git log, only if .coordinator still says active: cover." || ok=1
+  send_once bot:Ref "Codex is back: re-check open PRs" \
+    "Reviews paused while Codex was out. Review any open PR waiting on you." || ok=1
+  [ "$ok" -eq 0 ] && done_waking
+  return 0
+}
+
 # A Ref wake still pending from the last recovery is retried whoever coordinates now.
 if [ -f "$FLAG" ] && grep -qx bot:Cover "$SENT" 2>/dev/null && ! grep -qx bot:Ref "$SENT"; then
   send_once bot:Ref "Codex is back: re-check open PRs" \
@@ -58,12 +88,7 @@ fi
 # Codex first: if Cover can run again, it keeps control (hand-back stays at a gate).
 if codex_ok; then
   say "Codex back: waking Cover and Ref"
-  ok=0
-  send_once bot:Cover "Codex is back: continue" \
-    "Claude and Codex both ran out. Codex is back. Continue as Cover from HANDOFF.md and git log." || ok=1
-  send_once bot:Ref "Codex is back: re-check open PRs" \
-    "Reviews paused while Codex was out. Review any open PR waiting on you." || ok=1
-  [ "$ok" -eq 0 ] && done_waking
+  if_cover_still wake_cover_and_ref
   exit 0
 fi
 
@@ -71,13 +96,13 @@ fi
 LEAD=$(sed -n 's/^lead: *//p' "$LOCK")
 if [ -n "$LEAD" ] && claude_ok; then
   say "Claude back, Codex still out: waking the lead ($LEAD)"
-  send_once "$LEAD" "Claude is back; Codex is still out: take over" \
-    "Cover stopped when Codex ran out and Codex is still out. Take over: set .coordinator to active: coach with your session line, log it in HANDOFF.md, read HANDOFF.md, git log and open PRs, then continue." \
+  if_cover_still send_once "$LEAD" "Claude is back; Codex is still out: take over" \
+    "Cover stopped when Codex ran out and Codex is still out. Take over with ops/claim.sh cover coach orca_session_id:\$ORCA_AGENT_SESSION_ID; if it refuses, control moved and you ignore this. Then log it in HANDOFF.md, read HANDOFF.md, git log and open PRs, and continue." \
     && done_waking
   exit 0
 fi
 
 # Both still out: Cover 2 (Cursor) takes over until one of them is back.
-send_once bot:Cover2 "Claude and Codex are both out: take over" \
-  "Cover stopped when Codex ran out, and Claude is out too. Take over as Cover 2 by your instructions."
+if_cover_still send_once bot:Cover2 "Claude and Codex are both out: take over" \
+  "Cover stopped when Codex ran out, and Claude is out too. Take over with ops/claim.sh cover cover2 bot:Cover2; if it refuses, control moved and you ignore this."
 

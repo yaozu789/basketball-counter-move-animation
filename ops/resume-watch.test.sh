@@ -76,4 +76,17 @@ printf 'active: cover2\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
 reset; date > "$T/repo/.both-out"; touch "$T/claude_up" "$T/codex_up"; run
 check "Cover 2 coordinating: watcher leaves it to hand back" '[ -z "$(sends)" ]'
 
+# In-flight handoff: Cover 2 claims control while the Codex probe runs.
+cat > "$T/bin/codex_claims" <<'EOS'
+#!/bin/sh
+out=""
+while [ $# -gt 0 ]; do [ "$1" = "-o" ] && out=$2; shift; done
+sh "$HERE_OPS/claim.sh" cover cover2 bot:Cover2 >/dev/null 2>&1
+echo OK > "$out"
+EOS
+chmod +x "$T/bin/codex_claims"
+printf 'active: cover\nsession: bot:Cover\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
+reset; date > "$T/repo/.both-out"; HERE_OPS="$HERE" CODEX="$T/bin/codex_claims" run
+check "Cover 2 claims during the Codex probe: Cover not woken" '[ -z "$(sends)" ] && grep -qx "active: cover2" "$T/repo/.coordinator"'
+
 [ "$fails" -eq 0 ] && echo "all resume-watch tests passed" || { echo "$fails failed"; exit 1; }
