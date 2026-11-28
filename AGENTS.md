@@ -26,7 +26,10 @@ npm ci            # npm 11+ (Node 24 ships it); npm 10 hits an install bug on th
 npm run check     # format, types, lint, validate, unit tests, build, e2e
 ```
 
-Nothing merges unless `npm run check` passes and the step's gate evidence is attached. Yao approves every merge to `main`.
+Nothing merges unless `npm run check` passes and the step's gate evidence is attached. The Ref bot (Codex) reviews and merges (`docs/orca-bot-team.md`). Yao reviews look and function later from Ref's daily summary. Only three things stop for Yao: changes to `IDEAS.md`, anything that changes direction, and step 6.
+
+- Every PR body has an `Author:` line naming the model family (`Claude`, `Codex` or `Cursor`). The reviewer is always a different family: Ref reviews Claude PRs; Builder 1 reviews Codex and Cursor PRs and comments `Review: pass` or what's wrong
+- After you open a PR, push fixes, or post a review, message Ref: `orca orchestration send --to bot:Ref --type handoff --subject "Review PR #<n>"`
 
 - `npm run validate` checks the repo knowledge and every good fixture, and writes `evidence/`.
 - `npm run map -- <kb root>` writes an interactive state map to `evidence/map-<name>.html`.
@@ -34,7 +37,7 @@ Nothing merges unless `npm run check` passes and the step's gate evidence is att
 
 ## Coordinating the build
 
-One coordinator at a time: the lead Claude window (Coach) or the Cover bot (Codex). `.coordinator` in the main checkout (gitignored) says `active: coach` or `active: cover`. Full protocol: `docs/orca-bot-team.md`.
+One coordinator at a time: the lead Claude window (Builder 1) or the Cover bot (Codex). `.coordinator` in the main checkout (gitignored) says `active: coach` or `active: cover`, and on its `session:` line the coordinator's Orca address, so Ref can reach it. When you take control, write yours: `orca_session_id:$ORCA_AGENT_SESSION_ID` for a window, `bot:Cover` for Cover. Full protocol: `docs/orca-bot-team.md`.
 
 - Coordinate (dispatch, merge, write task cards) only while `.coordinator` names you. Otherwise do only what your task card says
 - Keep `HANDOFF.md` current after every merge, dispatch or decision. Before you near your usage limit, write it in full: current step, in flight, done, next, waiting on Yao

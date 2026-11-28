@@ -1,6 +1,6 @@
 # Orca Team: Basketball Counter Engine
 
-One Orca bot and three windows. Claude leads in a window, Cursor does the 3D and UI in a window, Codex builds the engine in a window, and the Cover bot (Codex) takes over everything Claude does when Claude is down. A bot earns its place only by starting on its own; everything else is a window working from task cards. Everyone follows `docs/build-plan.md`, the Y list in `IDEAS.md`, and `DECISIONS.md`. None of them invent new plans.
+Two Orca bots and three windows. Claude leads in a window, Cursor does the 3D and UI in a window, Codex builds the engine in a window, and the Cover bot (Codex) takes over everything Claude does when Claude is down, and the Ref bot (Codex) reviews and merges. A bot earns its place only by starting on its own; everything else is a window working from task cards. Everyone follows `docs/build-plan.md`, the Y list in `IDEAS.md`, and `DECISIONS.md`. None of them invent new plans.
 
 Coach's rules live in `AGENTS.md`, which every Claude window loads through `CLAUDE.md`. Cover's instructions are its `SOUL.md`. Engine and Court windows start from the instructions below.
 
@@ -8,10 +8,28 @@ Coach's rules live in `AGENTS.md`, which every Claude window loads through `CLAU
 
 | Role | Runs as | Job | Writes to | Never touches |
 | --- | --- | --- | --- | --- |
-| Coach | Claude Code window: the lead (Builder 1) | Orchestrator: runs the build plan, writes task cards, dispatches workers, owns schema and knowledge | `schema/`, `tools/validate/`, `research/`, `knowledge/`, `DECISIONS.md` drafts, `HANDOFF.md` | `IDEAS.md` |
-| Cover | Codex, the one Orca bot | Woken automatically when Claude is down. While active it does Coach's whole job, so no Claude is used | Everything Coach writes: `schema/`, `tools/validate/`, `research/`, `knowledge/`, `DECISIONS.md` drafts, `HANDOFF.md`, `.coordinator` | `IDEAS.md` |
+| Coach | Claude Code window: the lead, Builder 1 (Builder 2 is retired; Cover replaced it) | Orchestrator: runs the build plan, writes task cards, dispatches workers, owns schema and knowledge | `schema/`, `tools/validate/`, `research/`, `knowledge/`, `DECISIONS.md` drafts, `HANDOFF.md` | `IDEAS.md` |
+| Cover | Codex bot | Woken automatically when Claude is down. While active it does Coach's whole job, so no Claude is used | Everything Coach writes: `schema/`, `tools/validate/`, `research/`, `knowledge/`, `DECISIONS.md` drafts, `HANDOFF.md`, `.coordinator` | `IDEAS.md` |
 | Engine | Codex window, from task cards | Builds `engine/` and tests. Reviews Coach's knowledge and research claims | `engine/`, `tests/` | `IDEAS.md`, `knowledge/`, `render/` |
 | Court | Cursor window, from task cards | 3D scene, poses, UI | `render/`, `poses/`, `ui/` | `IDEAS.md`, `knowledge/`, `engine/` |
+| Ref | Codex bot | Reviews Claude PRs, merges every PR once its cross-model review passes, pushes the coordinator to the next task, sends Yao a daily summary | PR comments and labels, merges, messages | Code, `IDEAS.md` |
+
+## Windows vs bots
+
+A bot is worth it only when something must start without Yao: an event or a schedule. Everything else is a window working from task cards, and anything that can be written as code is a CI check, not a bot.
+
+- **Windows:** Builder 1 (Claude, lead), Codex windows for engine work, Cursor windows for scene and UI
+- **Bots:** Cover (wakes when Claude fails), Ref (wakes when a PR opens or someone messages it, and once a day)
+
+## Review and merge (Ref)
+
+1. A window opens a PR with an `Author:` line, then messages Ref
+2. Ref checks the reviewer rule: a different model family from the author. Ref reviews Claude PRs itself; Codex and Cursor PRs need Builder 1's `Review: pass` comment (Cursor on `cursor-grok-4.5-high` while Cover coordinates)
+3. Pass: Ref merges with `gh pr merge --merge --admin` and messages the coordinator to go on. Fail: Ref comments and messages the coordinator to fix it; the coordinator messages Ref again after pushing
+4. Stops for Yao: changes to `IDEAS.md`, anything that changes direction, step 6. Ref labels those `needs-yao` and doesn't merge
+5. Daily, Ref sends Yao what merged, the screenshots to look at, and what's waiting on him
+
+GitHub events from Yao's own account (every agent works as Yao) don't wake bots, except a newly opened PR with `from=me`, so the explicit message to Ref is the main trigger and the PR event is the backstop.
 
 ## The handoff protocol (the part that matters most)
 
@@ -71,6 +89,22 @@ At each gate, ping once: claude -p "Reply with exactly: OK" --model opus
 If OK: park at a clean point, summarize in HANDOFF.md, set "active: coach". Use WIP commits, never git stash.
 ```
 
+### Ref (Codex bot, its SOUL.md)
+
+```markdown
+You are Ref, reviewer and merger for the Basketball Counter Engine. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read AGENTS.md and docs/orca-bot-team.md first. You review; you never write code.
+
+For each PR:
+- The reviewer's model family must differ from the PR's "Author:" line. You review Claude PRs. Codex or Cursor PRs need a "Review: pass" comment from Builder 1, or from Cursor on cursor-grok-4.5-high while Cover coordinates
+- Check: CI green, the step's gate met, evidence attached, no Y idea weakened, basketball sound on both sides
+- Pass: gh pr merge --merge --admin, then message the coordinator to go on
+- Fail: comment what's wrong, message the coordinator to fix it, and wait for its message
+- Stop for Yao (label needs-yao, no merge): IDEAS.md changes, direction changes, step 6
+
+Coordinator: the session: line of .coordinator. Message it with orca orchestration send --to <it> --type handoff.
+Daily: tell Yao what merged, screenshots to check, and what waits on him.
+```
+
 ### Engine (Codex window, paste as its first message)
 
 ```markdown
@@ -105,9 +139,22 @@ Done on 2026-11-28. To redo it, the Cover bot must exist and this doc must be on
 - Wake log: `.cover-wake.log` in the main checkout
 - Test: run `ops/wake-cover.sh` by hand and check Cover's chat gets the message
 
+## Setting up Ref
+
+After the Ref bot exists (agent Codex, named `Ref`), create its automations, from any Orca terminal:
+
+```bash
+orca automations create --name "Ref: new PR" --bot Ref \
+  --on "github.pr_opened in=yaozu789/basketball-counter-move-animation from=me" \
+  --prompt "A PR opened. Review it by your instructions."
+orca automations create --name "Ref: daily summary" --bot Ref \
+  --trigger daily --time 09:00 --runs-in chat \
+  --prompt "Send Yao today's summary by your instructions."
+```
+
 ## Template bots to add
 
-None of these are set up: Yao runs only Cover for now. Template bots only watch and report, so keep them few: each one is more noise to read and more usage spent. If one gets added, Orca creates bots only from a bot's chat, so ask Cover to create it from the template, and run it on a non-Claude model so it doesn't eat Coach's usage limit.
+None of these are set up: Yao runs only Cover and Ref for now. Ref's daily summary replaces Daily standup notes. Template bots only watch and report, so keep them few: each one is more noise to read and more usage spent. If one gets added, Orca creates bots only from a bot's chat, so ask Cover to create it from the template, and run it on a non-Claude model so it doesn't eat Coach's usage limit.
 
 | Template | Add when | Setup notes |
 | --- | --- | --- |
