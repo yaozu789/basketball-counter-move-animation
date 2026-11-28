@@ -3,7 +3,7 @@ type: move
 side: on_ball_defender
 name: Hip check
 why: "You're stronger: pin his hips off his line"
-explanation: Slide in and bump his hip to knock him off his line. Under NBA rules a bump you start on a ball handler is a foul.
+explanation: Slide in and bump his hip to knock him off his line. A bump you initiate on the ball handler is illegal. Obvious contact draws the whistle. Play can continue if subtle contact goes uncalled.
 legality: illegal
 from_states: [w-drive-strong]
 counters: [o-cross-back]
@@ -14,7 +14,7 @@ matchup: { strength: defender_edge }
 mechanisms: [displacement]
 outcomes:
   - key: off_line
-    label: knocked off his line
+    label: "knocked off his line, no whistle"
     next_state: w-contained-strong
     likelihood: { base: even }
   - key: foul
