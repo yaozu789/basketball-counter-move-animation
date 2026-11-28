@@ -17,6 +17,8 @@ Short on purpose. Rules live in code (schema, validators, lint, tests); this fil
 | `engine/`, `tests/` (except `tests/fixtures/`) | Codex |
 | `render/`, `poses/`, `ui/` | Cursor |
 
+If Cursor is out, Codex windows take over `render/`, `poses/` and `ui/` (PRs say `Author: Codex`; Builder 1 reviews them). Cursor windows pin `composer-2.5`, Cursor's own model, which keeps working when Cursor's GPT and Grok models hit their limit.
+
 Cross-folder needs go in `TASKS.md`. Only Claude Code changes `schema/`, and every schema change bumps `SCHEMA_VERSION` and adds a `DECISIONS.md` line.
 
 ## The merge gate
