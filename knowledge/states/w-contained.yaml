@@ -1,0 +1,31 @@
+id: w-contained
+type: state
+label: Contained
+description: "Defender won the first dribble: he's in front, chest to chest. The attacker's drive is stopped but he still has his dribble."
+decider: ball_handler
+window: decision
+level: rec
+players:
+  p1:
+    role: ball_handler
+    spot: nail
+    facing: basket
+    stance: low
+    strong_hand_shown: yes
+    weight: centered
+    shoulders_hips: turned_weak
+    momentum: none
+    eyes_on_rim: no
+  p2:
+    role: on_ball_defender
+    spot: nail
+    facing: ball_handler
+    stance: low
+    distance: arm
+    position: in_front
+    shade: square
+    weight: balanced
+    hands: active
+    momentum: none
+    hips: square
+ball: { holder: p1, status: live_dribble, hand: weak, position: low }

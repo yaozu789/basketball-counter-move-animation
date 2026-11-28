@@ -1,0 +1,29 @@
+id: d-reach-spin
+type: move
+side: on_ball_defender
+name: Reach on the spin
+why: The ball swings out on the spin (failure move)
+explanation: Swipe at the ball as it comes around instead of moving your feet.
+from_states: [w-spin-read]
+counters: [o-spin]
+reads:
+  ball: { position: protected }
+mechanisms: [timing]
+outcomes:
+  - key: foul
+    label: "foul, re-check"
+    reset: defensive_foul
+    likelihood: { base: even }
+  - key: beaten
+    label: beaten (slice 4)
+    terminal: not_modeled
+    likelihood: { base: likely }
+  - key: steal
+    label: steal
+    terminal: steal
+    likelihood: { base: rare }
+poses: ps-reach-spin
+level: rec
+verification:
+  status: sourced
+  claims: [rc-no-reach]

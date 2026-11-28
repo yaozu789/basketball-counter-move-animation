@@ -1,0 +1,39 @@
+id: o-forced-shot
+type: move
+side: ball_handler
+name: Forced shot
+why: "Dead dribble, nothing better: get a shot up"
+explanation: Rise over him from where you are.
+from_states: [w-dead-dribble]
+counters: [d-jump-the-spin, d-stay-square]
+reads:
+  on_ball_defender: { hands: active }
+mechanisms: [length]
+outcomes:
+  - key: contested
+    label: contested shot
+    terminal: shot_contested
+    likelihood: { base: likely }
+  - key: blocked
+    label: blocked
+    terminal: stop
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { size_length: defender_edge }
+          step: 1
+        - when: { size_length: attacker_edge }
+          step: -1
+  - key: open
+    label: gets it off clean
+    terminal: shot_open
+    likelihood:
+      base: rare
+      shifts:
+        - when: { size_length: attacker_edge }
+          step: 1
+poses: ps-forced-shot
+level: rec
+verification:
+  status: proposed
+  claims: []

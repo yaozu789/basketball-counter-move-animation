@@ -1,0 +1,41 @@
+id: d-contest-high
+type: move
+side: on_ball_defender
+name: Contest high
+why: "He's rising: hand straight up, stay on the floor until he leaves it"
+explanation: "Close the gap with a high hand and go straight up. Don't jump into him."
+from_states: [w-pullup-read]
+counters: [o-pull-up]
+reads:
+  ball_handler: { eyes_on_rim: yes }
+mechanisms: [length]
+outcomes:
+  - key: contested
+    label: contested shot
+    terminal: shot_contested
+    likelihood:
+      base: likely
+      shifts:
+        - when: { quickness: attacker_edge }
+          step: -1
+  - key: open
+    label: he gets it off clean
+    terminal: shot_open
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { size_length: attacker_edge }
+          step: 1
+        - when: { size_length: defender_edge }
+          step: -1
+        - when: { quickness: attacker_edge }
+          step: 1
+  - key: foul
+    label: "foul, re-check"
+    reset: defensive_foul
+    likelihood: { base: rare }
+poses: ps-contest-high
+level: rec
+verification:
+  status: sourced
+  claims: [rc-contest-vertical]

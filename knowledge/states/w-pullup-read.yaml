@@ -1,0 +1,31 @@
+id: w-pullup-read
+type: state
+label: Pull-up
+description: Attacker stops on a dime and rises for the pull-up.
+decider: on_ball_defender
+window: decision
+level: rec
+players:
+  p1:
+    role: ball_handler
+    spot: nail
+    facing: basket
+    stance: airborne
+    strong_hand_shown: yes
+    weight: centered
+    shoulders_hips: turned_weak
+    momentum: none
+    eyes_on_rim: yes
+  p2:
+    role: on_ball_defender
+    spot: nail
+    facing: ball_handler
+    stance: low
+    distance: arm
+    position: in_front
+    shade: square
+    weight: balanced
+    hands: active
+    momentum: none
+    hips: square
+ball: { holder: p1, status: gathering, hand: both, position: high }

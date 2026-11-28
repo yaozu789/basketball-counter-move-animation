@@ -1,0 +1,20 @@
+id: o-retreat
+type: move
+side: ball_handler
+name: Retreat dribble
+why: "He's won the first dribble; back out and reset"
+explanation: Two hard dribbles back toward the top to get your space back without picking it up.
+from_states: [w-contained, w-contained-strong]
+counters: [d-beat-to-spot-early, d-chest-to-chest, d-hip-check, d-recover-in-front]
+reads:
+  on_ball_defender: { position: in_front }
+mechanisms: [space]
+outcomes:
+  - key: back
+    label: backs out
+    next_state: w-retreat-read
+poses: ps-retreat
+level: rec
+verification:
+  status: sourced
+  claims: [rc-retreat-reset]
