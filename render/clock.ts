@@ -2,21 +2,22 @@ export interface ClockSample {
   readonly seconds: number;
   readonly deltaSeconds: number;
   readonly averageFrameMs: number;
+  readonly p95FrameMs: number;
   readonly paused: boolean;
 }
 
 type ClockListener = (sample: ClockSample) => void;
+export type PlaybackSpeed = 1 | 0.5 | 0.25;
 
 export class SceneClock {
   private readonly listeners = new Set<ClockListener>();
   private readonly frameDurations: number[] = [];
-  private originMs = performance.now();
-  private previousFrameMs = this.originMs;
+  private previousFrameMs = performance.now();
   private currentSeconds = 0;
-  private pausedSeconds = 0;
   private paused = false;
   private running = false;
   private frameRequest = 0;
+  private speed: PlaybackSpeed = 1;
 
   subscribe(listener: ClockListener): () => void {
     this.listeners.add(listener);
@@ -36,16 +37,22 @@ export class SceneClock {
 
   seek(seconds: number): void {
     this.paused = true;
-    this.pausedSeconds = seconds;
     this.currentSeconds = seconds;
     this.publish(0);
   }
 
+  pause(): void {
+    this.paused = true;
+    this.publish(0);
+  }
+
   play(): void {
-    if (!this.paused) return;
-    this.originMs = performance.now() - this.pausedSeconds * 1000;
     this.previousFrameMs = performance.now();
     this.paused = false;
+  }
+
+  setSpeed(speed: PlaybackSpeed): void {
+    this.speed = speed;
   }
 
   sample(): ClockSample {
@@ -53,6 +60,7 @@ export class SceneClock {
       seconds: this.currentSeconds,
       deltaSeconds: 0,
       averageFrameMs: this.averageFrameMs(),
+      p95FrameMs: this.p95FrameMs(),
       paused: this.paused,
     };
   }
@@ -60,15 +68,18 @@ export class SceneClock {
   private readonly frame = (frameMs: number): void => {
     if (!this.running) return;
 
-    const elapsedMs = frameMs - this.previousFrameMs;
-    this.previousFrameMs = frameMs;
+    const elapsedMs = Math.max(0, frameMs - this.previousFrameMs);
+    this.previousFrameMs = Math.max(this.previousFrameMs, frameMs);
     if (!this.paused && elapsedMs > 0 && elapsedMs < 5000) {
       this.frameDurations.push(elapsedMs);
-      if (this.frameDurations.length > 120) this.frameDurations.shift();
+      if (this.frameDurations.length > 600) this.frameDurations.shift();
     }
 
-    if (!this.paused) this.currentSeconds = (frameMs - this.originMs) / 1000;
-    this.publish(this.paused ? 0 : elapsedMs / 1000);
+    const deltaSeconds = this.paused ? 0 : (elapsedMs / 1000) * this.speed;
+    if (!this.paused) {
+      this.currentSeconds += deltaSeconds;
+      this.publish(deltaSeconds);
+    }
     this.frameRequest = requestAnimationFrame(this.frame);
   };
 
@@ -77,6 +88,7 @@ export class SceneClock {
       seconds: this.currentSeconds,
       deltaSeconds,
       averageFrameMs: this.averageFrameMs(),
+      p95FrameMs: this.p95FrameMs(),
       paused: this.paused,
     };
     for (const listener of this.listeners) listener(sample);
@@ -88,5 +100,11 @@ export class SceneClock {
       this.frameDurations.reduce((total, duration) => total + duration, 0) /
       this.frameDurations.length
     );
+  }
+
+  private p95FrameMs(): number {
+    if (this.frameDurations.length === 0) return 0;
+    const sorted = [...this.frameDurations].sort((a, b) => a - b);
+    return sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.95) - 1)]!;
   }
 }

@@ -71,7 +71,7 @@ button {
 }
 
 .brand__overline,
-.scene-note p,
+.reads p,
 .playback__meta p {
   margin: 0;
   color: var(--ink-dim);
@@ -141,29 +141,36 @@ button {
   background: var(--ink);
 }
 
-.scene-note {
+.reads {
   position: absolute;
   z-index: 1;
-  top: 47%;
+  top: 132px;
   right: 42px;
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
+  width: min(390px, 34vw);
+  padding: 14px 16px;
+  border: 1px solid var(--panel-line);
+  background: var(--panel);
+  backdrop-filter: blur(12px);
   pointer-events: none;
-  transform: rotate(-90deg) translateX(100%);
-  transform-origin: right top;
 }
 
-.scene-note__index {
+.reads .reads__overline {
+  margin-bottom: 11px;
+  color: var(--blue);
+}
+
+.reads .reads__role {
   color: var(--orange);
   font-family: var(--label-font);
-  font-size: 22px;
+  font-size: 12px;
   font-weight: 800;
-  line-height: 0.75;
+  letter-spacing: 0.12em;
 }
 
-.scene-note p {
-  line-height: 1.45;
+.reads .reads__line {
+  margin: 4px 0 10px;
+  color: var(--ink-dim);
+  line-height: 1.55;
 }
 
 .playback {
@@ -177,6 +184,14 @@ button {
   border-bottom: 1px solid var(--panel-line);
   background: var(--panel);
   backdrop-filter: blur(14px);
+  transition:
+    opacity var(--fast),
+    transform var(--fast);
+}
+
+.is-complete .playback {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .pose-readout {
@@ -299,6 +314,34 @@ button {
   margin-top: 14px;
 }
 
+.playback__pause,
+.speed button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  font-family: var(--label-font);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color var(--fast);
+}
+
+.playback__pause:hover,
+.speed button:hover,
+.speed button.is-active {
+  color: var(--ink);
+}
+
+.speed {
+  display: flex;
+  gap: 12px;
+  padding-left: 20px;
+  border-left: 1px solid var(--panel-line);
+}
+
 .playback__meta p:last-child {
   margin-left: auto;
 }
@@ -351,7 +394,7 @@ button {
   }
 
   .camera-switch > span,
-  .scene-note,
+  .reads,
   .playback__meta p {
     display: none;
   }
