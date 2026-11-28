@@ -1,7 +1,7 @@
 #!/bin/sh
 # Hand control to a new coordinator, only if control is still where the caller expects.
 # Usage: ops/claim.sh <expected-active>[@<epoch>] <new-active> <new-session>
-#   e.g. ops/claim.sh coach cover bot:Cover, or ops/claim.sh cover@7 cover2 bot:Cover2
+#   e.g. ops/claim.sh coach cover bot:Cover, or ops/claim.sh cover@7 coach orca_session_id:<lead>
 # Every claim bumps the epoch, so a wake that names an epoch fails once control has moved on.
 # Exit 0: claimed. Exit 1: control is elsewhere (a stale message: ignore it). Exit 2: lock busy. Exit 3: write failed.
 REPO=${REPO:-/Users/yaozuli/dev/basketball-counter-move-animation}
