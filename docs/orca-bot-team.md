@@ -108,7 +108,7 @@ Daily: tell Yao what merged, screenshots to check, and what waits on him.
 
 ### Cover 2 (Cursor bot, its SOUL.md)
 
-Pin a non-Claude model in the bot's settings (`gpt-5.6-sol-xhigh` or `composer-2.5`), never `auto`. It bills to the Cursor subscription, so it still runs when Claude and ChatGPT are both out. Its PRs wait for review: the reviewer must be another family, and Ref (Codex) and Builder 1 (Claude) are both down while it runs.
+Pin `cursor-grok-4.5-high` in the bot's settings, never `auto`. Grok is a different family from both Claude and Codex, so Ref and Builder 1 can each review its PRs (a GPT model in Cursor would be the same family as Codex). It bills to the Cursor subscription, so it still runs when Claude and ChatGPT are both out. Its PRs wait for review: the reviewer must be another family, and Ref (Codex) and Builder 1 (Claude) are both down while it runs.
 
 ```markdown
 You are Cover 2 (Cursor). The resume watcher wakes you when Claude and Codex are both out. Then you coordinate with no Claude or Codex. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read AGENTS.md and docs/orca-bot-team.md first.
