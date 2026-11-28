@@ -112,6 +112,7 @@ Yao, 2026-11-27: "Q1–Q6 feel trivial, continue." **Every default below is acce
 | F-16 | Every "beaten" exit lands in one recovery window, `w-defender-beaten`, with the ball marked `hand: both, position: protected` (in motion). Branch A's remaining `not_modeled` exits: the big retreat on the jab (it becomes branch B) and the retreat's reset at the top | One beaten state keeps the recovery subtree shared; the hand doesn't change any beaten-subtree option |
 | F-17 | Yao correction: a jab steps with the foot on the side you jab toward; the other foot is the pivot. The jab never crosses over (that's a cross step). Written into `o-jab` and the offense notes; sent to Cursor for the spike's pose | Yao, 2026-11-28 |
 | F-18 | Yao correction: starting a dribble from triple threat, the ball leaves the hand before the pivot foot lifts (NBA Rule 10 XIII(c); `rc-nba-gather-two-steps`). Written into drive weak, cross back and rip through; the spike gets a regression check; step 4 makes it a render invariant on every dribble start | Yao, 2026-11-28: the spike's loop travelled |
+| F-19 | Coverage uses `engine/rules.ts` (one rules function for validator, engine and UI; R15). V04 chain depth is now searched per matchup (grouped by identical offered sets), and the report names the witness matchup | The union-of-matchups search reported a path no single matchup allows (Codex, step 3 review) |
 
 ## 7. Review and merge automation (Yao, 2026-11-28)
 

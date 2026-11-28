@@ -1,14 +1,12 @@
-// Coverage checks V04, V05, V12, V15. Report-only until step 3 (DECISIONS R4).
-// The offered/tier logic below is a preview; step 3 replaces it with engine/rules.ts.
+// Coverage checks V04, V05, V12, V15 (pass/fail with --coverage-gate, DECISIONS R4).
+// Offered moves and tiers come from engine/rules.ts, shared with the engine and UI.
+import { offered as engineOffered, resolveTier as engineTier } from "../../engine/rules.ts";
 import {
   ComparedTrait,
   Edge,
   Known,
   PHYSICAL_TRAITS,
   ShootingThreat,
-  Tier,
-  matchupHolds,
-  readsHold,
   type Matchup,
   type Move,
   type Outcome,
@@ -48,25 +46,20 @@ export function allMatchups(): Matchup[] {
   return out;
 }
 
+/** Thin adapters over engine/rules.ts for state and outcome objects. */
 export function offered(kb: Kb, s: State, m: Matchup): Move[] {
-  return movesFrom(kb, s.id).filter(
-    (mv) => mv.side === s.decider && readsHold(mv.reads, s) && matchupHolds(mv.matchup, m, s),
-  );
+  return engineOffered(kb, s.id, m);
 }
 
-export function resolveTier(o: Outcome, m: Matchup, s: State): string | null {
-  if (o.likelihood === undefined) return null;
-  const top = Tier.options.length - 1;
-  let rank = Tier.options.indexOf(o.likelihood.base);
-  for (const sh of o.likelihood.shifts) if (matchupHolds(sh.when, m, s)) rank += sh.step;
-  return Tier.options[Math.max(0, Math.min(top, rank))]!;
+export function resolveTier(kb: Kb, mv: Move, o: Outcome, m: Matchup, s: State): string | null {
+  return engineTier(kb, mv.id, o.key, m, s.id);
 }
 
 function signature(kb: Kb, s: State, m: Matchup): string {
   return offered(kb, s, m)
     .map(
       (mv) =>
-        `${mv.id}(${mv.outcomes.map((o) => `${o.key}:${resolveTier(o, m, s) ?? "-"}`).join(",")})`,
+        `${mv.id}(${mv.outcomes.map((o) => `${o.key}:${resolveTier(kb, mv, o, m, s) ?? "-"}`).join(",")})`,
     )
     .join(" ");
 }
@@ -185,8 +178,35 @@ function branches(kb: Kb): Branch[] {
   return out;
 }
 
-/** Longest simple path from the start through this opener, counted in alternating turns. */
-function longestPath(kb: Kb, b: Branch): { turns: number; path: string[]; early: string[][] } {
+interface Witness {
+  turns: number;
+  path: string[];
+  early: string[][];
+  matchup: Matchup | null;
+}
+
+/** Longest simple path through this opener that one matchup allows, in alternating turns. */
+function longestPath(kb: Kb, b: Branch, matchups: Matchup[]): Witness {
+  const groups = new Map<string, Matchup>();
+  for (const m of matchups) {
+    const sig = [...kb.states.values()]
+      .map((s) =>
+        offered(kb, s, m)
+          .map((mv) => mv.id)
+          .join(","),
+      )
+      .join("|");
+    if (!groups.has(sig)) groups.set(sig, m);
+  }
+  let best: Witness = { turns: 0, path: [], early: [], matchup: null };
+  for (const m of groups.values()) {
+    const w = longestPathUnder(kb, b, m);
+    if (w.turns > best.turns) best = w;
+  }
+  return best;
+}
+
+function longestPathUnder(kb: Kb, b: Branch, m: Matchup): Witness {
   let best: { turns: number; path: string[] } = { turns: 0, path: [] };
   const early: string[][] = [];
   let budget = 200_000;
@@ -195,7 +215,8 @@ function longestPath(kb: Kb, b: Branch): { turns: number; path: string[]; early:
     if (--budget < 0) return;
     const turns = sides.filter((s, i) => i === 0 || s !== sides[i - 1]).length;
     if (turns > best.turns) best = { turns, path: [...path] };
-    for (const mv of movesFrom(kb, sid)) {
+    const here = kb.states.get(sid);
+    for (const mv of here === undefined ? [] : offered(kb, here, m)) {
       if (sid === start && mv.id !== b.opener) continue;
       for (const o of mv.outcomes) {
         const t = targetOf(kb, o);
@@ -214,7 +235,7 @@ function longestPath(kb: Kb, b: Branch): { turns: number; path: string[]; early:
     }
   };
   dfs(start, [], [], new Set([start]));
-  return { ...best, early };
+  return { ...best, early, matchup: m };
 }
 
 export interface CoverageResult {
@@ -234,10 +255,15 @@ export function coverage(kb: Kb, gate: boolean): CoverageResult {
     return { findings, markdown: md.join("\n") };
   }
   const bs = branches(kb);
-  md.push("## V04 chain depth (>= 4 alternating turns per branch)", "");
+  const matchups = allMatchups();
+  md.push("## V04 chain depth (>= 4 alternating turns per branch, under one matchup)", "");
   for (const b of bs) {
-    const lp = longestPath(kb, b);
+    const lp = longestPath(kb, b, matchups);
     md.push(`- **${b.name}**: ${lp.turns} turns via \`${lp.path.join(" -> ")}\``);
+    if (lp.matchup !== null) {
+      const traits = Object.entries(lp.matchup).filter(([k]) => k !== "strong_hand");
+      md.push(`  - matchup: ${traits.map(([k, v]) => `${k}=${String(v)}`).join(", ")}`);
+    }
     for (const e of lp.early.slice(0, 10)) md.push(`  - ends early: \`${e.join(" -> ")}\``);
     if (lp.turns < 4)
       findings.push(
@@ -262,7 +288,6 @@ export function coverage(kb: Kb, gate: boolean): CoverageResult {
       );
     }
   }
-  const matchups = allMatchups();
   const flips = traitFlips(kb, matchups);
   md.push("", "## V12 matchup matters (>= 3 traits per side, >= 2 physical)", "");
   for (const side of ["ball_handler", "on_ball_defender"] as const) {
