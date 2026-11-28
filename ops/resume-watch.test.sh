@@ -20,30 +20,41 @@ exit 0
 EOF
 cat > "$T/bin/orca" <<'EOF'
 #!/bin/sh
-target=$4
+if [ "$1" = terminal ] && [ "$2" = create ]; then
+  echo create >> "$FAKE/lifecycle"
+  printf '{"result":{"terminal":{"handle":"watcher-term"}}}\n'
+  exit 0
+fi
+if [ "$1" = terminal ] && [ "$2" = close ]; then
+  echo "close $4" >> "$FAKE/lifecycle"
+  exit 0
+fi
+args=$*
+target=""
+while [ $# -gt 0 ]; do [ "$1" = --to ] && target=$2; shift; done
 [ -f "$FAKE/fail_$(echo "$target" | tr ':' '_')" ] && exit 1
 echo "$target" >> "$FAKE/sends"
-echo "$*" >> "$FAKE/bodies"
+echo "$args" >> "$FAKE/bodies"
 EOF
 chmod +x "$T/bin/"*
 
 export FAKE="$T" REPO="$T/repo" CLAUDE="$T/bin/claude" CODEX="$T/bin/codex" ORCA="$T/bin/orca"
 fails=0
 run() { sh "$HERE/resume-watch.sh"; }
-reset() { rm -f "$T/repo/.both-out" "$T/repo/.resume-watch.sent" "$T/sends" "$T/bodies" "$T"/claude_up "$T"/codex_up "$T"/fail_*; }
+reset() { rm -f "$T/repo/.both-out" "$T/repo/.resume-watch.sent" "$T/sends" "$T/bodies" "$T/lifecycle" "$T"/claude_up "$T"/codex_up "$T"/fail_*; }
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=$((fails + 1)); fi; }
 sends() { cat "$T/sends" 2>/dev/null | tr '\n' ' '; }
 
 printf 'active: coach\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
 reset; run
-check "coach active: nothing happens" '[ ! -f "$T/repo/.both-out" ] && [ -z "$(sends)" ]'
+check "coach active: nothing happens" '[ ! -f "$T/repo/.both-out" ] && [ -z "$(sends)" ] && [ ! -f "$T/lifecycle" ]'
 
 printf 'active: cover\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
 reset; run
 check "codex out twice: both-out flag set" '[ -f "$T/repo/.both-out" ]'
 
 reset; date > "$T/repo/.both-out"; touch "$T/codex_up"; run
-check "codex back: wakes Cover and Ref, clears flag" '[ "$(sends)" = "bot:Cover bot:Ref " ] && [ ! -f "$T/repo/.both-out" ]'
+check "codex back: wakes Cover and Ref, clears flag" '[ "$(sends)" = "bot:Cover bot:Ref " ] && [ ! -f "$T/repo/.both-out" ] && [ "$(cat "$T/lifecycle" | tr "\\n" " ")" = "create close watcher-term " ] && grep -q -- "--from watcher-term --chat new --to bot:Cover" "$T/bodies" && grep -q -- "--from watcher-term --chat new --to bot:Ref" "$T/bodies"'
 
 reset; date > "$T/repo/.both-out"; touch "$T/codex_up" "$T/fail_bot_Ref"; run
 check "Ref send fails: flag kept, Cover marked sent" '[ -f "$T/repo/.both-out" ] && grep -q "^bot:Cover@" "$T/repo/.resume-watch.sent" && [ "$(sends)" = "bot:Cover " ]'
@@ -51,9 +62,9 @@ rm -f "$T/fail_bot_Ref" "$T/sends"; run
 check "retry: only Ref is sent, then flag cleared" '[ "$(sends)" = "bot:Ref " ] && [ ! -f "$T/repo/.both-out" ]'
 
 reset; date > "$T/repo/.both-out"; touch "$T/claude_up" "$T/fail_orca_session_id_lead"; run
-check "Claude back, lead send fails: flag kept" '[ -f "$T/repo/.both-out" ] && [ -z "$(sends)" ]'
+check "Claude back, lead send fails: flag kept" '[ -f "$T/repo/.both-out" ] && [ -z "$(sends)" ] && { [ ! -f "$T/repo/.resume-watch.sent" ] || ! grep -q "^orca_session_id:lead@" "$T/repo/.resume-watch.sent"; } && grep -qx create "$T/lifecycle" && grep -qx "close watcher-term" "$T/lifecycle"'
 rm -f "$T/fail_orca_session_id_lead"; run
-check "retry: lead woken, flag kept until it claims" '[ "$(sends)" = "orca_session_id:lead " ] && [ -f "$T/repo/.both-out" ]'
+check "retry: lead woken, flag kept until it claims" '[ "$(sends)" = "orca_session_id:lead " ] && [ -f "$T/repo/.both-out" ] && grep -q -- "--from watcher-term --to orca_session_id:lead" "$T/bodies" && ! grep -q -- "--chat new" "$T/bodies"'
 run
 check "lead not woken twice while its claim is pending" '[ "$(sends)" = "orca_session_id:lead " ]'
 REPO="$T/repo" sh "$HERE/claim.sh" cover coach orca_session_id:lead >/dev/null 2>&1; run
