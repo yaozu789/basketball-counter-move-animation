@@ -9,3 +9,4 @@ playwright-report/
 .cover-wake.log
 .both-out
 .resume-watch.log
+.resume-watch.sent

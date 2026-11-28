@@ -1,0 +1,63 @@
+#!/bin/sh
+# Tests ops/resume-watch.sh with fake claude, codex and orca binaries. Run: sh ops/resume-watch.test.sh
+set -u
+HERE=$(cd "$(dirname "$0")" && pwd)
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+mkdir -p "$T/repo" "$T/bin"
+
+cat > "$T/bin/claude" <<'EOF'
+#!/bin/sh
+[ -f "$FAKE/claude_up" ] && echo OK
+exit 0
+EOF
+cat > "$T/bin/codex" <<'EOF'
+#!/bin/sh
+out=""
+while [ $# -gt 0 ]; do [ "$1" = "-o" ] && out=$2; shift; done
+[ -f "$FAKE/codex_up" ] && [ -n "$out" ] && echo OK > "$out"
+exit 0
+EOF
+cat > "$T/bin/orca" <<'EOF'
+#!/bin/sh
+target=$4
+[ -f "$FAKE/fail_$(echo "$target" | tr ':' '_')" ] && exit 1
+echo "$target" >> "$FAKE/sends"
+EOF
+chmod +x "$T/bin/"*
+
+export FAKE="$T" REPO="$T/repo" CLAUDE="$T/bin/claude" CODEX="$T/bin/codex" ORCA="$T/bin/orca"
+fails=0
+run() { sh "$HERE/resume-watch.sh"; }
+reset() { rm -f "$T/repo/.both-out" "$T/repo/.resume-watch.sent" "$T/sends" "$T"/claude_up "$T"/codex_up "$T"/fail_*; }
+check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=$((fails + 1)); fi; }
+sends() { cat "$T/sends" 2>/dev/null | tr '\n' ' '; }
+
+printf 'active: coach\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
+reset; run
+check "coach active: nothing happens" '[ ! -f "$T/repo/.both-out" ] && [ -z "$(sends)" ]'
+
+printf 'active: cover\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
+reset; run
+check "codex out twice: both-out flag set" '[ -f "$T/repo/.both-out" ]'
+
+reset; date > "$T/repo/.both-out"; touch "$T/codex_up"; run
+check "codex back: wakes Cover and Ref, clears flag" '[ "$(sends)" = "bot:Cover bot:Ref " ] && [ ! -f "$T/repo/.both-out" ]'
+
+reset; date > "$T/repo/.both-out"; touch "$T/codex_up" "$T/fail_bot_Ref"; run
+check "Ref send fails: flag kept, Cover marked sent" '[ -f "$T/repo/.both-out" ] && grep -qx bot:Cover "$T/repo/.resume-watch.sent" && [ "$(sends)" = "bot:Cover " ]'
+rm -f "$T/fail_bot_Ref" "$T/sends"; run
+check "retry: only Ref is sent, then flag cleared" '[ "$(sends)" = "bot:Ref " ] && [ ! -f "$T/repo/.both-out" ]'
+
+reset; date > "$T/repo/.both-out"; touch "$T/claude_up" "$T/fail_orca_session_id_lead"; run
+check "Claude back, lead send fails: flag kept" '[ -f "$T/repo/.both-out" ] && [ -z "$(sends)" ]'
+rm -f "$T/fail_orca_session_id_lead"; run
+check "retry: lead woken, flag cleared" '[ "$(sends)" = "orca_session_id:lead " ] && [ ! -f "$T/repo/.both-out" ]'
+
+reset; date > "$T/repo/.both-out"; run
+check "both still out: nothing sent, flag kept" '[ -z "$(sends)" ] && [ -f "$T/repo/.both-out" ]'
+
+reset; date > "$T/repo/.both-out"; touch "$T/claude_up" "$T/codex_up"; run
+check "both back: Cover keeps control, lead not woken" '[ "$(sends)" = "bot:Cover bot:Ref " ]'
+
+[ "$fails" -eq 0 ] && echo "all resume-watch tests passed" || { echo "$fails failed"; exit 1; }

@@ -7,6 +7,7 @@ CODEX=${CODEX:-/Users/yaozuli/.local/bin/codex}
 ORCA=${ORCA:-/Applications/Orca.app/Contents/Resources/bin/orca}
 LOCK="$REPO/.coordinator"
 FLAG="$REPO/.both-out"
+SENT="$REPO/.resume-watch.sent"
 LOG="$REPO/.resume-watch.log"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -22,6 +23,18 @@ codex_ok() {
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 send() { "$ORCA" orchestration send --to "$1" --type handoff --subject "$2" --body "$3" >> "$LOG" 2>&1; }
 
+# Send once per target; a target is marked only after Orca accepts it, so a failed send retries next run.
+send_once() {
+  grep -qx "$1" "$SENT" 2>/dev/null && return 0
+  if send "$1" "$2" "$3"; then
+    echo "$1" >> "$SENT"
+    return 0
+  fi
+  say "send to $1 failed; will retry"
+  return 1
+}
+done_waking() { rm -f "$FLAG" "$SENT"; }
+
 # Claude is only out while Cover coordinates; otherwise there's nothing to watch.
 grep -q '^active: cover' "$LOCK" 2>/dev/null || exit 0
 
@@ -34,32 +47,23 @@ if [ ! -f "$FLAG" ]; then
   exit 0
 fi
 
-# Codex first: Cover finishes its own step, so no mid-step handover.
-# The flag goes only once the wakes are accepted; a failed send retries next run.
+# Codex first: if Cover can run again, it keeps control (hand-back stays at a gate).
 if codex_ok; then
-  if ! grep -q '^ref-pending' "$FLAG"; then
-    send bot:Cover "Codex is back: continue" \
-      "Claude and Codex both ran out. Codex is back first. Continue as Cover from HANDOFF.md and git log." || { say "Cover wake failed; retrying next run"; exit 0; }
-    echo ref-pending > "$FLAG"
-    say "Codex back first: Cover woken"
-  fi
-  send bot:Ref "Codex is back: re-check open PRs" \
-    "Reviews paused while Codex was out. Review any open PR waiting on you." || { say "Ref wake failed; retrying next run"; exit 0; }
-  rm -f "$FLAG"
-  say "Ref woken"
+  say "Codex back: waking Cover and Ref"
+  ok=0
+  send_once bot:Cover "Codex is back: continue" \
+    "Claude and Codex both ran out. Codex is back. Continue as Cover from HANDOFF.md and git log." || ok=1
+  send_once bot:Ref "Codex is back: re-check open PRs" \
+    "Reviews paused while Codex was out. Review any open PR waiting on you." || ok=1
+  [ "$ok" -eq 0 ] && done_waking
   exit 0
 fi
 
-# Codex is still out, so Cover can't be running: the lead takes over mid-step.
-# Codex died again after Cover was woken: confirm, then treat as both out.
-if grep -q '^ref-pending' "$FLAG"; then
-  codex_ok && exit 0
-  date '+%F %T' > "$FLAG"
-fi
+# Codex is still out, so Cover can't coordinate. Only then does Claude take over.
 LEAD=$(sed -n 's/^lead: *//p' "$LOCK")
 if [ -n "$LEAD" ] && claude_ok; then
-  send "$LEAD" "Claude is back; Codex is still out: take over" \
-    "Cover stopped mid-step when Codex ran out and Codex is still out. Take over now: set .coordinator to active: coach with your session line, read HANDOFF.md, git log and open PRs, then continue." || { say "lead wake failed; retrying next run"; exit 0; }
-  rm -f "$FLAG"
-  say "Claude back first: lead woken ($LEAD)"
+  say "Claude back, Codex still out: waking the lead ($LEAD)"
+  send_once "$LEAD" "Claude is back; Codex is still out: take over" \
+    "Cover stopped when Codex ran out and Codex is still out. Take over: set .coordinator to active: coach with your session line, log it in HANDOFF.md, read HANDOFF.md, git log and open PRs, then continue." \
+    && done_waking
 fi
