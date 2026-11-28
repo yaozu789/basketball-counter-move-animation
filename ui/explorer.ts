@@ -1,35 +1,17 @@
 import kbData from "../generated/kb.json" with { type: "json" };
 import { fromData } from "../engine/from-data.ts";
-import { offered, resolveTier } from "../engine/rules.ts";
-import { step } from "../engine/step.ts";
 import type { Segment } from "../engine/timeline.ts";
 import type { Matchup, Move, State } from "../schema/index.ts";
 import type { PlaybackSpeed } from "../render/clock.ts";
 import { RendererScene, type CameraMode } from "../render/scene.ts";
+import {
+  createExplorerSession,
+  type ExplorerMoveChoice,
+  type ExplorerSession,
+  type ExplorerSnapshot,
+} from "./explorer-session.ts";
 
 type Perspective = State["decider"];
-type Destination =
-  | { readonly kind: "state"; readonly id: string }
-  | { readonly kind: "terminal"; readonly id: string };
-
-interface PendingTransition {
-  readonly sourceStateId: string;
-  readonly destination: Destination;
-  readonly move: Move;
-  readonly outcomeKey: string;
-  readonly outcomeLabel: string;
-  readonly segments: readonly Segment[];
-}
-
-interface TrailEntry {
-  readonly displayStateId: string;
-  readonly destination: Destination;
-  readonly label: string;
-  readonly detail: string;
-  readonly segments: readonly Segment[];
-  readonly timeMs: number;
-  readonly matchup: Matchup;
-}
 
 interface ExplorerDebugApi {
   clock: {
@@ -204,46 +186,27 @@ const cameraButtons = [...app.querySelectorAll<HTMLButtonElement>("[data-camera]
 const speedButtons = [...app.querySelectorAll<HTMLButtonElement>("[data-speed]")];
 
 let matchup = defaultMatchup();
-let currentStateId = scenario.start_state;
-let terminal: string | null = null;
+let session: ExplorerSession = createExplorerSession(kb, { matchup, seed });
+let explorer: ExplorerSnapshot = session.getSnapshot();
+let currentStateId = explorer.stateId ?? scenario.start_state;
+let terminal = explorer.terminal;
 let perspective: Perspective = kb.states.get(currentStateId)!.decider;
-let pending: PendingTransition | null = null;
+let pendingMove: Move | null = null;
 let forcedOutcome: string | null = null;
 let animationPending = false;
 let frameCount = 0;
 let camera: CameraMode = "courtside";
-let trailIndex = 0;
 let lastResult = "";
 const initialState = kb.states.get(currentStateId)!;
 const initialSegments: readonly Segment[] = [restSegment(initialState)];
 let currentSegments = initialSegments;
-const trail: TrailEntry[] = [
-  {
-    displayStateId: initialState.id,
-    destination: { kind: "state", id: initialState.id },
-    label: initialState.label,
-    detail: "Check ball",
-    segments: initialSegments,
-    timeMs: 0,
-    matchup: structuredClone(matchup),
-  },
-];
 
-const destinationFor = (result: ReturnType<typeof step>): Destination => {
-  if ("state" in result.next) return { kind: "state", id: result.next.state };
-  if ("reset" in result.next) return { kind: "state", id: result.next.reset };
-  return { kind: "terminal", id: result.next.terminal };
-};
-
-const outcomeChips = (move: Move, stateId: string): string =>
+const outcomeChips = (move: ExplorerMoveChoice): string =>
   move.outcomes
     .map((outcome) => {
-      const tier = resolveTier(kb, move.id, outcome.key, matchup, stateId);
-      const estimate =
-        outcome.likelihood !== undefined && outcome.likelihood.base_claims.length === 0;
-      return `<span class="outcome-chip${estimate ? " is-estimate" : ""}"
+      return `<span class="outcome-chip${outcome.estimated ? " is-estimate" : ""}"
         data-outcome-key="${outcome.key}" data-record-id="${move.id}">
-        <b>${outcome.label}</b><em>${tier ?? "only outcome"}</em>
+        <b>${outcome.label}</b><em>${outcome.tier ?? "only outcome"}</em>
       </span>`;
     })
     .join("");
@@ -260,7 +223,7 @@ const renderChoices = (): void => {
     return;
   }
   const state = kb.states.get(currentStateId)!;
-  const moves = offered(kb, currentStateId, matchup);
+  const moves = explorer.offered;
   choices.dataset.decider = state.decider;
   if (moves.length === 0) {
     choices.innerHTML = `
@@ -268,11 +231,12 @@ const renderChoices = (): void => {
     return;
   }
   choices.innerHTML = moves
-    .map(
-      (move, index) => `
+    .map((choice, index) => {
+      const move = kb.moves.get(choice.id)!;
+      return `
         <button class="move-card move-card--${state.decider === "ball_handler" ? "attacker" : "defender"}"
-          style="--choice-index:${index}" type="button" data-move-id="${move.id}"
-          data-record-id="${move.id}">
+          style="--choice-index:${index}" type="button" data-move-id="${choice.id}"
+          data-record-id="${choice.id}">
           <span class="move-card__topline">
             <small>${roleInitial(move.side)} / ${move.level}</small>
             <i class="${move.verification.status === "proposed" ? "is-draft" : ""}">
@@ -280,13 +244,13 @@ const renderChoices = (): void => {
             </i>
             ${move.legality === "illegal" ? "<i class='is-illegal'>Illegal</i>" : ""}
           </span>
-          <strong>${move.name}</strong>
-          <span class="move-card__why" data-move-explanation data-record-id="${move.id}">
-            ${move.why}
+          <strong>${choice.name}</strong>
+          <span class="move-card__why" data-move-explanation data-record-id="${choice.id}">
+            ${choice.why}
           </span>
-          <span class="move-card__outcomes">${outcomeChips(move, currentStateId)}</span>
-        </button>`,
-    )
+          <span class="move-card__outcomes">${outcomeChips(choice)}</span>
+        </button>`;
+    })
     .join("");
 };
 
@@ -345,15 +309,16 @@ const renderNameBars = (): void => {
 };
 
 const renderBreadcrumbs = (): void => {
-  breadcrumbs.innerHTML = trail
+  const currentIndex = explorer.breadcrumbs.length - 1;
+  breadcrumbs.innerHTML = explorer.breadcrumbs
     .map(
       (entry, index) => `
         <button type="button" data-breadcrumb-index="${index}"
-          data-crumb-state="${entry.displayStateId}"
-          class="${index === trailIndex ? "is-current" : ""}">
+          data-crumb-state="${entry.stateId ?? ""}"
+          class="${index === currentIndex ? "is-current" : ""}">
           <span>${String(index + 1).padStart(2, "0")}</span>
           <strong>${entry.label}</strong>
-          <small>${entry.detail}</small>
+          <small>${entry.moveId === null ? "Check ball" : `${entry.moveId} · ${entry.outcomeKey}`}</small>
         </button>`,
     )
     .join("");
@@ -478,6 +443,10 @@ const renderState = (): void => {
 
 const updateMatchup = (next: Matchup): void => {
   matchup = next;
+  pendingMove = null;
+  animationPending = false;
+  explorer = session.setMatchup(next);
+  app.dataset.animationState = "idle";
   renderMatchup();
   renderChoices();
   renderReads();
@@ -485,31 +454,22 @@ const updateMatchup = (next: Matchup): void => {
 };
 
 const finishTransition = (): void => {
-  if (pending === null) return;
-  const finished = pending;
+  if (pendingMove === null || explorer.playback === null) return;
+  const move = pendingMove;
+  const outcome = explorer.playback.result.outcome;
   animationPending = false;
-  pending = null;
-  currentSegments = finished.segments;
-  lastResult = `${finished.move.name} · ${finished.outcomeLabel}`;
-  if (finished.destination.kind === "state") {
-    currentStateId = finished.destination.id;
+  pendingMove = null;
+  explorer = session.completePlayback();
+  matchup = explorer.matchup;
+  currentSegments = explorer.segments ?? currentSegments;
+  lastResult = `${move.name} · ${outcome.label}`;
+  if (explorer.stateId !== null) {
+    currentStateId = explorer.stateId;
     terminal = null;
     perspective = kb.states.get(currentStateId)!.decider;
   } else {
-    currentStateId = finished.sourceStateId;
-    terminal = finished.destination.id;
+    terminal = explorer.terminal;
   }
-  trail.splice(trailIndex + 1);
-  trail.push({
-    displayStateId: currentStateId,
-    destination: finished.destination,
-    label: `${roleInitial(finished.move.side)} ${finished.move.name}`,
-    detail: finished.outcomeLabel,
-    segments: finished.segments,
-    timeMs: finished.segments.at(-1)!.t1,
-    matchup: structuredClone(matchup),
-  });
-  trailIndex = trail.length - 1;
   app.dataset.animationState = "idle";
   renderState();
 };
@@ -527,26 +487,18 @@ scene = new RendererScene(host, initialSegments, (snapshot) => {
 
 const playMove = (moveId: string): void => {
   if (animationPending || terminal !== null || scene === null) return;
-  const move = offered(kb, currentStateId, matchup).find((candidate) => candidate.id === moveId);
-  if (move === undefined) throw new Error(`Move ${moveId} is not offered at ${currentStateId}`);
+  const choice = explorer.offered.find((candidate) => candidate.id === moveId);
+  const move = kb.moves.get(moveId);
+  if (choice === undefined || move === undefined)
+    throw new Error(`Move ${moveId} is not offered at ${currentStateId}`);
   const requested = forcedOutcome;
   forcedOutcome = null;
   const result =
     requested === null
-      ? step(kb, currentStateId, move.id, matchup, {
-          seed,
-          stepIndex: trailIndex,
-        })
-      : step(kb, currentStateId, move.id, matchup, { forcedOutcome: requested });
-  const destination = destinationFor(result);
-  pending = {
-    sourceStateId: currentStateId,
-    destination,
-    move,
-    outcomeKey: result.outcome.key,
-    outcomeLabel: result.outcome.label,
-    segments: result.segments,
-  };
+      ? session.select(move.id)
+      : session.select(move.id, { forcedOutcome: requested });
+  explorer = session.getSnapshot();
+  pendingMove = move;
   currentSegments = result.segments;
   animationPending = true;
   lastResult = `${move.name} · playing`;
@@ -556,31 +508,37 @@ const playMove = (moveId: string): void => {
 };
 
 const restoreTrail = (index: number): void => {
-  const entry = trail[index];
-  if (entry === undefined || scene === null || animationPending) return;
-  trailIndex = index;
-  matchup = structuredClone(entry.matchup);
-  currentStateId = entry.displayStateId;
-  terminal = entry.destination.kind === "terminal" ? entry.destination.id : null;
+  if (explorer.breadcrumbs[index] === undefined || scene === null || animationPending) return;
+  explorer = session.rewind(index);
+  matchup = explorer.matchup;
+  terminal = explorer.terminal;
+  currentStateId =
+    explorer.stateId ??
+    [...explorer.breadcrumbs].reverse().find((entry) => entry.stateId !== null)?.stateId ??
+    scenario.start_state;
   perspective = kb.states.get(currentStateId)!.decider;
-  currentSegments = entry.segments;
-  lastResult = entry.detail;
-  scene.setTimeline(entry.segments, false);
-  scene.seek(entry.timeMs);
+  currentSegments = explorer.segments ?? initialSegments;
+  lastResult = explorer.breadcrumbs.at(-1)?.label ?? "";
+  scene.setTimeline(currentSegments, false);
+  scene.seek(explorer.frameTimeMs);
   app.dataset.animationState = "idle";
   renderMatchup();
   renderState();
 };
 
 const restart = (): void => {
-  trail.splice(1);
-  trailIndex = 0;
+  session = createExplorerSession(kb, { matchup, seed });
+  explorer = session.getSnapshot();
   currentStateId = scenario.start_state;
   terminal = null;
+  pendingMove = null;
+  forcedOutcome = null;
+  animationPending = false;
   perspective = kb.states.get(currentStateId)!.decider;
   lastResult = "";
   currentSegments = initialSegments;
   scene?.setTimeline(initialSegments, false);
+  app.dataset.animationState = "idle";
   renderState();
 };
 
