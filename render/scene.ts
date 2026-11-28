@@ -18,6 +18,9 @@ export interface RendererSnapshot {
 }
 
 const COURT_OFFSET_Z = -5.72;
+const COURTSIDE_FOV = 32;
+const COURTSIDE_ASPECT = 16 / 9;
+const NARROW_VIEW_MAX_WIDTH = 820;
 
 const createBall = (): THREE.Group => {
   const group = new THREE.Group();
@@ -158,10 +161,20 @@ export class RendererScene {
   private readonly resize = (): void => {
     const width = Math.max(1, this.host.clientWidth);
     const height = Math.max(1, this.host.clientHeight);
+    const aspect = width / height;
     this.renderer.setSize(width, height, false);
-    this.courtCamera.aspect = width / height;
+    this.courtCamera.aspect = aspect;
+    if (width <= NARROW_VIEW_MAX_WIDTH) {
+      const horizontalFov =
+        2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(COURTSIDE_FOV) / 2) * COURTSIDE_ASPECT);
+      this.courtCamera.fov = THREE.MathUtils.radToDeg(
+        2 * Math.atan(Math.tan(horizontalFov / 2) / aspect),
+      );
+    } else {
+      this.courtCamera.fov = COURTSIDE_FOV;
+    }
     const halfHeight = 7.4;
-    const halfWidth = halfHeight * (width / height);
+    const halfWidth = Math.max(8.4, halfHeight * aspect);
     this.planCamera.left = -halfWidth;
     this.planCamera.right = halfWidth;
     this.planCamera.top = halfHeight;
