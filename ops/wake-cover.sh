@@ -3,7 +3,7 @@
 # so wake the Cover bot by messaging it.
 REPO=/Users/yaozuli/dev/basketball-counter-move-animation
 
-# Cover or Cover 2 is already in charge (the prefix matches both).
+# Cover is already in charge.
 grep -q '^active: cover' "$REPO/.coordinator" 2>/dev/null && exit 0
 
 ORCA=$(command -v orca || echo /Applications/Orca.app/Contents/Resources/bin/orca)

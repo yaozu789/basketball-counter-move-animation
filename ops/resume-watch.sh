@@ -1,7 +1,6 @@
 #!/bin/sh
 # Run every 30 minutes by launchd (ops/com.bce.resume-watch.plist).
-# If Claude and Codex have both run out, wake Cover 2 (Cursor), then whichever
-# of Codex or Claude comes back first.
+# If Claude and Codex have both run out, wake whichever comes back first.
 REPO=${REPO:-/Users/yaozuli/dev/basketball-counter-move-animation}
 CLAUDE=${CLAUDE:-/Users/yaozuli/.local/bin/claude}
 CODEX=${CODEX:-/Users/yaozuli/.local/bin/codex}
@@ -48,7 +47,7 @@ if_cover_still() {
   [ "$rc" -eq 75 ] && { say "coordinator busy; retrying next run"; return 1; }
   return "$rc"
 }
-# Called under the guard: moving the epoch on makes any wake already sent to Cover 2 or the lead stale.
+# Called under the guard: moving the epoch on makes any wake already sent to the lead stale.
 bump_epoch() {
   next=$(($(epoch) + 1))
   { grep -v '^epoch:' "$LOCK"; echo "epoch: $next"; } > "$LOCK.tmp" && mv "$LOCK.tmp" "$LOCK"
@@ -57,10 +56,6 @@ bump_epoch() {
 wake_lead() {
   send_once "$1" "Claude is back; Codex is still out: take over" \
     "Cover stopped when Codex ran out and Codex is still out. Take over with ops/claim.sh cover@$(epoch) coach orca_session_id:\$ORCA_AGENT_SESSION_ID; if it refuses, control moved and you ignore this. Then log it in HANDOFF.md, read HANDOFF.md, git log and open PRs, and continue."
-}
-wake_cover2() {
-  send_once bot:Cover2 "Claude and Codex are both out: take over" \
-    "Cover stopped when Codex ran out, and Claude is out too. Take over with ops/claim.sh cover@$(epoch) cover2 bot:Cover2; if it refuses, control moved and you ignore this."
 }
 wake_cover_and_ref() {
   grep -q '^bot:Cover@' "$SENT" 2>/dev/null || bump_epoch || return 1
@@ -86,7 +81,7 @@ if [ -f "$FLAG" ] && grep -q '^bot:Cover@' "$SENT" 2>/dev/null && ! grep -q '^bo
   exit 0
 fi
 
-# Claude is only out while Cover coordinates. While Cover 2 coordinates, it hands back itself.
+# Claude is only out while Cover coordinates; otherwise there's nothing to watch.
 grep -qx 'active: cover' "$LOCK" 2>/dev/null || exit 0
 
 if [ ! -f "$FLAG" ]; then
@@ -113,7 +108,3 @@ if [ -n "$LEAD" ] && claude_ok; then
     && done_waking
   exit 0
 fi
-
-# Both still out: Cover 2 (Cursor) takes over until one of them is back.
-if_cover_still wake_cover2
-

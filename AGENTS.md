@@ -17,7 +17,7 @@ Short on purpose. Rules live in code (schema, validators, lint, tests); this fil
 | `engine/`, `tests/` (except `tests/fixtures/`) | Codex |
 | `render/`, `poses/`, `ui/` | Cursor |
 
-If Cursor is out, Codex windows take over `render/`, `poses/` and `ui/`. Cursor's model order, never `auto`: building runs `gpt-5.6-sol-xhigh`; reviewing an `OpenAI` PR runs `cursor-grok-4.5-high` (GPT is OpenAI too). When Cursor's GPT or Grok models hit their limit, switch to `composer-2.5`, Cursor's own model.
+If Cursor is out, Codex windows take over `render/`, `poses/` and `ui/`. Cursor windows run the strongest model that fits the card, never `auto`: `claude-opus-5-5-xhigh` by default, or `gpt-5.6-sol-xhigh` or `grok-4.7-xhigh`. When Cursor's API models hit their limit, switch to `composer-2.5`, Cursor's own model. Claude models in Cursor bill to the Cursor subscription, not Claude's.
 
 Cross-folder needs go in `TASKS.md`. Only Claude Code changes `schema/`, and every schema change bumps `SCHEMA_VERSION` and adds a `DECISIONS.md` line.
 
@@ -30,12 +30,12 @@ npm run check     # format, types, lint, validate, unit tests, build, e2e
 
 Nothing merges unless `npm run check` passes and the step's gate evidence is attached. The Ref bot (Codex) reviews and merges (`docs/orca-bot-team.md`). Yao reviews look and function later from Ref's daily summary. Only three things stop for Yao: changes to `IDEAS.md`, anything that changes direction, and step 6.
 
-- Every PR body has an `Author:` line naming the model family that wrote it, not the tool: `Claude`, `OpenAI` (Codex, or GPT in Cursor), `xAI` (Grok in Cursor) or `Composer` (Cursor's own model). The reviewer is always a different family, and comments `Review: pass (<family>)` or what's wrong:
+- Every PR body has an `Author:` line naming the model family that wrote it, not the tool: `Claude` (Claude Code, or Claude in Cursor), `OpenAI` (Codex, or GPT in Cursor), `xAI` (Grok in Cursor) or `Composer` (Cursor's own model). The reviewer is always a different family, and comments `Review: pass (<family>)` or what's wrong:
 
   | Author | Reviewed by |
   | --- | --- |
   | `Claude` | Ref (`OpenAI`) |
-  | `OpenAI` | Builder 1 (`Claude`); while Claude is out, Cursor on `cursor-grok-4.5-high`, or `composer-2.5` if Grok is out too |
+  | `OpenAI` | Builder 1 (`Claude`); while Claude Code is out, Cursor on `claude-opus-5-5-xhigh`, or `grok-4.7-xhigh` or `composer-2.5` if that's out too |
   | `xAI` | Ref (`OpenAI`) or Builder 1 (`Claude`) |
   | `Composer` | Ref (`OpenAI`) or Builder 1 (`Claude`) |
 
@@ -47,7 +47,7 @@ Nothing merges unless `npm run check` passes and the step's gate evidence is att
 
 ## Coordinating the build
 
-One coordinator at a time: the lead Claude window (Builder 1) or the Cover bot (Codex). `.coordinator` in the main checkout (gitignored) says `active: coach`, `active: cover` or `active: cover2` (Cover 2, Cursor, only while Claude and Codex are both out), and on its `session:` line the coordinator's Orca address, so Ref can reach it. Take or hand back control only with `ops/claim.sh <expected>[@<epoch>] <new> <address>` (for example `ops/claim.sh coach cover bot:Cover`): it changes `.coordinator` only if control is still where you expect, one claim at a time, and bumps the `epoch:` line. A wake message gives you the exact claim to run, with the epoch it was sent at. If the claim refuses, the message was stale: ignore it. Addresses: `orca_session_id:$ORCA_AGENT_SESSION_ID` for a window, `bot:Cover`, `bot:Cover2`. The lead window also keeps its address on a `lead:` line, which stays when Cover takes over, so the resume watcher can wake it. Full protocol: `docs/orca-bot-team.md`.
+One coordinator at a time: the lead Claude window (Builder 1) or the Cover bot (Codex). `.coordinator` in the main checkout (gitignored) says `active: coach` or `active: cover`, and on its `session:` line the coordinator's Orca address, so Ref can reach it. Take or hand back control only with `ops/claim.sh <expected>[@<epoch>] <new> <address>` (for example `ops/claim.sh coach cover bot:Cover`): it changes `.coordinator` only if control is still where you expect, one claim at a time, and bumps the `epoch:` line. A wake message gives you the exact claim to run, with the epoch it was sent at. If the claim refuses, the message was stale: ignore it. Addresses: `orca_session_id:$ORCA_AGENT_SESSION_ID` for a window, `bot:Cover` for Cover. The lead window also keeps its address on a `lead:` line, which stays when Cover takes over, so the resume watcher can wake it. Full protocol: `docs/orca-bot-team.md`.
 
 - Coordinate (dispatch, merge, write task cards) only while `.coordinator` names you. Otherwise do only what your task card says
 - Keep `HANDOFF.md` current after every merge, dispatch or decision. Before you near your usage limit, write it in full: current step, in flight, done, next, waiting on Yao

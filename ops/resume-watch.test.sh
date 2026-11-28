@@ -56,7 +56,7 @@ rm -f "$T/fail_orca_session_id_lead"; run
 check "retry: lead woken, flag cleared" '[ "$(sends)" = "orca_session_id:lead " ] && [ ! -f "$T/repo/.both-out" ]'
 
 reset; date > "$T/repo/.both-out"; run
-check "both still out: Cover 2 woken, flag kept" '[ "$(sends)" = "bot:Cover2 " ] && [ -f "$T/repo/.both-out" ]'
+check "both still out: nothing sent, flag kept" '[ -z "$(sends)" ] && [ -f "$T/repo/.both-out" ]'
 
 reset; date > "$T/repo/.both-out"; touch "$T/claude_up" "$T/codex_up"; run
 check "both back: Cover keeps control, lead not woken" '[ "$(sends)" = "bot:Cover bot:Ref " ]'
@@ -65,47 +65,39 @@ reset; date > "$T/repo/.both-out"; touch "$T/codex_up" "$T/fail_bot_Ref"; run
 printf 'active: coach\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"; rm -f "$T/fail_bot_Ref" "$T/sends"; run
 check "pending Ref retried after Coach takes over" '[ "$(sends)" = "bot:Ref " ] && [ ! -f "$T/repo/.both-out" ]'
 
-printf 'active: cover\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
-reset; date > "$T/repo/.both-out"; touch "$T/fail_bot_Cover2"; run
-check "both out, Cover 2 send fails: flag kept" '[ -f "$T/repo/.both-out" ] && [ -z "$(sends)" ]'
-rm -f "$T/fail_bot_Cover2"; run; run
-check "retry: Cover 2 woken once" '[ "$(sends)" = "bot:Cover2 " ] && [ -f "$T/repo/.both-out" ]'
-touch "$T/codex_up"; run
-check "Cover 2 never took over, Codex back: Cover and Ref woken" '[ "$(sends)" = "bot:Cover2 bot:Cover bot:Ref " ] && [ ! -f "$T/repo/.both-out" ]'
+printf 'active: cover\nsession: bot:Cover\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
 
-printf 'active: cover2\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
-reset; date > "$T/repo/.both-out"; touch "$T/claude_up" "$T/codex_up"; run
-check "Cover 2 coordinating: watcher leaves it to hand back" '[ -z "$(sends)" ]'
-
-# In-flight handoff: Cover 2 claims control while the Codex probe runs.
+# In-flight handoff: the lead claims control while the Codex probe runs.
 cat > "$T/bin/codex_claims" <<'EOS'
 #!/bin/sh
 out=""
 while [ $# -gt 0 ]; do [ "$1" = "-o" ] && out=$2; shift; done
-sh "$HERE_OPS/claim.sh" cover cover2 bot:Cover2 >/dev/null 2>&1
+sh "$HERE_OPS/claim.sh" cover coach orca_session_id:lead >/dev/null 2>&1
 echo OK > "$out"
 EOS
 chmod +x "$T/bin/codex_claims"
-printf 'active: cover\nsession: bot:Cover\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
 reset; date > "$T/repo/.both-out"; (HERE_OPS="$HERE" CODEX="$T/bin/codex_claims" run)
-check "Cover 2 claims during the Codex probe: Cover not woken" '[ -z "$(sends)" ] && grep -qx "active: cover2" "$T/repo/.coordinator"'
+check "lead claims during the Codex probe: Cover not woken" '[ -z "$(sends)" ] && grep -qx "active: coach" "$T/repo/.coordinator"'
 
-# Delayed Cover 2 claim after Codex recovery: the epoch has moved on, so it is refused.
+# The lead's wake names the epoch it was sent at.
 printf 'active: cover\nsession: bot:Cover\nepoch: 3\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
-reset; date > "$T/repo/.both-out"; run
-check "Cover 2 wake names the current epoch" 'grep -q "claim.sh cover@3 cover2" "$T/bodies"'
-touch "$T/codex_up"; run
-check "Codex back: Cover woken, epoch moved on" 'grep -q bot:Cover "$T/sends" && grep -qx "epoch: 4" "$T/repo/.coordinator"'
-REPO="$T/repo" sh "$HERE/claim.sh" cover@3 cover2 bot:Cover2 2>/dev/null; rc=$?
-check "delayed Cover 2 claim refused" '[ "$rc" = 1 ] && grep -qx "active: cover" "$T/repo/.coordinator"'
+reset; date > "$T/repo/.both-out"; touch "$T/claude_up"; run
+check "lead wake names the current epoch" 'grep -q "claim.sh cover@3 coach" "$T/bodies"'
 
-# Transient Codex recovery whose Cover wake fails, then both out again: a fresh Cover 2 wake at the new epoch.
+# Codex recovery bumps the epoch, so a lead wake from before it is stale.
+printf 'active: cover\nsession: bot:Cover\nepoch: 3\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
+reset; date > "$T/repo/.both-out"; touch "$T/codex_up"; run
+check "Codex back: Cover woken, epoch moved on" 'grep -q bot:Cover "$T/sends" && grep -qx "epoch: 4" "$T/repo/.coordinator"'
+REPO="$T/repo" sh "$HERE/claim.sh" cover@3 coach orca_session_id:lead 2>/dev/null; rc=$?
+check "lead claim from the older epoch refused" '[ "$rc" = 1 ] && grep -qx "active: cover" "$T/repo/.coordinator"'
+
+# Transient Codex recovery whose Cover wake fails, then Claude back: the lead's wake uses the new epoch.
 printf 'active: cover\nsession: bot:Cover\nepoch: 3\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
 reset; date > "$T/repo/.both-out"; run
 touch "$T/codex_up" "$T/fail_bot_Cover"; run
-rm -f "$T/codex_up" "$T/fail_bot_Cover"; run
-check "Cover 2 re-woken at the new epoch after a failed Cover wake" '[ "$(sends)" = "bot:Cover2 bot:Ref bot:Cover2 " ] && grep -q "claim.sh cover@4 cover2" "$T/bodies"'
-REPO="$T/repo" sh "$HERE/claim.sh" cover@4 cover2 bot:Cover2 >/dev/null 2>&1; rc=$?
-check "the new Cover 2 wake can claim" '[ "$rc" = 0 ] && grep -qx "active: cover2" "$T/repo/.coordinator"'
+rm -f "$T/codex_up" "$T/fail_bot_Cover"; touch "$T/claude_up"; run
+check "after a failed Cover wake, lead woken at the new epoch" '[ "$(sends)" = "bot:Ref orca_session_id:lead " ] && grep -q "claim.sh cover@4 coach" "$T/bodies"'
+REPO="$T/repo" sh "$HERE/claim.sh" cover@4 coach orca_session_id:lead >/dev/null 2>&1; rc=$?
+check "the new lead wake can claim" '[ "$rc" = 0 ] && grep -qx "active: coach" "$T/repo/.coordinator"'
 
 [ "$fails" -eq 0 ] && echo "all resume-watch tests passed" || { echo "$fails failed"; exit 1; }
