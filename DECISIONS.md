@@ -72,9 +72,11 @@ Y1–Y25 live in `IDEAS.md` and are not changed by anything below.
 | L-15 | Step 2 review is in slices (opener; first exchange; contained subtree; beaten subtree), each a PR with a fixed 4-question checklist | One person reviewing ~30 moves needs structure |
 | L-16 | Step 6 corrections: Claude Code fixes the knowledge, Codex writes the check | Corrections become checks (build principles) |
 
-## 4. Open questions for Yao
+## 4. Questions for Yao (answered: defaults accepted)
 
-| # | Question | Default until answered |
+Yao, 2026-11-27: "Q1–Q6 feel trivial, continue." **Every default below is accepted** as the decision.
+
+| # | Question | Decision (the default) |
 | --- | --- | --- |
 | Q-1 | Tier chips without research behind them: show them in a dotted "estimate" style? Keep 4 tiers (likely / even / unlikely / rare)? | Dotted estimate style; 4 tiers |
 | Q-2 | Y-8 check: "drive weak hand" is always a button when he's forced weak, and a weak handle only makes it go worse more often. Right? | As Y-8 |
