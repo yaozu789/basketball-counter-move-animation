@@ -1,11 +1,55 @@
 import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { attackerJabStep } from "../../poses/library.ts";
+import { isBallReleased, posePointInWorld, sampleJabToDrive } from "../../poses/timeline.ts";
+import type { Vec3Tuple } from "../../poses/types.ts";
 
 const EVIDENCE_DIR = "evidence/spike";
 const VIEWPORT = { width: 1280, height: 720 };
 
 test.use({ viewport: VIEWPORT });
 test.describe.configure({ mode: "serial" });
+
+const pointDistance = (from: Vec3Tuple, to: Vec3Tuple): number =>
+  Math.hypot(from[0] - to[0], from[1] - to[1], from[2] - to[2]);
+
+test("keeps the pivot planted until the jab-to-drive dribble is released", () => {
+  const plantedAnkle = posePointInWorld(attackerJabStep, attackerJabStep.feet[0]);
+  const plantedToe = posePointInWorld(attackerJabStep, attackerJabStep.toes[0]);
+  const startingStepFoot = posePointInWorld(attackerJabStep, attackerJabStep.feet[1]);
+  let releaseSeen = false;
+  let stepFootAdvancedBeforeRelease = false;
+  let pivotMovedAfterRelease = false;
+  let minimumBallHeightBeforePivotMove = Number.POSITIVE_INFINITY;
+
+  for (let index = 0; index <= 100; index += 1) {
+    const pose = sampleJabToDrive(index / 100);
+    const pivotAnkle = posePointInWorld(pose, pose.feet[0]);
+    const pivotToe = posePointInWorld(pose, pose.toes[0]);
+    const pivotMoved =
+      pointDistance(pivotAnkle, plantedAnkle) > 0.002 ||
+      pointDistance(pivotToe, plantedToe) > 0.002;
+    const released = isBallReleased(pose);
+
+    if (!pivotMoved)
+      minimumBallHeightBeforePivotMove = Math.min(minimumBallHeightBeforePivotMove, pose.ball[1]);
+    if (!released) {
+      expect(pointDistance(pivotAnkle, plantedAnkle)).toBeLessThan(0.002);
+      expect(pointDistance(pivotToe, plantedToe)).toBeLessThan(0.002);
+      if (pointDistance(posePointInWorld(pose, pose.feet[1]), startingStepFoot) > 0.02) {
+        stepFootAdvancedBeforeRelease = true;
+      }
+    } else {
+      releaseSeen = true;
+      if (pivotMoved) pivotMovedAfterRelease = true;
+    }
+  }
+
+  expect(releaseSeen).toBe(true);
+  expect(stepFootAdvancedBeforeRelease).toBe(true);
+  expect(minimumBallHeightBeforePivotMove).toBeLessThanOrEqual(0.2);
+  expect(pivotMovedAfterRelease).toBe(true);
+});
 
 const watchErrors = (page: Page): string[] => {
   const errors: string[] = [];

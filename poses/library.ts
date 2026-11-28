@@ -62,6 +62,37 @@ export const attackerJabStep: BodyPose = {
   yaw: 0,
 };
 
+export const attackerDribbleRelease: BodyPose = {
+  id: "attacker-dribble-release",
+  label: "Right jab",
+  pelvis: [0.12, 0.79, -0.16],
+  chest: [0.14, 1.2, -0.34],
+  head: [0.15, 1.63, -0.41],
+  hands: [
+    [-0.12, 1, -0.55],
+    [0.31, 0.74, -0.54],
+  ],
+  feet: [
+    [-0.37, 0.08, -0.2],
+    [0.32, 0.08, -0.52],
+  ],
+  toes: [
+    [-0.37, 0.06, -0.5],
+    [0.32, 0.06, -0.83],
+  ],
+  elbowHints: [
+    [-0.4, 1.12, -0.38],
+    [0.49, 1.02, -0.32],
+  ],
+  kneeHints: [
+    [-0.32, 0.42, -0.46],
+    [0.33, 0.4, -0.56],
+  ],
+  ball: [0.25, 0.19, -0.62],
+  travel: [0, 0, 0],
+  yaw: 0,
+};
+
 export const attackerFirstStepDrive: BodyPose = {
   id: "attacker-first-step-drive",
   label: "First-step drive",

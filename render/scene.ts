@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { interpolatePose, smoothstep } from "../poses/interpolate.ts";
 import { poseBeats } from "../poses/library.ts";
+import { sampleJabToDrive } from "../poses/timeline.ts";
 import type { BodyPose } from "../poses/types.ts";
 import { SceneClock, type ClockSample } from "./clock.ts";
 import { populateCourt } from "./court.ts";
@@ -183,7 +184,10 @@ export class SceneSpike {
     const nextBeat = poseBeats[nextIndex] ?? poseBeats[0];
     if (currentBeat === undefined || nextBeat === undefined) return;
 
-    const poseA: BodyPose = interpolatePose(currentBeat.poses[0], nextBeat.poses[0], transition);
+    const poseA: BodyPose =
+      currentBeat.id === "probe" && nextBeat.id === "commit"
+        ? sampleJabToDrive(transition)
+        : interpolatePose(currentBeat.poses[0], nextBeat.poses[0], transition);
     const poseB: BodyPose = interpolatePose(currentBeat.poses[1], nextBeat.poses[1], transition);
     this.playerA.applyPose(poseA);
     this.playerB.applyPose(poseB);
