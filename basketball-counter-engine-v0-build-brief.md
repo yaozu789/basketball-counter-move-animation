@@ -641,6 +641,8 @@ Agents coordinate through files in the repo, not by talking to each other. [Orca
 | Cursor | 3D scene and UI | `render/`, `poses/`, `ui/` | `engine/` types, timelines | Codex's engine output, visually |
 | You | Basketball authority and merges | `DECISIONS.md` sign-off, Oliver Xu notes, corrections log | everything | everything that merges |
 
+**Bot team:** the Orca bot setup (Coach, Cover, Engine, Court, the handoff protocol, and which template bots to add when) lives in `docs/orca-bot-team.md`. Commit it alongside this brief.
+
 **Rules**
 
 - Y ideas in `IDEAS.md` can't be changed by any agent. `CODEOWNERS` makes Yao the required reviewer for that file, and CI fails if a PR touches it without his approval
