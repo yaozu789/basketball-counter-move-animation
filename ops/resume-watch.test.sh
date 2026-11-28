@@ -58,6 +58,7 @@ run
 check "lead not woken twice while its claim is pending" '[ "$(sends)" = "orca_session_id:lead " ]'
 REPO="$T/repo" sh "$HERE/claim.sh" cover coach orca_session_id:lead >/dev/null 2>&1; run
 check "lead claimed: recovery state cleared" '[ ! -f "$T/repo/.both-out" ] && [ ! -f "$T/repo/.resume-watch.sent" ]'
+printf 'active: cover\nlead: orca_session_id:lead\n' > "$T/repo/.coordinator"
 
 reset; date > "$T/repo/.both-out"; run
 check "both still out: nothing sent, flag kept" '[ -z "$(sends)" ] && [ -f "$T/repo/.both-out" ]'
