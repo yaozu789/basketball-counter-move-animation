@@ -32,7 +32,9 @@ Not read, and why:
 
 **Fakes and contests.** Stay down on shot fakes (`rc-no-bite-on-fakes`). Contest straight up with a high hand (`rc-contest-vertical`).
 
-**Beaten.** Coach's Clipboard's "run with" drill says to sprint to the hoop even when beaten, and to run with the ball instead of reaching (`rc-turn-and-run`, single source). The brief's "rim-side angle" detail has no read source. Jrue's chase-down recovery comes from a fan film breakdown only (`rc-jrue-chase-down`).
+**Beaten.** Two coaching sources agree (`rc-turn-and-run`). Coach's Clipboard's "run with" drill: sprint to the hoop even when beaten, and run with the ball instead of reaching. John Kimble's Pride Drill: admit you're beaten, pivot and open up, take a pursuit angle, and sprint to a spot ahead of him. The angle detail is Kimble's alone.
+
+**Taking contact legally.** Beat him to the spot and set your feet and body before contact; if he runs into your chest, it's his foul (`rc-take-contact-legally`: NBA Video Rulebook, PGC, Kimble). This is the legal version of "chest to chest" and of the hip check (rules item 3). **Dead dribble:** when he picks it up, step into his space and trace the ball (`rc-dead-dribble-pressure`). Jrue's chase-down recovery comes from a fan film breakdown only (`rc-jrue-chase-down`).
 
 **Speed and cushion (Y17).** Lee Rose (*Winning Basketball Fundamentals*) says to give ground and stay in front of a quicker ball handler rather than gamble and reach (`rc-cushion-vs-quicker`). That backs the cushion half of the brief's "anticipate" mode. It argues against the studied swipes in that same mode, which is a content tension, not a Y17 change.
 
@@ -52,13 +54,13 @@ All from the 2026-27 Official NBA Playing Rules, read directly.
 | Row | Move | Claims | Status |
 | --- | --- | --- | --- |
 | 1 | Crowd, overguard strong side, lead hand up | rc-force-weak-hand, rc-triple-threat-hands, rc-reaction-gap; rc-force-weak-foot-cue, rc-low-hand-on-ball, rc-arms-length | overguard, high hand and gap sourced; foot cue conflicting; low hand and arm's length single source. Note: "crowd" is closer than arm's length |
-| 3 | Win the first dribble chest to chest, beat him to the spot | rc-win-first-dribble, rc-legal-guarding-position; rc-first-two-dribbles, rc-jrue-first-dribble | stop-the-ball sourced; two-dribble rule single source; Jrue version proposed |
+| 3 | Win the first dribble chest to chest, beat him to the spot | rc-win-first-dribble, rc-legal-guarding-position, rc-take-contact-legally; rc-first-two-dribbles, rc-jrue-first-dribble | stop-the-ball sourced; two-dribble rule single source; Jrue version proposed |
 | 3 | Charge outcome | rc-legal-guarding-position, rc-nba-restricted-area-secondary-only | sourced (rulebook, single source). Condition needs fixing, see rules item 2 |
 | 3 | Same-side swipe at the gather | rc-swipe-exposed-ball, rc-jrue-same-side-steal; rc-oliver-studied-risk | swipe-when-exposed sourced; Jrue inside-hand steal single source; gather sequence and Oliver part proposed |
 | 3 | Hip check | rc-jrue-hip-check, rc-nba-defender-contact-illegal | proposed, conflicting with the rules. Question for Yao |
 | 3 | Reach (failure move) | rc-no-reach | sourced (3 read) |
 | 5a | Stay square on the spin, contest the pull-up high, no reaching | rc-contest-vertical, rc-no-reach, rc-stay-low | sourced |
-| 4b | Turn and sprint rim-side, stop sliding | rc-turn-and-run | sprint back single source, flagged; rim-side angle proposed |
+| 4b | Turn and sprint rim-side, stop sliding | rc-turn-and-run | sourced (2 read); pursuit angle from one source |
 | 6b | Chase-down contest or go vertical at the rim | rc-contest-vertical; rc-jrue-chase-down | verticality sourced; chase-down proposed |
 
 ## Principles (Y23) seeded so far
@@ -76,7 +78,7 @@ All from the 2026-27 Official NBA Playing Rules, read directly.
 
 Codex opened the sources for 12 claims: 6 confirmed, 6 overstated or wrong. All 6 are fixed above by narrowing the claim or splitting off the single-source detail: force-weak foot cue, low hand, arm's length, two-dribble rule, spin trigger, turn-and-run angle. No copied passages were found.
 
-**Codex's verdict: the defender side is thinner than the attacker side**, around row 3 (Jrue gather swipe and hip check), row 4b (one source) and row 6b (chase-down proposed). That's against Y14 (defense-first) and gets its own research pass before step 2 authoring.
+**Codex's verdict: the defender side is thinner than the attacker side**, around row 3 (Jrue gather swipe and hip check), row 4b (one source) and row 6b (chase-down proposed). That's against Y14 (defense-first). **Top-up (2026-11-27):** row 4b is now sourced by 2 read sources, and row 3 gains `rc-take-contact-legally` (3 read sources). Still open: Jrue's gather swipe (no readable source covers stripping at the gather) and row 6b's chase-down (fan film breakdown only); both stay draft.
 
 ## Questions for Yao
 

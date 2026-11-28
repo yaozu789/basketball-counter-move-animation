@@ -122,6 +122,21 @@
     - { url: "https://official.nba.com/nba-rule-authority-restricted-area-and-verticality-plays/", kind: rulebook, accessed: 2026-11-27, read: article_text, note: "2014 NBA Rule Authority page: official rule explanation, not rulebook text; distinct from the PDF" }
   agreement: consistent
 
+- id: rc-take-contact-legally
+  claim: Beat the driver to the spot and set your feet and body before contact; if he then runs into your chest it is his foul, not yours
+  sources:
+    - { url: "https://videorulebook.nba.com/archive/charging-on-ball-defender-establishes-legal-position-2/", kind: rulebook, accessed: 2026-11-27, read: article_text, note: "NBA Video Rulebook: on-ball defender establishes legal position before contact" }
+    - { url: "https://coach.pgcbasketball.com/?p=164706", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "PGC 'How to take a charge': set feet and body before contact" }
+    - { url: "https://coachingtoolbox.net/?p=10507", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "arms locked over the chest, chin tucked, take it on the chest" }
+  agreement: consistent
+
+- id: rc-dead-dribble-pressure
+  claim: When he picks up his dribble, step into his space and trace the ball with your hands
+  sources:
+    - { url: "https://coachingtoolbox.net/?p=10507", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "killed dribble: step hard into him, cross-face with the hands" }
+    - { url: "https://coachesinsider.com/mens-basketball/on-ball-defense-2", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "Lee Rose: pressure the picked-up dribble" }
+  agreement: consistent
+
 - id: rc-nba-defender-contact-illegal
   claim: NBA rules make contact initiated by the defender on a ball handler facing up on the perimeter illegal (hands, forearm, body check); forearm contact is only allowed in post / lower-defensive-box situations
   sources:
@@ -190,15 +205,18 @@
     - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-27, read: rulebook_text, note: "guarding comments: entitled to a vertical position" }
     - { url: "https://official.nba.com/nba-rule-authority-restricted-area-and-verticality-plays/", kind: rulebook, accessed: 2026-11-27, read: article_text }
     - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 41: hand in the face, stay on the ground vs jump shooters" }
+    - { url: "https://coachingtoolbox.net/?p=10507", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "don't leave the floor until the shooter does; ball-side hand high" }
   agreement: consistent
 
 - id: rc-turn-and-run
-  claim: Once the driver is past you, stop sliding and sprint toward the rim with him instead of reaching
+  claim: Once the driver is past you, stop sliding, open up and sprint to get back ahead of him toward the rim instead of reaching
   sources:
     - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'run with' drill: sprint to the hoop even when beaten, run with the ball instead of reaching" }
+    - { url: "https://coachingtoolbox.net/?p=10507", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "Pride Drill (John Kimble): admit you're beaten, pivot and open up, take a pursuit angle, sprint to a spot ahead of the dribbler" }
+    - { url: "https://coachad.com/?p=33426", kind: coaching_article, accessed: 2026-11-27, read: article_text, counts: false, note: "same Kimble Pride Drill, condensed" }
     - { url: "https://www.breakthroughbasketball.com/pdfs/11defensedrills.pdf", kind: coaching_article, accessed: 2026-11-27, read: not_read, note: "search snippet only ('turn and run'); Breakthrough returns 403 to agents" }
-  agreement: single_source
-  gap: "The brief's 'on a rim-side angle' detail has no read source (search snippets only); proposed"
+  agreement: consistent
+  gap: "The pursuit-angle detail comes from Kimble only; 'rim-side' specifically is our wording"
 
 - id: rc-jrue-chase-down
   claim: Jrue Holiday's recovery speed keeps him in plays after he is beaten, and he contests or blocks from behind
