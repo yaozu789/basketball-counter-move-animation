@@ -1,0 +1,84 @@
+# DECISIONS
+
+The decision log for the v0 build. One line of why per entry. Yao signs off. Any later change to `schema/` adds a line here and bumps `schema_version`.
+
+Sources: brief v8 (`basketball-counter-engine-v0-build-brief.md`), the v8 brief review (`docs/review/Brief_review.md`), the plan duel (`docs/plans/`), and Yao's answers on 2026-11-27.
+
+Y1–Y25 live in `IDEAS.md` and are not changed by anything below.
+
+## 1. Seed: v8 brief review (2026-11-27)
+
+| # | Decision | Why |
+| --- | --- | --- |
+| R1 | Handle splits into `strong_hand_handle` and `weak_hand_handle`, each attacker edge / even / defender edge. 7 traits | Weak-hand rules (Y16) need a weak-hand parameter (Yao) |
+| R2 | Ruleset is NBA | "Regular rules" (Y12) needed one rulebook (Yao) |
+| R3 | Coarse named court spots, no numbers in knowledge | Enough for v0 and repeatable (Yao) |
+| R4 | Coverage checks 4, 5, 12, 15 are reported from step 1a and pass/fail from step 3 | They need `engine/rules.ts`; verification still runs every step (Yao) |
+| R5 | Each state has per-player anchors: `spot`, `facing`, `stance` | Invariants need spatial state |
+| R6 | A move has an attempt segment; each outcome has its own resolution segment | A steal and a miss can't share one animation |
+| R7 | Live reads live on states; `move.reads` must hold in every `from_state` | Otherwise reads are decoration |
+| R8 | No `requires` field; eligibility is `reads` plus `matchup` | One mechanism per job |
+| R9 | `counters` stays as an annotation, checked against the graph | The graph is the truth; annotations drift |
+| R10 | Closed terminal list with a fixed offense value | Validator 8 needs a value per terminal (amended by Y-6 below) |
+| R11 | Tiers are relative within a move; shifts are ordinal steps that stack and clamp; a single-outcome move has no tier | Absolute shifts conflict |
+| R12 | Windows are sequential; no simultaneous windows in v0 | No joint resolution model exists |
+| R13 | Reads and conditions are keyed by role (`ball_handler`, `on_ball_defender`) | Keeps 2v2+ possible |
+| R14 | Every source has a `kind`; `profile` and `ai_summary` never count toward `sourced` | Several brief sources were summaries or profile pages |
+| R15 | Nothing ranks moves or names a best one; one pure `engine/rules.ts` decides eligibility and tiers for the validator, engine and UI | Answers are conditional (Y18) |
+| R16 | `step(state, move, matchup, { seed } \| { forcedOutcome })`; the crawler forces every outcome | Testable, replayable |
+| R17 | Auto-play has a step budget that ends as "not modeled yet: possession ran long" | No invented shot clock |
+| R18 | Duel first; step R in parallel; step 1a adds only `AGENTS.md` and `docs/*` | Fixes the brief's order and duplicate-setup conflicts |
+
+## 2. Yao's calls from the plan duel (2026-11-27)
+
+| # | Decision | Why |
+| --- | --- | --- |
+| Y-1 | **Recovery windows are allowed.** A beaten defender gets his own recovery decision, then the attacker decides. Both sides keep deciding until the point of no return (a terminal). Validator 3 allows a guarded defender→defender recovery edge; the next window must be the attacker's, and recovery windows are reported separately in parity and depth | Both sides are decision makers to the end (Y1) |
+| Y-2 | **One read, countable source is enough for `sourced`.** Single-source claims are flagged in the report. Build the schema first, then see what's missing | Matches validator 13; the brief's research step 5 wording is superseded |
+| Y-3 | **The defender's opener is two choices in a row:** spacing first, then force direction. Validator 3 allows this opener D→D the same way as Y-1 | Yao's call |
+| Y-4 | **Strong hand can be revealed.** When the defender knows the attacker's strong hand, it shows on that player's name bar. Matchup panel setting: strong hand scouted / unknown (a setting, not an 8th trait) | Knowing it is the first defensive read (Y16) |
+| Y-5 | **Spots start at the center.** v0 starts with the center spots; both sides (left/right) come later | Smallest useful set first (Y4) |
+| Y-6 | **A defensive foul = re-check the ball** (back to `w-check-ball`), not a scored terminal. There is no game score | It's not a game; amends R10 |
+| Y-7 | **Validator 12 is strict:** at least 3 traits matter per side, and at least 2 of them are physical (quickness, size/length, strength) | Athleticism must change the answer (Y2) |
+| Y-8 | **The attacker's "drive weak hand" is offered whenever the defender forces him that way.** His weak-hand handle shifts the tiers; it doesn't hide the move | Removes the flip-table contradiction both plans found (see Q-2 to confirm) |
+| Y-9 | **At even quickness, both contain and anticipate moves are offered;** tier shifts decide | Y17 is defined only at the edges |
+| Y-10 | **The hip check stays, flagged as illegal** under NBA Rule 12B I(b) when the defender starts the contact, with a foul outcome | Real defenders do it; the app is honest that it's a foul |
+| Y-11 | **No charge outcome in v0** | Not needed yet (Yao) |
+| Y-12 | **Anticipate mode keeps studied swipes**, with the foul and beaten outcomes more likely against a quicker player | Lee Rose's "don't gamble vs quicker" becomes a tier shift, not a ban |
+| Y-13 | **Fouls are called only when obvious**, e.g. clearly using a hand to drag him. Subtle contact is not a foul outcome | Realistic for 1v1 |
+| Y-14 | **Default matchup:** all traits even, with a tunable slider per trait | First screen is neutral; Yao tunes from there (see Q-3) |
+| Y-15 | **Visible state map**, toggled on/off, in addition to click-through and breadcrumb | All the possible states (Y20) |
+| Y-16 | **Step 6 accuracy pass is Yao alone;** no second reviewer | Yao |
+| Y-17 | **Repo is public**; `CODEOWNERS` + branch protection on `main` | Branch protection is free on public repos |
+
+## 3. Lead calls (Claude Code, agreed in the duel or uncontested; Yao may veto)
+
+| # | Decision | Why |
+| --- | --- | --- |
+| L-1 | Vanilla TypeScript UI over plain Three.js. No React, R3F or other UI framework | One clock owns motion; nothing like `useEffect` to ban (both round 2 plans agree) |
+| L-2 | Stack: Node 24 LTS, TypeScript 6.0.3, Vite 8.3.8, three + @types/three 0.187.0, Zod 4.6.7, yaml 2.9.1, Vitest 5.1.0, @playwright/test 1.65.0, ESLint 10.14.0, typescript-eslint 8.72.2, Prettier 3.10.0. Exact pins, lockfile, `npm ci`. Verified installable together at step 1a; a pin changes only with a line here | Both round 2 plans adopt it |
+| L-3 | States store players by player id; roles resolve to ids | Fits the 2v2+ path (Y10) |
+| L-4 | Every outcome has a stable `key` and `label`; every move a `name` and `why` | Forced outcomes and UI chips need stable ids |
+| L-5 | `not_modeled` is a terminal value | Y19 honesty needs a real value, not prose |
+| L-6 | Every state lists every live read for both players; no defaults | No hidden values satisfying conditions by accident |
+| L-7 | Validator 6 is symmetric: every move reads the other role | Both sides are decision makers (Y1) |
+| L-8 | Pose sequences in `knowledge/` are beats + pose ids only; numbers live in `poses/`. The rig is hand/foot targets with two-bone IK and a left/right mirror | No numbers in knowledge (R3); a small pose vocabulary |
+| L-9 | Reads must be visible on the figure (weight, hands, shade, hips modify the pose); gate 4's screenshot grid is captioned with reads | The product teaches reading cues |
+| L-10 | Tier provenance: a likelihood may cite claims; tiers with none are reported as estimates (warning) | Tiers are the most opinionated content (see Q-1) |
+| L-11 | Exhaustive enumeration for property tests; no fast-check | The graph and matchup space are finite |
+| L-12 | `engine/rules.ts` may be built early (alongside branch A) for report previews; the coverage pass/fail gate stays at step 3 | Earlier feedback, same gate |
+| L-13 | Font decided after the scene spike (1b) | Don't add a dependency before it's needed |
+| L-14 | Slow motion leaves the cut order | Free with one clock |
+| L-15 | Step 2 review is in slices (opener; first exchange; contained subtree; beaten subtree), each a PR with a fixed 4-question checklist | One person reviewing ~30 moves needs structure |
+| L-16 | Step 6 corrections: Claude Code fixes the knowledge, Codex writes the check | Corrections become checks (build principles) |
+
+## 4. Open questions for Yao
+
+| # | Question | Default until answered |
+| --- | --- | --- |
+| Q-1 | Tier chips without research behind them: show them in a dotted "estimate" style? Keep 4 tiers (likely / even / unlikely / rare)? | Dotted estimate style; 4 tiers |
+| Q-2 | Y-8 check: "drive weak hand" is always a button when he's forced weak, and a weak handle only makes it go worse more often. Right? | As Y-8 |
+| Q-3 | Trait slider: snap to the 3 values (attacker edge / even / defender edge), or finer steps? Finer steps change the schema, and the brief bans numeric trait ratings | 3 steps |
+| Q-4 | Force-weak foot cue: drop the strong-side foot back (US Sports Camps, the brief) or step it forward (Basketball For Coaches)? | Drop it back, as the brief says |
+| Q-5 | Agents push with Yao's GitHub token, so admin bypass works for them too. Separate agent account now, or later? | Same token; gap logged here |
+| Q-6 | Oliver Xu: nothing attributed to him could be read. A readable post or interview, if you know one | His claims stay draft |
