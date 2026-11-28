@@ -3,6 +3,7 @@ import { fromData } from "../engine/from-data.ts";
 import type { Segment } from "../engine/timeline.ts";
 import type { Matchup, Move, State } from "../schema/index.ts";
 import type { PlaybackSpeed } from "../render/clock.ts";
+import type { RenderFrame } from "../render/frame.ts";
 import { RendererScene, type CameraMode } from "../render/scene.ts";
 import {
   createExplorerSession,
@@ -26,7 +27,7 @@ interface ExplorerDebugApi {
 
 declare global {
   interface Window {
-    __bce: ExplorerDebugApi;
+    __bce?: ExplorerDebugApi;
   }
 }
 
@@ -34,6 +35,9 @@ const kb = fromData(kbData);
 const scenario = [...kb.scenarios.values()][0]!;
 const params = new URLSearchParams(window.location.search);
 const seed = params.get("seed") ?? "courtside";
+const compactLayout = window.matchMedia("(max-width: 820px)").matches;
+const loopback = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(window.location.hostname);
+const e2eMode = params.get("e2e") === "1" && loopback;
 
 const defaultMatchup = (): Matchup => ({
   quickness: "even",
@@ -113,7 +117,7 @@ app.innerHTML = `
       <nav class="breadcrumbs" data-testid="breadcrumbs" aria-label="Possession trail"></nav>
     </header>
 
-    <section class="name-bars" aria-label="Players">
+    <section class="name-bars" aria-label="Players" aria-hidden="${compactLayout}">
       <div class="name-bar name-bar--attacker" data-name-role="ball_handler"></div>
       <div class="name-bar name-bar--defender" data-name-role="on_ball_defender"></div>
     </section>
@@ -121,13 +125,16 @@ app.innerHTML = `
     <div class="explorer-tools">
       <button type="button" data-panel-toggle="map" aria-expanded="false">State map</button>
       <button type="button" data-panel-toggle="matchup" aria-expanded="false">Matchup</button>
+      <button class="reads-toggle" type="button" data-panel-toggle="reads"
+        aria-expanded="${String(!compactLayout)}">Reads</button>
       <div class="explorer-segment" role="group" aria-label="Camera">
         <button class="is-active" type="button" data-camera="courtside">Courtside</button>
         <button type="button" data-camera="topdown">Top down</button>
       </div>
     </div>
 
-    <aside class="live-reads" data-testid="state-caption"></aside>
+    <aside class="live-reads" data-testid="state-caption"
+      aria-hidden="${compactLayout}"></aside>
     <aside class="matchup-panel" data-testid="matchup-panel" aria-hidden="true"></aside>
     <aside class="state-map" data-testid="state-map" aria-hidden="true"></aside>
 
@@ -197,6 +204,7 @@ let animationPending = false;
 let frameCount = 0;
 let camera: CameraMode = "courtside";
 let lastResult = "";
+let latestRenderFrame: RenderFrame | null = null;
 const initialState = kb.states.get(currentStateId)!;
 const initialSegments: readonly Segment[] = [restSegment(initialState)];
 let currentSegments = initialSegments;
@@ -475,7 +483,8 @@ const finishTransition = (): void => {
 };
 
 let scene: RendererScene | null = null;
-scene = new RendererScene(host, initialSegments, (snapshot) => {
+scene = new RendererScene(host, initialSegments, (snapshot, rendered) => {
+  latestRenderFrame = rendered;
   frameCount += 1;
   const ratio = snapshot.durationMs === 0 ? 0 : snapshot.timeMs / snapshot.durationMs;
   scrubber.value = String(Math.round(ratio * 1000));
@@ -588,9 +597,26 @@ matchupPanel.addEventListener("click", (event) => {
     updateMatchup({ ...matchup, strong_hand: { p1: hand.dataset.strongHand } });
 });
 
-const setPanel = (name: "map" | "matchup", open: boolean): void => {
-  const panel = name === "map" ? mapPanel : matchupPanel;
+type PanelName = "map" | "matchup" | "reads";
+
+const setPanel = (name: PanelName, open: boolean): void => {
+  if (open && compactLayout)
+    for (const other of ["map", "matchup", "reads"] as const) {
+      if (other === name) continue;
+      const otherPanel =
+        other === "map" ? mapPanel : other === "matchup" ? matchupPanel : readsPanel;
+      otherPanel.setAttribute("aria-hidden", "true");
+      requireElement<HTMLButtonElement>(`[data-panel-toggle="${other}"]`).setAttribute(
+        "aria-expanded",
+        "false",
+      );
+      if (other === "reads")
+        requireElement<HTMLElement>(".name-bars").setAttribute("aria-hidden", "true");
+    }
+  const panel = name === "map" ? mapPanel : name === "matchup" ? matchupPanel : readsPanel;
   panel.setAttribute("aria-hidden", String(!open));
+  if (name === "reads")
+    requireElement<HTMLElement>(".name-bars").setAttribute("aria-hidden", String(!open));
   const toggle = requireElement<HTMLButtonElement>(`[data-panel-toggle="${name}"]`);
   toggle.setAttribute("aria-expanded", String(open));
 };
@@ -598,7 +624,11 @@ const setPanel = (name: "map" | "matchup", open: boolean): void => {
 app.addEventListener("click", (event) => {
   const target = event.target as Element;
   const toggle = target.closest<HTMLButtonElement>("[data-panel-toggle]");
-  if (toggle?.dataset.panelToggle === "map" || toggle?.dataset.panelToggle === "matchup") {
+  if (
+    toggle?.dataset.panelToggle === "map" ||
+    toggle?.dataset.panelToggle === "matchup" ||
+    toggle?.dataset.panelToggle === "reads"
+  ) {
     const name = toggle.dataset.panelToggle;
     setPanel(name, toggle.getAttribute("aria-expanded") !== "true");
     return;
@@ -652,30 +682,30 @@ const hashText = (text: string): string => {
   return (hash >>> 0).toString(16).padStart(8, "0");
 };
 
-window.__bce = {
-  clock: {
-    manual: () => scene?.pause(),
-    runToEnd: async () => {
-      scene?.seek(Number.MAX_SAFE_INTEGER);
-      await Promise.resolve();
+if (e2eMode)
+  window.__bce = {
+    clock: {
+      manual: () => scene?.pause(),
+      runToEnd: async () => {
+        scene?.seek(Number.MAX_SAFE_INTEGER);
+        await Promise.resolve();
+      },
+      frames: () => frameCount,
     },
-    frames: () => frameCount,
-  },
-  current: () => (terminal === null ? { state: currentStateId } : { terminal }),
-  forceNext: (outcomeKey) => {
-    forcedOutcome = outcomeKey;
-  },
-  frameHash: () =>
-    hashText(
-      JSON.stringify({
-        currentStateId,
-        terminal,
-        timeMs: scene?.getSnapshot().timeMs ?? 0,
-        durationMs: scene?.getSnapshot().durationMs ?? 0,
-        segments: currentSegments.map((segment) => `${segment.move}.${segment.part}`),
-      }),
-    ),
-};
+    current: () => (terminal === null ? { state: currentStateId } : { terminal }),
+    forceNext: (outcomeKey) => {
+      forcedOutcome = outcomeKey;
+    },
+    frameHash: () =>
+      hashText(
+        JSON.stringify({
+          currentStateId,
+          terminal,
+          players: latestRenderFrame?.players ?? null,
+          ball: latestRenderFrame?.ball ?? null,
+        }),
+      ),
+  };
 
 renderMatchup();
 renderState();
