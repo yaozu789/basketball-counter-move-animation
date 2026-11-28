@@ -5,3 +5,5 @@ evidence/
 dist/
 test-results/
 playwright-report/
+.coordinator
+.cover-wake.log

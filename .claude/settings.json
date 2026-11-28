@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "StopFailure": [
+      {
+        "matcher": "rate_limit|overloaded|server_error|billing_error|account_on_hold|authentication_failed",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/yaozuli/dev/basketball-counter-move-animation/ops/wake-cover.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
