@@ -111,7 +111,8 @@ export function createExplorerSession(kb: Kb, options: ExplorerSessionOptions): 
                 label: outcome.label,
                 tier,
                 claims: [...new Set(claims)],
-                estimated: tier !== null && claims.length === 0,
+                estimated:
+                  tier !== null && likelihood !== undefined && likelihood.base_claims.length === 0,
               };
             }),
           }));

@@ -75,6 +75,42 @@ describe("explorer session", () => {
     expect(first.getSnapshot().stateId).toBe(replay.getSnapshot().stateId);
   });
 
+  it("keeps a tier estimated when an active shift has claims but the base has none", () => {
+    const move = kb.moves.get("d-go-vertical")!;
+    const changedKb = { ...kb, moves: new Map(kb.moves) };
+    changedKb.moves.set(move.id, {
+      ...move,
+      outcomes: move.outcomes.map((outcome) =>
+        outcome.key !== "blocked"
+          ? outcome
+          : {
+              ...outcome,
+              likelihood: {
+                ...outcome.likelihood!,
+                base_claims: [],
+                shifts: outcome.likelihood!.shifts.map((shift) => ({
+                  ...shift,
+                  claims: ["claim-active-shift"],
+                })),
+              },
+            },
+      ),
+    });
+    const matchup: Matchup = { ...neutral, size_length: "defender_edge" };
+    const session = createExplorerSession(changedKb, {
+      stateId: "w-rim-contest",
+      matchup,
+      seed: 0,
+    });
+    const blocked = session
+      .getSnapshot()
+      .offered.find((choice) => choice.id === move.id)!
+      .outcomes.find((outcome) => outcome.key === "blocked")!;
+
+    expect(blocked.claims).toEqual(["claim-active-shift"]);
+    expect(blocked.estimated).toBe(true);
+  });
+
   it("uses the same selection path for a forced outcome, and applies a foul reset", () => {
     const { session, move, outcome } = matchingSession(
       (_move, item) => item.reset === "defensive_foul",
