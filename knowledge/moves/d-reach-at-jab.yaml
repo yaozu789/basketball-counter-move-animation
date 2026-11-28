@@ -1,0 +1,21 @@
+id: d-reach-at-jab
+type: move
+side: on_ball_defender
+name: Reach at it
+why: The ball looks loose on the jab (failure move)
+explanation: Lunge a hand at the ball as he jabs. It costs your balance.
+from_states: [w-jab-read]
+counters: [o-jab]
+reads:
+  ball: { status: triple_threat }
+  ball_handler: { shoulders_hips: turned_weak }
+mechanisms: [timing]
+outcomes:
+  - key: reached
+    label: you reached
+    next_state: w-defender-reaching
+poses: ps-reach-at-jab
+level: rec
+verification:
+  status: sourced
+  claims: [rc-no-reach]

@@ -50,15 +50,15 @@ export function allMatchups(): Matchup[] {
 
 export function offered(kb: Kb, s: State, m: Matchup): Move[] {
   return movesFrom(kb, s.id).filter(
-    (mv) => mv.side === s.decider && readsHold(mv.reads, s) && matchupHolds(mv.matchup, m),
+    (mv) => mv.side === s.decider && readsHold(mv.reads, s) && matchupHolds(mv.matchup, m, s),
   );
 }
 
-export function resolveTier(o: Outcome, m: Matchup): string | null {
+export function resolveTier(o: Outcome, m: Matchup, s: State): string | null {
   if (o.likelihood === undefined) return null;
   const top = Tier.options.length - 1;
   let rank = Tier.options.indexOf(o.likelihood.base);
-  for (const sh of o.likelihood.shifts) if (matchupHolds(sh.when, m)) rank += sh.step;
+  for (const sh of o.likelihood.shifts) if (matchupHolds(sh.when, m, s)) rank += sh.step;
   return Tier.options[Math.max(0, Math.min(top, rank))]!;
 }
 
@@ -66,7 +66,7 @@ function signature(kb: Kb, s: State, m: Matchup): string {
   return offered(kb, s, m)
     .map(
       (mv) =>
-        `${mv.id}(${mv.outcomes.map((o) => `${o.key}:${resolveTier(o, m) ?? "-"}`).join(",")})`,
+        `${mv.id}(${mv.outcomes.map((o) => `${o.key}:${resolveTier(o, m, s) ?? "-"}`).join(",")})`,
     )
     .join(" ");
 }
@@ -135,6 +135,23 @@ function traitFlips(kb: Kb, matchups: Matchup[]): Flip[] {
     }
   }
   return [...flips.values()];
+}
+
+/** V15: defender windows where quickness defender_edge vs attacker_edge (rest held) changes moves or tiers. */
+function styleWindows(kb: Kb, matchups: Matchup[]): string[] {
+  const out = new Set<string>();
+  for (const m of matchups) {
+    if (m.quickness !== "defender_edge") continue;
+    const m2: Matchup = { ...m, quickness: "attacker_edge" };
+    const r1 = reachableUnder(kb, m);
+    const r2 = reachableUnder(kb, m2);
+    for (const sid of r1) {
+      const s = kb.states.get(sid)!;
+      if (s.decider !== "on_ball_defender" || !r2.has(sid) || out.has(sid)) continue;
+      if (signature(kb, s, m) !== signature(kb, s, m2)) out.add(sid);
+    }
+  }
+  return [...out];
 }
 
 interface Branch {
@@ -271,19 +288,7 @@ export function coverage(kb: Kb, gate: boolean): CoverageResult {
       );
     }
   }
-  const style = [
-    ...new Set(
-      flips
-        .filter(
-          (f) =>
-            f.trait === "quickness" &&
-            f.decider === "on_ball_defender" &&
-            [f.from, f.to].includes("attacker_edge") &&
-            [f.from, f.to].includes("defender_edge"),
-        )
-        .map((f) => f.window),
-    ),
-  ];
+  const style = styleWindows(kb, matchups);
   md.push(
     "",
     "## V15 defensive style (>= 3 defender windows differ, contain vs anticipate)",

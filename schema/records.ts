@@ -92,6 +92,8 @@ export const MatchupCondition = z.strictObject({
   strength: anyOf(E.Edge).optional(),
   strong_hand_handle: anyOf(E.Edge).optional(),
   weak_hand_handle: anyOf(E.Edge).optional(),
+  // Handle on the hand the ball is in, resolved from the state (schema v2, DECISIONS F-11).
+  ball_hand_handle: anyOf(E.Edge).optional(),
   shooting_threat: anyOf(E.ShootingThreat).optional(),
   scouted_strong_hand: anyOf(E.Known).optional(),
 });

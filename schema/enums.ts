@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 // Roles, not sides. off_ball exists only for the 3-player fixture in v0.
 export const Role = z.enum(["ball_handler", "on_ball_defender", "off_ball"]);

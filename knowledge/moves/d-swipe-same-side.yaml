@@ -1,0 +1,45 @@
+id: d-swipe-same-side
+type: move
+side: on_ball_defender
+name: Swipe same side
+why: The ball is low on his dribbling side and his handle there is no better than yours
+explanation: "Stay in front, then swipe up at the ball on the side he's dribbling. A studied risk, not a blind gamble."
+from_states: [w-drive-weak, w-drive-strong]
+counters: [o-cross-back, o-drive-weak]
+reads:
+  ball: { status: live_dribble, position: low }
+  ball_handler: { momentum: toward_basket }
+matchup:
+  ball_hand_handle: [even, defender_edge]
+mechanisms: [timing]
+outcomes:
+  - key: steal
+    label: steal
+    terminal: steal
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { ball_hand_handle: defender_edge }
+          step: 1
+        - when: { quickness: defender_edge }
+          step: 1
+        - when: { quickness: attacker_edge }
+          step: -1
+    poses: ps-swipe-steal
+  - key: foul
+    label: "foul, re-check"
+    reset: defensive_foul
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { quickness: attacker_edge }
+          step: 1
+  - key: miss
+    label: "missed, beaten (slice 4)"
+    terminal: not_modeled
+    likelihood: { base: even }
+poses: ps-swipe-same-side
+level: rec
+verification:
+  status: sourced
+  claims: [rc-swipe-exposed-ball, rc-jrue-same-side-steal]

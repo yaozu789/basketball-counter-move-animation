@@ -1,0 +1,20 @@
+id: o-jab
+type: move
+side: ball_handler
+name: Jab
+why: "He's set and balanced; make him show you something"
+explanation: "Short, hard jab toward his weak-side foot on a fixed pivot. Watch what his feet and hands do."
+from_states: [w-crowd-set]
+counters: [d-force-weak, d-stay-disciplined]
+reads:
+  on_ball_defender: { distance: crowd, weight: balanced }
+mechanisms: [deception]
+outcomes:
+  - key: jab
+    label: jab
+    next_state: w-jab-read
+poses: ps-jab
+level: rec
+verification:
+  status: sourced
+  claims: [rc-jab-series]

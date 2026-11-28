@@ -1,0 +1,39 @@
+id: o-cross-back
+type: move
+side: ball_handler
+name: Cross back
+why: "He's leaning hard on your strong side with his weight on his toes"
+explanation: "Show the weak side, then cross low back to your strong hand and get your shoulder past his lead hip."
+from_states: [w-crowd-overplayed]
+counters: [d-force-weak]
+reads:
+  on_ball_defender: { shade: strong_side, weight: toes }
+mechanisms: [deception]
+outcomes:
+  - key: beaten
+    label: "he's beaten (slice 4)"
+    terminal: not_modeled
+    likelihood: { base: likely }
+  - key: recovers
+    label: he recovers
+    next_state: w-drive-strong
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { quickness: defender_edge }
+          step: 1
+        - when: { quickness: attacker_edge }
+          step: -1
+  - key: lost
+    label: loses the cross
+    terminal: turnover
+    likelihood:
+      base: rare
+      shifts:
+        - when: { strong_hand_handle: defender_edge }
+          step: 1
+poses: ps-cross-back
+level: rec
+verification:
+  status: sourced
+  claims: [rc-cross-vs-overplay, rc-force-weak-hand]

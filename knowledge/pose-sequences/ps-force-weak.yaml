@@ -1,0 +1,21 @@
+id: ps-force-weak
+type: pose_sequence
+description: Defender drops his strong-side foot and shades with his lead hand up
+part: attempt
+beats: 3
+tracks:
+  ball_handler:
+    keys:
+      - beat: 0
+        pose: bh_triple_threat
+      - beat: 3
+        pose: bh_triple_threat
+  on_ball_defender:
+    keys:
+      - beat: 0
+        pose: df_stance_crowd_shade
+      - beat: 3
+        pose: df_stance_crowd_shade
+ball:
+  - beat: 0
+    at: held_both

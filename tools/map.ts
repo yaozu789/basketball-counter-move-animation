@@ -62,7 +62,7 @@ const states = [...kb.states.values()].map((s) => ({
     outcomes: m.outcomes.map((o) => ({
       key: o.key,
       label: o.label,
-      tier: resolveTier(o, DEFAULT_MATCHUP),
+      tier: resolveTier(o, DEFAULT_MATCHUP, s),
       estimate: o.likelihood !== undefined && o.likelihood.base_claims.length === 0,
       to: o.next_state ?? null,
       terminal: o.terminal ?? (o.reset === undefined ? null : `reset: ${o.reset}`),
