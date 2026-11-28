@@ -1,10 +1,14 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  allMatchups,
-  offered as previewOffered,
-  resolveTier as previewTier,
-} from "../../tools/validate/coverage.ts";
+import type {
+  Matchup,
+  MatchupCondition,
+  Move,
+  Outcome,
+  Reads,
+  State,
+  Tier,
+} from "../../schema/index.ts";
 import { loadKb } from "../../tools/validate/load.ts";
 import { load } from "../../engine/load.ts";
 import { offered, resolveTier } from "../../engine/rules.ts";
@@ -12,7 +16,68 @@ import { step } from "../../engine/step.ts";
 import type { Kb } from "../../engine/load.ts";
 
 const roots = [".", "tests/fixtures/good/minimal", "tests/fixtures/good/three-player"];
-const matchups = allMatchups();
+const edges = ["attacker_edge", "even", "defender_edge"] as const;
+const threats = ["none", "streaky", "reliable"] as const;
+const matchups: Matchup[] = [];
+for (const quickness of edges)
+  for (const size_length of edges)
+    for (const strength of edges)
+      for (const strong_hand_handle of edges)
+        for (const weak_hand_handle of edges)
+          for (const shooting_threat of threats)
+            for (const scouted_strong_hand of ["known", "unknown"] as const)
+              matchups.push({
+                quickness,
+                size_length,
+                strength,
+                strong_hand_handle,
+                weak_hand_handle,
+                shooting_threat,
+                scouted_strong_hand,
+                strong_hand: {},
+              });
+
+function conditionHolds(condition: object | undefined, actual: object): boolean {
+  if (condition === undefined) return true;
+  return Object.entries(condition).every(([field, choices]) =>
+    (choices as string[]).includes((actual as Record<string, string>)[field]!),
+  );
+}
+
+function referenceReads(reads: Reads, state: State): boolean {
+  for (const role of ["ball_handler", "on_ball_defender", "off_ball"] as const) {
+    const condition = reads[role];
+    if (condition === undefined) continue;
+    const player = Object.values(state.players).find((candidate) => candidate.role === role);
+    if (player === undefined || !conditionHolds(condition, player)) return false;
+  }
+  return conditionHolds(reads.ball, state.ball);
+}
+
+function referenceMatchup(condition: MatchupCondition, matchup: Matchup, state: State): boolean {
+  const ball_hand_handle =
+    state.ball.hand === "strong" ? matchup.strong_hand_handle : matchup.weak_hand_handle;
+  return conditionHolds(condition, { ...matchup, ball_hand_handle });
+}
+
+function referenceOffered(kb: Kb, state: State, matchup: Matchup): Move[] {
+  return [...kb.moves.values()].filter(
+    (move) =>
+      move.from_states.includes(state.id) &&
+      move.side === state.decider &&
+      referenceReads(move.reads, state) &&
+      referenceMatchup(move.matchup, matchup, state),
+  );
+}
+
+function referenceTier(move: Move, outcome: Outcome, matchup: Matchup, state: State): Tier | null {
+  if (move.outcomes.length === 1 || outcome.likelihood === undefined) return null;
+  const tiers: Tier[] = ["rare", "unlikely", "even", "likely"];
+  let tierIndex = tiers.indexOf(outcome.likelihood.base);
+  for (const shift of outcome.likelihood.shifts)
+    if (referenceMatchup(shift.when, matchup, state)) tierIndex += shift.step;
+  return tiers[Math.max(0, Math.min(3, tierIndex))]!;
+}
 const kbs = [
   ...roots.map((root) => ({ name: root, kb: loadKb(resolve(root)).kb })),
   { name: "generated/kb.json", kb: load("generated/kb.json") },
@@ -81,7 +146,7 @@ describe("generated knowledge", () => {
 });
 
 describe("engine rules", () => {
-  it("matches the validator preview for every reachable state and matchup", () => {
+  it("matches the independent reference rules for every reachable state and matchup", () => {
     let states = 0;
     let triples = 0;
     for (const { kb } of kbs)
@@ -90,13 +155,13 @@ describe("engine rules", () => {
           const state = kb.states.get(id)!;
           const actual = offered(kb, id, matchup);
           expect(actual.map((m) => m.id)).toEqual(
-            previewOffered(kb as never, state, matchup).map((m) => m.id),
+            referenceOffered(kb, state, matchup).map((m) => m.id),
           );
           states++;
           for (const move of actual)
             for (const outcome of move.outcomes) {
               expect(resolveTier(kb, move.id, outcome.key, matchup, id)).toBe(
-                previewTier(outcome, matchup, state),
+                referenceTier(move, outcome, matchup, state),
               );
               triples++;
             }
@@ -106,26 +171,56 @@ describe("engine rules", () => {
     );
   });
 
-  it("resolves ball_hand_handle for strong, weak and both, with stacked clamped shifts", () => {
-    const { kb } = kbs[0]!;
-    const matchup = matchups[0]!;
-    const candidate = [...kb.moves.values()]
-      .flatMap((move) => move.outcomes.map((outcome) => ({ move, outcome })))
-      .find(({ outcome }) =>
-        outcome.likelihood?.shifts.some((shift) => shift.when.ball_hand_handle !== undefined),
-      );
-    expect(candidate).toBeDefined();
-    const stateId = candidate!.move.from_states[0]!;
-    const state = kb.states.get(stateId)!;
-    const original = state.ball.hand;
-    for (const hand of ["strong", "weak", "both"] as const) {
+  it("pins named outcomes and ball_hand_handle for strong, weak and both", () => {
+    const original = kbs[0]!.kb;
+    const stateId = "w-drive-weak";
+    const matchup: Matchup = {
+      ...matchups[0]!,
+      quickness: "even",
+      strong_hand_handle: "attacker_edge",
+      weak_hand_handle: "defender_edge",
+    };
+    for (const [hand, offeredMove, stealTier] of [
+      ["strong", false, "unlikely"],
+      ["weak", true, "even"],
+      ["both", true, "even"],
+    ] as const) {
+      const state = structuredClone(original.states.get(stateId)!);
       state.ball.hand = hand;
-      const expected = previewTier(candidate!.outcome, matchup, state);
-      expect(resolveTier(kb, candidate!.move.id, candidate!.outcome.key, matchup, stateId)).toBe(
-        expected,
+      const kb = { ...original, states: new Map(original.states).set(stateId, state) };
+      expect(offered(kb, stateId, matchup).some((move) => move.id === "d-swipe-same-side")).toBe(
+        offeredMove,
       );
+      expect(
+        referenceOffered(kb, state, matchup).some((move) => move.id === "d-swipe-same-side"),
+      ).toBe(offeredMove);
+      expect(resolveTier(kb, "d-swipe-same-side", "steal", matchup, stateId)).toBe(stealTier);
+      expect(
+        referenceTier(
+          kb.moves.get("d-swipe-same-side")!,
+          kb.moves.get("d-swipe-same-side")!.outcomes[0]!,
+          matchup,
+          state,
+        ),
+      ).toBe(stealTier);
     }
-    state.ball.hand = original;
+    const weak = {
+      ...matchup,
+      quickness: "attacker_edge" as const,
+      weak_hand_handle: "even" as const,
+    };
+    expect(resolveTier(original, "d-swipe-same-side", "steal", weak, stateId)).toBe("rare");
+    const quick = { ...matchup, quickness: "defender_edge" as const };
+    expect(resolveTier(original, "d-swipe-same-side", "steal", quick, stateId)).toBe("likely");
+    expect(
+      resolveTier(
+        original,
+        "d-swipe-same-side",
+        "foul",
+        { ...matchup, quickness: "attacker_edge" },
+        stateId,
+      ),
+    ).toBe("even");
   });
 
   it("stacks matching shifts and clamps at both ends", () => {
