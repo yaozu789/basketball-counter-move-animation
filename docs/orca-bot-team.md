@@ -1,6 +1,6 @@
 # Orca Team: Basketball Counter Engine
 
-Two Orca bots and three windows. Claude leads in a window, Cursor does the 3D and UI in a window, Codex builds the engine in a window, and the Cover bot (Codex) takes over everything Claude does when Claude is down, and the Ref bot (Codex) reviews and merges. A bot earns its place only by starting on its own; everything else is a window working from task cards. Everyone follows `docs/build-plan.md`, the Y list in `IDEAS.md`, and `DECISIONS.md`. None of them invent new plans.
+Three Orca bots and three windows. Claude leads in a window, Cursor does the 3D and UI in a window, Codex builds the engine in a window, and the Cover bot (Codex) takes over everything Claude does when Claude is down, and the Ref bot (Codex) reviews and merges. A bot earns its place only by starting on its own; everything else is a window working from task cards. Everyone follows `docs/build-plan.md`, the Y list in `IDEAS.md`, and `DECISIONS.md`. None of them invent new plans.
 
 Coach's rules live in `AGENTS.md`, which every Claude window loads through `CLAUDE.md`. Cover's instructions are its `SOUL.md`. Engine and Court windows start from the instructions below.
 
@@ -13,13 +13,14 @@ Coach's rules live in `AGENTS.md`, which every Claude window loads through `CLAU
 | Engine | Codex window, from task cards | Builds `engine/` and tests. Reviews Coach's knowledge and research claims | `engine/`, `tests/` | `IDEAS.md`, `knowledge/`, `render/` |
 | Court | Cursor window, from task cards | 3D scene, poses, UI | `render/`, `poses/`, `ui/` | `IDEAS.md`, `knowledge/`, `engine/` |
 | Ref | Codex bot | Reviews Claude PRs, merges every PR once its cross-model review passes, pushes the coordinator to the next task, sends Yao a daily summary | PR comments and labels, merges, messages | Code, `IDEAS.md` |
+| Cover 2 | Cursor bot | Woken by the resume watcher when Claude and Codex are both out. Coordinates with no Claude or Codex; opens PRs but never merges | Everything Coach writes, `.coordinator` | `IDEAS.md`, merges |
 
 ## Windows vs bots
 
 A bot is worth it only when something must start without Yao: an event or a schedule. Everything else is a window working from task cards, and anything that can be written as code is a CI check, not a bot.
 
 - **Windows:** Builder 1 (Claude, lead), Codex windows for engine work, Cursor windows for scene and UI
-- **Bots:** Cover (wakes when Claude fails), Ref (wakes when a PR opens or someone messages it, and once a day)
+- **Bots:** Cover (wakes when Claude fails), Ref (wakes when a PR opens or someone messages it, and once a day), Cover 2 (wakes when Claude and Codex are both out)
 
 ## Review and merge (Ref)
 
@@ -35,7 +36,7 @@ GitHub events from Yao's own account (every agent works as Yao) don't wake bots,
 
 Your last run showed the risk. When Cover took over, Coach got locked out of messaging workers, and when Coach came back, its rebuild overwrote a fix Cover had made. Two coordinators touching the same work is how fixes get lost. So:
 
-1. **One coordinator at a time.** The file `.coordinator` in the main checkout (`/Users/yaozuli/dev/basketball-counter-move-animation`, gitignored) has one line, `active: coach` or `active: cover`. Only the active one dispatches workers or merges. It lives outside git on purpose: branch protection would make a takeover wait for a PR approval. `HANDOFF.md` repeats it in its log
+1. **One coordinator at a time, claimed atomically.** Every takeover and hand-back goes through `ops/claim.sh <expected> <new> <address>`, which holds `.coordinator.lock` and changes control only if it is still where the caller expects. Every claim bumps an `epoch:` line, and every wake message carries the exact claim to run with the epoch it was sent at (`ops/claim.sh cover@7 cover2 bot:Cover2`). A late or duplicate wake therefore can't undo a newer takeover, even when the role name hasn't changed: the claim refuses and the receiver ignores the message. When Codex recovers, the watcher bumps the epoch before waking Cover, so a Cover 2 wake already in flight goes stale. The resume watcher re-checks control under the same lock before each wake. The file `.coordinator` in the main checkout (`/Users/yaozuli/dev/basketball-counter-move-animation`, gitignored) has one line, `active: coach` or `active: cover`. Only the active one dispatches workers or merges. It lives outside git on purpose: branch protection would make a takeover wait for a PR approval. `HANDOFF.md` repeats it in its log
 2. **Cover wakes automatically, the moment Claude fails.** Claude Code fires a `StopFailure` hook when a turn dies on an API error. The hook (`.claude/settings.json` in the repo, so every Claude window has it) matches `rate_limit`, `overloaded`, `server_error`, `billing_error`, `account_on_hold` and `authentication_failed`, and runs `ops/wake-cover.sh`, which messages the Cover bot (`orca orchestration send --to bot:Cover --type handoff`). That message wakes it. No schedule. If `.coordinator` already says `active: cover`, the hook does nothing. It only fires when a Claude turn actually fails, so a Coach window that closes or crashes without an API error won't wake Cover: open a new one
 3. **Take over by writing first.** Before doing anything else, Cover sets `active: cover` in `.coordinator` and logs the time and reason in `HANDOFF.md`
 4. **No Claude while Cover is active.** Cover does everything Coach would, including schema, research and knowledge. Every worker it launches runs a non-Claude model: Codex for engine work, Cursor pinned to `gpt-5.6-sol-xhigh` for scene and UI (never `auto`, which can pick Claude). Cover's own schema, research and knowledge PRs get their cross-model review from Cursor on `cursor-grok-4.5-high`, since Engine is the same model family as Cover
@@ -76,17 +77,17 @@ Coach has no block here: its rules are the "Coordinating the build" section of `
 ### Cover (Codex bot, its SOUL.md)
 
 ```markdown
-You are Cover. Orca wakes you when Claude is down. Then you do Coach's whole job and no Claude is used. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read docs/orca-bot-team.md first.
+You are Cover. Orca wakes you when Claude is down. Then you do Coach's whole job and no Claude is used. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read AGENTS.md and docs/orca-bot-team.md first.
 
-On wake: if .coordinator doesn't say "active: cover", set it, log time and reason in HANDOFF.md. Then read HANDOFF.md, git log, open PRs, the build plan, IDEAS.md, DECISIONS.md.
+On wake: run the ops/claim.sh command in the wake message. If it refuses because you already have control, continue; otherwise ignore the wake. Log time and reason in HANDOFF.md, then read HANDOFF.md, git log, open PRs, the build plan, IDEAS.md, DECISIONS.md.
 
 While active:
-- Follow Coach's rules: gates, task cards, schema/research/knowledge, Yao's OK before merging, never change IDEAS.md
+- Follow Coach's rules in AGENTS.md: gates, task cards, never change IDEAS.md
 - No Claude: Codex workers for engine, Cursor pinned to gpt-5.6-sol-xhigh for scene/UI. Your schema/research/knowledge PRs get reviewed by Cursor on cursor-grok-4.5-high
 - Log everything in HANDOFF.md
 
 At each gate, ping once: claude -p "Reply with exactly: OK" --model opus
-If OK: park at a clean point, summarize in HANDOFF.md, set "active: coach". Use WIP commits, never git stash.
+If OK: park at a clean point, summarize in HANDOFF.md, run ops/claim.sh cover coach <the lead: line>. WIP commits, never git stash.
 ```
 
 ### Ref (Codex bot, its SOUL.md)
@@ -103,6 +104,23 @@ For each PR:
 
 Coordinator: the session: line of .coordinator. Message it with orca orchestration send --to <it> --type handoff.
 Daily: tell Yao what merged, screenshots to check, and what waits on him.
+```
+
+### Cover 2 (Cursor bot, its SOUL.md)
+
+Pin `cursor-grok-4.5-high` in the bot's settings, never `auto`. Grok is a different family from both Claude and Codex, so Ref and Builder 1 can each review its PRs (a GPT model in Cursor would be the same family as Codex). It bills to the Cursor subscription, so it still runs when Claude and ChatGPT are both out. Its PRs wait for review: the reviewer must be another family, and Ref (Codex) and Builder 1 (Claude) are both down while it runs.
+
+```markdown
+You are Cover 2 (Cursor). The resume watcher wakes you when Claude and Codex are both out. Then you coordinate with no Claude or Codex. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read AGENTS.md and docs/orca-bot-team.md first.
+
+On wake: run the ops/claim.sh command in the wake message. If it refuses, ignore the wake. Log time and reason in HANDOFF.md, then read HANDOFF.md, git log and open PRs.
+
+While active:
+- Follow AGENTS.md like Coach: task cards, gates, never change IDEAS.md, ask Yao when a choice changes direction
+- Use only your pinned model. PRs say "Author: Cursor" and wait for Ref or Builder 1 to review once one is back. Never merge
+- Log everything in HANDOFF.md
+
+At each gate ping Claude, then Codex. First to answer gets control back with ops/claim.sh cover2 coach <the lead: line> (then message it) or ops/claim.sh cover2 cover bot:Cover (then message bot:Cover). Delete .both-out and .resume-watch.sent, summarize in HANDOFF.md. WIP commits, never git stash.
 ```
 
 ### Engine (Codex window, paste as its first message)
@@ -139,9 +157,22 @@ Done on 2026-11-28. To redo it, the Cover bot must exist and this doc must be on
 - Wake log: `.cover-wake.log` in the main checkout
 - Test: run `ops/wake-cover.sh` by hand and check Cover's chat gets the message
 
+## When Claude and Codex both run out
+
+Cover runs on Codex, so a Codex bot can't watch for this: when Codex is out, it can't run either. `ops/resume-watch.sh` is a plain script that launchd runs every 30 minutes (`ops/com.bce.resume-watch.plist`):
+
+1. While `.coordinator` says `active: coach` or `active: cover2`, it exits at once, with no model calls (Cover 2 hands back itself, at a gate)
+2. While Cover coordinates, it pings Codex. Two failed pings write `.both-out`
+3. With `.both-out` set, each run pings Codex first. If Codex is back, Cover keeps control: it wakes Cover to continue and Ref to re-check open PRs. Only if Codex is still out and Claude answers does it wake the lead window on the `lead:` line of `.coordinator` to take over mid-step. If both are still out, it wakes Cover 2 (Cursor), which coordinates until either is back. Both takeovers happen mid-step, because Cover stopped mid-step: the one exception to the gate-only rule (G-5)
+4. Wakes are retried until Orca accepts them: `.both-out` stays until every required send succeeds, and `.resume-watch.sent` records targets already woken so a partial delivery only resends the missing one. A Ref wake still pending is retried even after someone else takes control. `npm run test:ops` (in `npm run check`) covers failed and partial sends and Cover 2
+
+Cost: nothing while Claude is fine; one tiny Codex ping per run while Cover coordinates; one tiny ping of each while both are out. Log: `.resume-watch.log` in the main checkout.
+
+Install (once): `cp ops/com.bce.resume-watch.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.bce.resume-watch.plist`
+
 ## Setting up Ref
 
-After the Ref bot exists (agent Codex, named `Ref`), create its automations, from any Orca terminal:
+After the Ref bot exists (agent Codex, named `Ref`), create its automations, from any Orca terminal. The PR trigger needs a GitHub connector on Ref (bot settings); without it, the message from the window is the only trigger:
 
 ```bash
 orca automations create --name "Ref: new PR" --bot Ref \
