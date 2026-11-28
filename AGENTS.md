@@ -17,7 +17,7 @@ Short on purpose. Rules live in code (schema, validators, lint, tests); this fil
 | `engine/`, `tests/` (except `tests/fixtures/`) | Codex |
 | `render/`, `poses/`, `ui/` | Cursor |
 
-If Cursor is out, Codex windows take over `render/`, `poses/` and `ui/` (PRs say `Author: Codex`; Builder 1 reviews them). Cursor windows pin `composer-2.5`, Cursor's own model, which keeps working when Cursor's GPT and Grok models hit their limit.
+If Cursor is out, Codex windows take over `render/`, `poses/` and `ui/`. Cursor's model order, never `auto`: building runs `gpt-5.6-sol-xhigh`; reviewing an `OpenAI` PR runs `cursor-grok-4.5-high` (GPT is OpenAI too). When Cursor's GPT or Grok models hit their limit, switch to `composer-2.5`, Cursor's own model.
 
 Cross-folder needs go in `TASKS.md`. Only Claude Code changes `schema/`, and every schema change bumps `SCHEMA_VERSION` and adds a `DECISIONS.md` line.
 
@@ -30,7 +30,15 @@ npm run check     # format, types, lint, validate, unit tests, build, e2e
 
 Nothing merges unless `npm run check` passes and the step's gate evidence is attached. The Ref bot (Codex) reviews and merges (`docs/orca-bot-team.md`). Yao reviews look and function later from Ref's daily summary. Only three things stop for Yao: changes to `IDEAS.md`, anything that changes direction, and step 6.
 
-- Every PR body has an `Author:` line naming the model family (`Claude`, `Codex` or `Cursor`). The reviewer is always a different family: Ref reviews Claude PRs; Builder 1 reviews Codex and Cursor PRs and comments `Review: pass` or what's wrong
+- Every PR body has an `Author:` line naming the model family that wrote it, not the tool: `Claude`, `OpenAI` (Codex, or GPT in Cursor), `xAI` (Grok in Cursor) or `Composer` (Cursor's own model). The reviewer is always a different family, and comments `Review: pass (<family>)` or what's wrong:
+
+  | Author | Reviewed by |
+  | --- | --- |
+  | `Claude` | Ref (`OpenAI`) |
+  | `OpenAI` | Builder 1 (`Claude`); while Claude is out, Cursor on `cursor-grok-4.5-high`, or `composer-2.5` if Grok is out too |
+  | `xAI` | Ref (`OpenAI`) or Builder 1 (`Claude`) |
+  | `Composer` | Ref (`OpenAI`) or Builder 1 (`Claude`) |
+
 - After you open a PR, push fixes, or post a review, message Ref: `orca orchestration send --to bot:Ref --type handoff --subject "Review PR #<n>"`
 
 - `npm run validate` checks the repo knowledge and every good fixture, and writes `evidence/`.

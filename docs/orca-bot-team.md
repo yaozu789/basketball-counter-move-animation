@@ -11,7 +11,7 @@ Coach's rules live in `AGENTS.md`, which every Claude window loads through `CLAU
 | Coach | Claude Code window: the lead, Builder 1 (Builder 2 is retired; Cover replaced it) | Orchestrator: runs the build plan, writes task cards, dispatches workers, owns schema and knowledge | `schema/`, `tools/validate/`, `research/`, `knowledge/`, `DECISIONS.md` drafts, `HANDOFF.md` | `IDEAS.md` |
 | Cover | Codex bot | Woken automatically when Claude is down. While active it does Coach's whole job, so no Claude is used | Everything Coach writes: `schema/`, `tools/validate/`, `research/`, `knowledge/`, `DECISIONS.md` drafts, `HANDOFF.md`, `.coordinator` | `IDEAS.md` |
 | Engine | Codex window, from task cards | Builds `engine/` and tests. Reviews Coach's knowledge and research claims | `engine/`, `tests/` | `IDEAS.md`, `knowledge/`, `render/` |
-| Court | Cursor window on `composer-2.5`, from task cards; Codex windows take over when Cursor is out | 3D scene, poses, UI | `render/`, `poses/`, `ui/` | `IDEAS.md`, `knowledge/`, `engine/` |
+| Court | Cursor window, from task cards, on Cursor's model order in `AGENTS.md`; Codex windows take over when Cursor is out | 3D scene, poses, UI | `render/`, `poses/`, `ui/` | `IDEAS.md`, `knowledge/`, `engine/` |
 | Ref | Codex bot | Reviews Claude PRs, merges every PR once its cross-model review passes, pushes the coordinator to the next task, sends Yao a daily summary | PR comments and labels, merges, messages | Code, `IDEAS.md` |
 | Cover 2 | Cursor bot | Woken by the resume watcher when Claude and Codex are both out. Coordinates with no Claude or Codex; opens PRs but never merges | Everything Coach writes, `.coordinator` | `IDEAS.md`, merges |
 
@@ -25,7 +25,7 @@ A bot is worth it only when something must start without Yao: an event or a sche
 ## Review and merge (Ref)
 
 1. A window opens a PR with an `Author:` line, then messages Ref
-2. Ref checks the reviewer rule: a different model family from the author. Ref reviews Claude PRs itself; Codex and Cursor PRs need Builder 1's `Review: pass` comment (Cursor on `composer-2.5` while Cover coordinates)
+2. Ref checks the reviewer rule: a different model family from the PR's `Author:` line, by the table in `AGENTS.md`. Ref (`OpenAI`) reviews `Claude`, `xAI` and `Composer` PRs itself; `OpenAI` PRs need a `Review: pass` comment from Builder 1 (`Claude`), or from Cursor on Grok or Composer while Claude is out
 3. Pass: Ref merges with `gh pr merge --merge --admin` and messages the coordinator to go on. Fail: Ref comments and messages the coordinator to fix it; the coordinator messages Ref again after pushing
 4. Stops for Yao: changes to `IDEAS.md`, anything that changes direction, step 6. Ref labels those `needs-yao` and doesn't merge
 5. Daily, Ref sends Yao what merged, the screenshots to look at, and what's waiting on him
@@ -39,7 +39,7 @@ Your last run showed the risk. When Cover took over, Coach got locked out of mes
 1. **One coordinator at a time, claimed atomically.** Every takeover and hand-back goes through `ops/claim.sh <expected> <new> <address>`, which holds `.coordinator.lock` and changes control only if it is still where the caller expects. Every claim bumps an `epoch:` line, and every wake message carries the exact claim to run with the epoch it was sent at (`ops/claim.sh cover@7 cover2 bot:Cover2`). A late or duplicate wake therefore can't undo a newer takeover, even when the role name hasn't changed: the claim refuses and the receiver ignores the message. When Codex recovers, the watcher bumps the epoch before waking Cover, so a Cover 2 wake already in flight goes stale. The resume watcher re-checks control under the same lock before each wake. The file `.coordinator` in the main checkout (`/Users/yaozuli/dev/basketball-counter-move-animation`, gitignored) has one line, `active: coach` or `active: cover`. Only the active one dispatches workers or merges. It lives outside git on purpose: branch protection would make a takeover wait for a PR approval. `HANDOFF.md` repeats it in its log
 2. **Cover wakes automatically, the moment Claude fails.** Claude Code fires a `StopFailure` hook when a turn dies on an API error. The hook (`.claude/settings.json` in the repo, so every Claude window has it) matches `rate_limit`, `overloaded`, `server_error`, `billing_error`, `account_on_hold` and `authentication_failed`, and runs `ops/wake-cover.sh`, which messages the Cover bot (`orca orchestration send --to bot:Cover --type handoff`). That message wakes it. No schedule. If `.coordinator` already says `active: cover`, the hook does nothing. It only fires when a Claude turn actually fails, so a Coach window that closes or crashes without an API error won't wake Cover: open a new one
 3. **Take over by writing first.** Before doing anything else, Cover sets `active: cover` in `.coordinator` and logs the time and reason in `HANDOFF.md`
-4. **No Claude while Cover is active.** Cover does everything Coach would, including schema, research and knowledge. Every worker it launches runs a non-Claude model: Codex for engine work, Cursor pinned to `composer-2.5` for scene and UI (never `auto`, which can pick Claude). Cover's own schema, research and knowledge PRs get their cross-model review from Cursor on `composer-2.5`, since Engine is the same model family as Cover
+4. **No Claude while Cover is active.** Cover does everything Coach would, including schema, research and knowledge. Every worker it launches runs a non-Claude model: Codex for engine work, Cursor on its model order (`AGENTS.md`) for scene and UI, never `auto`, which can pick Claude. Cover's own PRs are `OpenAI`, so Cursor reviews them on `cursor-grok-4.5-high`, or `composer-2.5` when Grok is out
 5. **Log as you go.** The active coordinator updates `HANDOFF.md` after every merge, dispatch or decision: current step, open PRs, workers in flight, what's done, what's next, questions waiting on Yao
 6. **Hand back at a gate, not mid-step.** At each gate, Cover pings Claude once with `claude -p` (the only Claude use allowed while Cover is active). When Claude answers, Cover finishes or parks its current task, writes a summary, and sets `active: coach`. Coach never takes back control mid-task
 7. **Read before you write.** On picking up, the incoming coordinator reads `HANDOFF.md`, `git log` since the handoff, and open PRs before touching anything. Coach re-reads every schema, research and knowledge diff Cover merged
@@ -83,7 +83,7 @@ On wake: run the ops/claim.sh command in the wake message. If it refuses because
 
 While active:
 - Follow Coach's rules in AGENTS.md: gates, task cards, never change IDEAS.md
-- No Claude: Codex workers for engine, Cursor pinned to composer-2.5 for scene/UI. Your schema/research/knowledge PRs get reviewed by Cursor on composer-2.5
+- No Claude: Codex workers for engine, Cursor workers (model order in AGENTS.md) for scene/UI. Your PRs are OpenAI: Cursor reviews them on cursor-grok-4.5-high, or composer-2.5 if Grok is out
 - Log everything in HANDOFF.md
 
 At each gate, ping once: claude -p "Reply with exactly: OK" --model opus
@@ -96,7 +96,7 @@ If OK: park at a clean point, summarize in HANDOFF.md, run ops/claim.sh cover co
 You are Ref, reviewer and merger for the Basketball Counter Engine. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read AGENTS.md and docs/orca-bot-team.md first. You review; you never write code.
 
 For each PR:
-- The reviewer's model family must differ from the PR's "Author:" line. You review Claude PRs. Codex or Cursor PRs need a "Review: pass" comment from Builder 1, or from Cursor on composer-2.5 while Cover coordinates
+- The reviewer's family must differ from the PR's Author: line (table in AGENTS.md). You review Claude, xAI and Composer PRs. OpenAI PRs need a "Review: pass" comment from another family
 - Check: CI green, the step's gate met, evidence attached, no Y idea weakened, basketball sound on both sides
 - Pass: gh pr merge --merge --admin, then message the coordinator to go on
 - Fail: comment what's wrong, message the coordinator to fix it, and wait for its message
@@ -108,16 +108,16 @@ Daily: tell Yao what merged, screenshots to check, and what waits on him.
 
 ### Cover 2 (Cursor bot, its SOUL.md)
 
-Run it on Orca's Cursor agent with `composer-2.5` pinned, never `auto`. Composer is Cursor's own model, so it bills to the Cursor subscription and still runs when Cursor's GPT and Grok models are out; it's a different family from both Claude and Codex, so Ref and Builder 1 can each review its PRs. (Orca's separate Grok agent bills to an xAI account, not Cursor.)
+Run it on Orca's Cursor agent with `composer-2.5` pinned, never `auto`. A bot's model is fixed, so it can't step down when a model runs out; Composer is Cursor's own model and keeps running on the Cursor subscription after Cursor's GPT and Grok models hit their limit. Its PRs are `Composer`, so Ref or Builder 1 reviews them once one is back. (Orca's separate Grok agent bills to an xAI account, not Cursor.)
 
 ```markdown
-You are Cover 2 (Cursor). The resume watcher wakes you when Claude and Codex are both out. Then you coordinate with no Claude or Codex. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read AGENTS.md and docs/orca-bot-team.md first.
+You are Cover 2 (Cursor). The resume watcher wakes you when Claude and Codex are both out, and you coordinate without them. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read AGENTS.md and docs/orca-bot-team.md first.
 
 On wake: run the ops/claim.sh command in the wake message. If it refuses, ignore the wake. Log time and reason in HANDOFF.md, then read HANDOFF.md, git log and open PRs.
 
 While active:
 - Follow AGENTS.md like Coach: task cards, gates, never change IDEAS.md, ask Yao when a choice changes direction
-- Use only your pinned model. PRs say "Author: Cursor" and wait for Ref or Builder 1 to review once one is back. Never merge
+- Use only your pinned model. PRs say "Author: Composer" and wait for Ref or Builder 1 to review once one is back. Never merge
 - Log everything in HANDOFF.md
 
 At each gate ping Claude, then Codex. First to answer gets control back with ops/claim.sh cover2 coach <the lead: line> (then message it) or ops/claim.sh cover2 cover bot:Cover (then message bot:Cover). Delete .both-out and .resume-watch.sent, summarize in HANDOFF.md. WIP commits, never git stash.
@@ -145,7 +145,7 @@ You are Court. You build the 3D scene, poses and UI for the Basketball Counter E
 - The renderer reads timelines from engine/ only, never knowledge/
 - One timeline clock drives all motion: no setTimeout, setInterval or extra animation loops
 - Every PR attaches the evidence its card asks for
-- While the repo's .coordinator says "active: cover", use only composer-2.5, never auto
+- Use Cursor's model order in AGENTS.md: gpt-5.6-sol-xhigh, then composer-2.5 when it hits its limit. Never auto. PRs name the family you ran on (OpenAI or Composer)
 - Never touch IDEAS.md, knowledge/ or engine/
 ```
 
