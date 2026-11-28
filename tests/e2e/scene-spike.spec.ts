@@ -1,0 +1,105 @@
+import { mkdirSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+
+const EVIDENCE_DIR = "evidence/spike";
+const VIEWPORT = { width: 1280, height: 720 };
+
+test.use({ viewport: VIEWPORT });
+test.describe.configure({ mode: "serial" });
+
+const watchErrors = (page: Page): string[] => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  return errors;
+};
+
+const openScene = async (page: Page): Promise<void> => {
+  await page.goto("/");
+  await page.locator("#app[data-ready='true']").waitFor();
+  await expect(page.locator("[data-testid='scene-canvas']")).toBeVisible();
+};
+
+test("captures both cameras and every named pose without a blank canvas", async ({ page }) => {
+  mkdirSync(EVIDENCE_DIR, { recursive: true });
+  const errors = watchErrors(page);
+  await openScene(page);
+
+  await page.evaluate(() => {
+    window.__SCENE_SPIKE__.setCamera("courtside");
+    window.__SCENE_SPIKE__.setPose(0);
+  });
+  await page.screenshot({ path: `${EVIDENCE_DIR}/courtside.png` });
+
+  const pixels = await page.locator("[data-testid='scene-canvas']").evaluate((canvas) => {
+    if (!(canvas instanceof HTMLCanvasElement)) throw new Error("Scene canvas is missing");
+    const probe = document.createElement("canvas");
+    probe.width = 64;
+    probe.height = 36;
+    const context = probe.getContext("2d", { willReadFrequently: true });
+    if (context === null) throw new Error("Pixel probe is unavailable");
+    context.drawImage(canvas, 0, 0, probe.width, probe.height);
+    const data = context.getImageData(0, 0, probe.width, probe.height).data;
+    let litPixels = 0;
+    let darkest = 255;
+    let brightest = 0;
+    for (let index = 0; index < data.length; index += 4) {
+      const luminance = (data[index] ?? 0) + (data[index + 1] ?? 0) + (data[index + 2] ?? 0);
+      const channelAverage = luminance / 3;
+      if (luminance > 60) litPixels += 1;
+      darkest = Math.min(darkest, channelAverage);
+      brightest = Math.max(brightest, channelAverage);
+    }
+    return { litPixels, contrast: brightest - darkest };
+  });
+  expect(pixels.litPixels).toBeGreaterThan(250);
+  expect(pixels.contrast).toBeGreaterThan(50);
+
+  await page.evaluate(() => window.__SCENE_SPIKE__.setCamera("topdown"));
+  await page.screenshot({ path: `${EVIDENCE_DIR}/topdown.png` });
+
+  const poses = [
+    { file: "attacker-triple-threat.png", index: 0 },
+    { file: "attacker-jab-step.png", index: 1 },
+    { file: "attacker-first-step-drive.png", index: 2 },
+    { file: "defender-crowd-stance.png", index: 0 },
+    { file: "defender-lateral-slide.png", index: 1 },
+    { file: "defender-hand-up-contest.png", index: 2 },
+  ] as const;
+  await page.evaluate(() => window.__SCENE_SPIKE__.setCamera("courtside"));
+  for (const pose of poses) {
+    await page.evaluate((index) => window.__SCENE_SPIKE__.setPose(index), pose.index);
+    await page.screenshot({ path: `${EVIDENCE_DIR}/${pose.file}` });
+  }
+
+  expect(errors).toEqual([]);
+});
+
+test("records one complete courtside loop", async ({ browser }) => {
+  mkdirSync(`${EVIDENCE_DIR}/.video`, { recursive: true });
+  const context = await browser.newContext({
+    viewport: VIEWPORT,
+    recordVideo: { dir: `${EVIDENCE_DIR}/.video`, size: VIEWPORT },
+  });
+  const page = await context.newPage();
+  const errors = watchErrors(page);
+  await openScene(page);
+  await page.evaluate(() => {
+    window.__SCENE_SPIKE__.setCamera("courtside");
+    window.__SCENE_SPIKE__.setPose(0);
+    window.__SCENE_SPIKE__.resume();
+  });
+  const video = page.video();
+  await page.waitForTimeout(10_200);
+  const metrics = await page.evaluate(() => window.__SCENE_SPIKE__.getMetrics());
+  expect(metrics.averageFrameMs).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+
+  await page.close();
+  if (video === null) throw new Error("Video recording did not start");
+  await video.saveAs(`${EVIDENCE_DIR}/loop.webm`);
+  await context.close();
+  console.log(`[scene-spike] average frame ${metrics.averageFrameMs.toFixed(2)} ms`);
+});

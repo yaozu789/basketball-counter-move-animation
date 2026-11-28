@@ -1,0 +1,376 @@
+:root {
+  color-scheme: dark;
+  --ink: #f3f6f4;
+  --ink-dim: #8a9698;
+  --night: #010306;
+  --panel: rgb(4 10 14 / 76%);
+  --panel-line: rgb(221 236 236 / 14%);
+  --orange: #ff6820;
+  --orange-soft: rgb(255 104 32 / 35%);
+  --blue: #3d8dff;
+  --blue-soft: rgb(61 141 255 / 35%);
+  --label-font: Haettenschweiler, "Avenir Next Condensed", "Franklin Gothic Condensed", sans-serif;
+  --copy-font: "Avenir Next", "Century Gothic", sans-serif;
+  --fast: 180ms ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--night);
+}
+
+body {
+  color: var(--ink);
+  font-family: var(--copy-font);
+}
+
+button {
+  color: inherit;
+  font: inherit;
+}
+
+.experience,
+.viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.experience {
+  isolation: isolate;
+  background: var(--night);
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.brand {
+  position: absolute;
+  z-index: 1;
+  top: 34px;
+  left: 42px;
+  pointer-events: none;
+}
+
+.brand__overline,
+.scene-note p,
+.playback__meta p {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.brand h1 {
+  margin: 8px 0 0;
+  font-family: var(--label-font);
+  font-size: clamp(28px, 3.1vw, 46px);
+  font-stretch: condensed;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+  line-height: 0.84;
+  text-transform: uppercase;
+}
+
+.brand h1 span {
+  color: var(--ink-dim);
+  font-weight: 300;
+}
+
+.camera-switch {
+  position: absolute;
+  z-index: 1;
+  top: 34px;
+  right: 42px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--panel-line);
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+}
+
+.camera-switch > span {
+  padding: 0 15px;
+  color: var(--ink-dim);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.camera-switch button {
+  min-width: 82px;
+  padding: 10px 13px 9px;
+  border: 0;
+  border-left: 1px solid var(--panel-line);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--label-font);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition:
+    color var(--fast),
+    background var(--fast);
+}
+
+.camera-switch button:hover,
+.camera-switch button.is-active {
+  color: var(--night);
+  background: var(--ink);
+}
+
+.scene-note {
+  position: absolute;
+  z-index: 1;
+  top: 47%;
+  right: 42px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  pointer-events: none;
+  transform: rotate(-90deg) translateX(100%);
+  transform-origin: right top;
+}
+
+.scene-note__index {
+  color: var(--orange);
+  font-family: var(--label-font);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 0.75;
+}
+
+.scene-note p {
+  line-height: 1.45;
+}
+
+.playback {
+  position: absolute;
+  z-index: 1;
+  right: 32px;
+  bottom: 28px;
+  left: 32px;
+  padding: 17px 20px 14px;
+  border-top: 1px solid var(--panel-line);
+  border-bottom: 1px solid var(--panel-line);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+}
+
+.pose-readout {
+  display: grid;
+  grid-template-columns: 1fr minmax(110px, 0.45fr) 1fr;
+  gap: 20px;
+  align-items: end;
+}
+
+.pose-readout__role,
+.pose-readout__beat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pose-readout__role:last-child {
+  text-align: right;
+}
+
+.pose-readout span {
+  color: var(--ink-dim);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.pose-readout strong {
+  font-family: var(--label-font);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pose-readout__role--orange strong {
+  color: var(--orange);
+}
+
+.pose-readout__role--blue strong {
+  color: var(--blue);
+}
+
+.pose-readout__beat {
+  align-items: center;
+  text-align: center;
+}
+
+.pose-readout__beat strong {
+  font-size: 13px;
+}
+
+.timeline {
+  margin-top: 13px;
+}
+
+.timeline__track {
+  height: 1px;
+  overflow: hidden;
+  background: var(--panel-line);
+}
+
+.timeline__track i {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.timeline__beats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 8px;
+}
+
+.timeline__beats button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  font-family: var(--label-font);
+  font-size: 10px;
+  letter-spacing: 0.11em;
+  text-align: left;
+  text-transform: uppercase;
+  transition:
+    color var(--fast),
+    transform var(--fast);
+}
+
+.timeline__beats button:nth-child(2) {
+  text-align: center;
+}
+
+.timeline__beats button:nth-child(3) {
+  text-align: right;
+}
+
+.timeline__beats button span {
+  margin-right: 6px;
+  color: var(--ink-dim);
+  font-size: 8px;
+}
+
+.timeline__beats button:hover,
+.timeline__beats button.is-active {
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.playback__meta {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.playback__meta p:last-child {
+  margin-left: auto;
+}
+
+.playback__play {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--label-font);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: color var(--fast);
+}
+
+.playback__play:hover {
+  color: var(--orange);
+}
+
+.playback__play i {
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 7px solid currentColor;
+}
+
+.pose-readout__role--orange {
+  text-shadow: 0 0 20px var(--orange-soft);
+}
+
+.pose-readout__role--blue {
+  text-shadow: 0 0 20px var(--blue-soft);
+}
+
+@media (max-width: 720px) {
+  .brand {
+    top: 22px;
+    left: 20px;
+  }
+
+  .camera-switch {
+    top: 22px;
+    right: 20px;
+  }
+
+  .camera-switch > span,
+  .scene-note,
+  .playback__meta p {
+    display: none;
+  }
+
+  .camera-switch button {
+    min-width: auto;
+  }
+
+  .playback {
+    right: 14px;
+    bottom: 14px;
+    left: 14px;
+  }
+
+  .pose-readout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pose-readout__beat {
+    display: none;
+  }
+}
