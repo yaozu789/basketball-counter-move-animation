@@ -139,9 +139,21 @@ Done on 2026-11-28. To redo it, the Cover bot must exist and this doc must be on
 - Wake log: `.cover-wake.log` in the main checkout
 - Test: run `ops/wake-cover.sh` by hand and check Cover's chat gets the message
 
+## When Claude and Codex both run out
+
+Cover runs on Codex, so a Codex bot can't watch for this: when Codex is out, it can't run either. `ops/resume-watch.sh` is a plain script that launchd runs every 30 minutes (`ops/com.bce.resume-watch.plist`):
+
+1. While `.coordinator` says `active: coach`, it exits at once, with no model calls
+2. While Cover coordinates, it pings Codex. Two failed pings write `.both-out`
+3. With `.both-out` set, each run pings Claude, then Codex. The first one back gets woken: Claude wakes the lead window on the `lead:` line of `.coordinator`, which takes over at once (Cover stopped mid-step, so there is no gate to wait for); Codex wakes Cover to continue and Ref to re-check open PRs
+
+Cost: nothing while Claude is fine; one tiny Codex ping per run while Cover coordinates; one tiny ping of each while both are out. Log: `.resume-watch.log` in the main checkout.
+
+Install (once): `cp ops/com.bce.resume-watch.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.bce.resume-watch.plist`
+
 ## Setting up Ref
 
-After the Ref bot exists (agent Codex, named `Ref`), create its automations, from any Orca terminal:
+After the Ref bot exists (agent Codex, named `Ref`), create its automations, from any Orca terminal. The PR trigger needs a GitHub connector on Ref (bot settings); without it, the message from the window is the only trigger:
 
 ```bash
 orca automations create --name "Ref: new PR" --bot Ref \

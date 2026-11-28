@@ -37,7 +37,7 @@ Nothing merges unless `npm run check` passes and the step's gate evidence is att
 
 ## Coordinating the build
 
-One coordinator at a time: the lead Claude window (Builder 1) or the Cover bot (Codex). `.coordinator` in the main checkout (gitignored) says `active: coach` or `active: cover`, and on its `session:` line the coordinator's Orca address, so Ref can reach it. When you take control, write yours: `orca_session_id:$ORCA_AGENT_SESSION_ID` for a window, `bot:Cover` for Cover. Full protocol: `docs/orca-bot-team.md`.
+One coordinator at a time: the lead Claude window (Builder 1) or the Cover bot (Codex). `.coordinator` in the main checkout (gitignored) says `active: coach` or `active: cover`, and on its `session:` line the coordinator's Orca address, so Ref can reach it. When you take control, write yours: `orca_session_id:$ORCA_AGENT_SESSION_ID` for a window, `bot:Cover` for Cover. The lead window also keeps its address on a `lead:` line, which stays when Cover takes over, so the resume watcher can wake it. Full protocol: `docs/orca-bot-team.md`.
 
 - Coordinate (dispatch, merge, write task cards) only while `.coordinator` names you. Otherwise do only what your task card says
 - Keep `HANDOFF.md` current after every merge, dispatch or decision. Before you near your usage limit, write it in full: current step, in flight, done, next, waiting on Yao

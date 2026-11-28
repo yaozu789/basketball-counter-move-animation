@@ -7,3 +7,5 @@ test-results/
 playwright-report/
 .coordinator
 .cover-wake.log
+.both-out
+.resume-watch.log
