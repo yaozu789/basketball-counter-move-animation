@@ -11,7 +11,14 @@ SENT="$REPO/.resume-watch.sent"
 LOG="$REPO/.resume-watch.log"
 . "$(dirname "$0")/lock.sh"
 TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
+SENDER=
+cleanup() {
+  if [ -n "$SENDER" ]; then
+    "$ORCA" terminal close --terminal "$SENDER" >> "$LOG" 2>&1 || say "could not close watcher terminal $SENDER"
+  fi
+  rm -rf "$TMP"
+}
+trap cleanup EXIT
 
 claude_ok() {
   perl -e 'alarm shift; exec @ARGV or die' 60 "$CLAUDE" -p "Reply with exactly: OK" --model opus </dev/null 2>/dev/null | grep -qx OK
@@ -23,7 +30,20 @@ codex_ok() {
 }
 epoch() { e=$(sed -n 's/^epoch: *//p' "$LOCK" 2>/dev/null); echo "${e:-0}"; }
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
-send() { "$ORCA" orchestration send --to "$1" --type handoff --subject "$2" --body "$3" >> "$LOG" 2>&1; }
+sender() {
+  [ -n "$SENDER" ] && return 0
+  json=$("$ORCA" terminal create --environment local --worktree "path:$REPO" --title "Resume watcher sender" --json 2>>"$LOG") || return 1
+  SENDER=$(printf '%s' "$json" | perl -MJSON::PP -0777 -ne 'eval { $j=decode_json($_); print $j->{result}{terminal}{handle} // "" }')
+  [ -n "$SENDER" ] || { say "terminal create returned no verified handle"; return 1; }
+}
+send() {
+  sender || { say "could not create watcher terminal"; return 1; }
+  if [ "$1" = bot:Cover ] || [ "$1" = bot:Ref ]; then
+    "$ORCA" orchestration send --from "$SENDER" --chat new --to "$1" --type handoff --subject "$2" --body "$3" >> "$LOG" 2>&1
+  else
+    "$ORCA" orchestration send --from "$SENDER" --to "$1" --type handoff --subject "$2" --body "$3" >> "$LOG" 2>&1
+  fi
+}
 
 # Send once per target per epoch; a target is marked only after Orca accepts it, so a
 # failed send retries next run, and a wake from an older epoch never blocks a new one.
