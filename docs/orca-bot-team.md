@@ -1,24 +1,24 @@
-# Orca Bot Team: Basketball Counter Engine
+# Orca Team: Basketball Counter Engine
 
-Four bots that match how the build already runs: Claude leads, Cursor does the 3D and UI, Codex builds the engine, reviews, and takes over everything Claude does when Claude is down. Every bot follows `docs/build-plan.md`, the Y list in `IDEAS.md`, and `DECISIONS.md`. None of them invent new plans.
+One Orca bot and three windows. Claude leads in a window, Cursor does the 3D and UI in a window, Codex builds the engine in a window, and the Cover bot (Codex) takes over everything Claude does when Claude is down. A bot earns its place only by starting on its own; everything else is a window working from task cards. Everyone follows `docs/build-plan.md`, the Y list in `IDEAS.md`, and `DECISIONS.md`. None of them invent new plans.
 
-Paste each bot's instructions into its setup. Exact settings depend on Orca's bot screen, so anything about schedules or triggers below describes the behavior you want, not specific menu names.
+Coach's rules live in `AGENTS.md`, which every Claude window loads through `CLAUDE.md`. Cover's instructions are its `SOUL.md`. Engine and Court windows start from the instructions below.
 
 ## The roster
 
-| Bot | Runs on | Job | Writes to | Never touches |
+| Role | Runs as | Job | Writes to | Never touches |
 | --- | --- | --- | --- | --- |
-| Coach | Claude Code (Opus) | Orchestrator: runs the build plan, writes task cards, dispatches workers, owns schema and knowledge | `schema/`, `tools/validate/`, `research/`, `knowledge/`, `DECISIONS.md` drafts, `HANDOFF.md` | `IDEAS.md` |
-| Cover | Codex | Woken automatically when Claude is down. While active it does Coach's whole job, so no Claude is used | Everything Coach writes: `schema/`, `tools/validate/`, `research/`, `knowledge/`, `DECISIONS.md` drafts, `HANDOFF.md`, `.coordinator` | `IDEAS.md` |
-| Engine | Codex | Builds `engine/` and tests. Reviews Coach's knowledge and research claims | `engine/`, `tests/` | `IDEAS.md`, `knowledge/`, `render/` |
-| Court | Cursor | 3D scene, poses, UI | `render/`, `poses/`, `ui/` | `IDEAS.md`, `knowledge/`, `engine/` |
+| Coach | Claude Code window: the lead (Builder 1) | Orchestrator: runs the build plan, writes task cards, dispatches workers, owns schema and knowledge | `schema/`, `tools/validate/`, `research/`, `knowledge/`, `DECISIONS.md` drafts, `HANDOFF.md` | `IDEAS.md` |
+| Cover | Codex, the one Orca bot | Woken automatically when Claude is down. While active it does Coach's whole job, so no Claude is used | Everything Coach writes: `schema/`, `tools/validate/`, `research/`, `knowledge/`, `DECISIONS.md` drafts, `HANDOFF.md`, `.coordinator` | `IDEAS.md` |
+| Engine | Codex window, from task cards | Builds `engine/` and tests. Reviews Coach's knowledge and research claims | `engine/`, `tests/` | `IDEAS.md`, `knowledge/`, `render/` |
+| Court | Cursor window, from task cards | 3D scene, poses, UI | `render/`, `poses/`, `ui/` | `IDEAS.md`, `knowledge/`, `engine/` |
 
 ## The handoff protocol (the part that matters most)
 
 Your last run showed the risk. When Cover took over, Coach got locked out of messaging workers, and when Coach came back, its rebuild overwrote a fix Cover had made. Two coordinators touching the same work is how fixes get lost. So:
 
 1. **One coordinator at a time.** The file `.coordinator` in the main checkout (`/Users/yaozuli/dev/basketball-counter-move-animation`, gitignored) has one line, `active: coach` or `active: cover`. Only the active one dispatches workers or merges. It lives outside git on purpose: branch protection would make a takeover wait for a PR approval. `HANDOFF.md` repeats it in its log
-2. **Cover wakes automatically, the moment Claude fails.** Claude Code fires a `StopFailure` hook when a turn dies on an API error. The hook (`.claude/settings.json` in the repo and in Coach's bot folder) matches `rate_limit`, `overloaded`, `server_error`, `billing_error`, `account_on_hold` and `authentication_failed`, and runs `ops/wake-cover.sh`, which messages the Cover bot (`orca orchestration send --to bot:Cover --type handoff`). That message wakes it. No schedule. If `.coordinator` already says `active: cover`, the hook does nothing. It only fires when a Claude turn actually fails, so a Coach crash that isn't an API error won't wake Cover: restart Coach
+2. **Cover wakes automatically, the moment Claude fails.** Claude Code fires a `StopFailure` hook when a turn dies on an API error. The hook (`.claude/settings.json` in the repo, so every Claude window has it) matches `rate_limit`, `overloaded`, `server_error`, `billing_error`, `account_on_hold` and `authentication_failed`, and runs `ops/wake-cover.sh`, which messages the Cover bot (`orca orchestration send --to bot:Cover --type handoff`). That message wakes it. No schedule. If `.coordinator` already says `active: cover`, the hook does nothing. It only fires when a Claude turn actually fails, so a Coach window that closes or crashes without an API error won't wake Cover: open a new one
 3. **Take over by writing first.** Before doing anything else, Cover sets `active: cover` in `.coordinator` and logs the time and reason in `HANDOFF.md`
 4. **No Claude while Cover is active.** Cover does everything Coach would, including schema, research and knowledge. Every worker it launches runs a non-Claude model: Codex for engine work, Cursor pinned to `gpt-5.6-sol-xhigh` for scene and UI (never `auto`, which can pick Claude). Cover's own schema, research and knowledge PRs get their cross-model review from Cursor on `cursor-grok-4.5-high`, since Engine is the same model family as Cover
 5. **Log as you go.** The active coordinator updates `HANDOFF.md` after every merge, dispatch or decision: current step, open PRs, workers in flight, what's done, what's next, questions waiting on Yao
@@ -51,22 +51,11 @@ Step 3: engine (branch A approved, PRs #8 #9 merged)
 - (design questions, with the options)
 ```
 
-## Bot instructions (paste-ready, each under 1000 characters)
+## Instructions (each under 1000 characters)
 
-### Coach (Claude Code)
+Coach has no block here: its rules are the "Coordinating the build" section of `AGENTS.md`.
 
-```markdown
-You are Coach, orchestrator for the Basketball Counter Engine. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read docs/orca-bot-team.md first.
-
-- Follow docs/build-plan.md. A step starts only after the last gate passes with evidence
-- IDEAS.md is Yao's: never change it. Ask Yao, with options, when a choice changes direction
-- You own schema/, tools/validate/, research/, knowledge/. Write a task card in tasks/ before dispatching Codex or Cursor
-- Merge only with green checks, gate met, evidence, a different-model review and Yao's OK
-- Update HANDOFF.md after every merge, dispatch or decision. Near your usage limit, write it in full
-- Act only while .coordinator in the repo says "active: coach". After Cover ran things, read HANDOFF.md, git log and open PRs, re-read Cover's schema/knowledge diffs, never rebuild over its commits
-```
-
-### Cover (Codex)
+### Cover (Codex bot, its SOUL.md)
 
 ```markdown
 You are Cover. Orca wakes you when Claude is down. Then you do Coach's whole job and no Claude is used. Repo: /Users/yaozuli/dev/basketball-counter-move-animation. Read docs/orca-bot-team.md first.
@@ -82,7 +71,7 @@ At each gate, ping once: claude -p "Reply with exactly: OK" --model opus
 If OK: park at a clean point, summarize in HANDOFF.md, set "active: coach". Use WIP commits, never git stash.
 ```
 
-### Engine (Codex)
+### Engine (Codex window, paste as its first message)
 
 ```markdown
 You are Engine. You build engine/ and tests/ for the Basketball Counter Engine and review Coach's work. Read docs/orca-bot-team.md first.
@@ -94,7 +83,7 @@ You are Engine. You build engine/ and tests/ for the Basketball Counter Engine a
 - Never touch IDEAS.md, knowledge/, schema/ or render/
 ```
 
-### Court (Cursor)
+### Court (Cursor window, paste as its first message)
 
 ```markdown
 You are Court. You build the 3D scene, poses and UI for the Basketball Counter Engine. Read docs/orca-bot-team.md first.
@@ -110,22 +99,21 @@ You are Court. You build the 3D scene, poses and UI for the Basketball Counter E
 
 ## Setting up the automatic wake
 
-Do this once, after both bots exist and this doc is on `main` (the hook script runs from the main checkout):
+Done on 2026-11-28. To redo it, the Cover bot must exist and this doc must be on `main` (the hook script runs from the main checkout):
 
 - The Cover bot must be named `Cover`: `ops/wake-cover.sh` messages `bot:Cover`
-- Copy the repo's `.claude/settings.json` into Coach's bot folder (`~/.orca/bots/<coach name>/.claude/settings.json`), since a bot runs in its own folder, not the repo
 - Wake log: `.cover-wake.log` in the main checkout
 - Test: run `ops/wake-cover.sh` by hand and check Cover's chat gets the message
 
 ## Template bots to add
 
-The 4 core bots do the building. Template bots only watch and report, so keep them few: each one is more noise to read and more usage spent. If Orca lets you pick a model per bot, run these on whichever model you're not leaning on most, so they don't eat Coach's usage limit.
+None of these are set up: Yao runs only Cover for now. Template bots only watch and report, so keep them few: each one is more noise to read and more usage spent. If one gets added, Orca creates bots only from a bot's chat, so ask Cover to create it from the template, and run it on a non-Claude model so it doesn't eat Coach's usage limit.
 
 | Template | Add when | Setup notes |
 | --- | --- | --- |
-| Unreviewed agent work | Now | Every merge needs your OK, so you're the bottleneck. This is your daily "what's waiting on me" list |
-| Daily standup notes | Now | Point it at `HANDOFF.md` and merged PRs, so it summarizes the same log the coordinators keep instead of guessing |
-| Workspace cleanup | Now | The duel worktrees are already finished. Let it offer removals, but approve each one |
+| Unreviewed agent work | When merges pile up | Every merge needs your OK, so you're the bottleneck. This is your daily "what's waiting on me" list |
+| Daily standup notes | When you want a daily summary | Point it at `HANDOFF.md` and merged PRs, so it summarizes the same log the coordinators keep instead of guessing |
+| Workspace cleanup | When worktrees pile up | The duel worktrees are already finished. Let it offer removals, but approve each one |
 | CI failures | After step 1a, once CI is running | Explains failed checks and tracks flaky ones. Playwright and render checks are the likely flaky ones |
 | Docs upkeep | After step 3 | Flags when `docs/`, `AGENTS.md` or the build plan drift from merged code |
 | Pull request review | Optional | Only as a third look. The cross-model review (Engine reviews Coach, Coach reviews Court) stays the real gate |
