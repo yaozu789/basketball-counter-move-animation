@@ -1,0 +1,26 @@
+id: o-drive-weak
+type: move
+side: ball_handler
+name: Drive weak
+why: Go where he sends you, fast
+explanation: Attack the weak-hand side before he can slide.
+from_states: [w-forced]
+counters: [d-wall]
+reads:
+  on_ball_defender: { shade: strong_side }
+mechanisms: [speed]
+outcomes:
+  - key: drive
+    label: drive
+    next_state: w-drive
+    likelihood: { base: likely }
+  - key: lost
+    label: turnover
+    terminal: turnover
+    likelihood:
+      base: unlikely
+      shifts:
+        - { when: { weak_hand_handle: defender_edge }, step: 1 }
+poses: ps-drive
+level: rec
+verification: { status: proposed }

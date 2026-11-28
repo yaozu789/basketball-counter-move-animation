@@ -1,0 +1,12 @@
+node_modules/
+generated/
+evidence/
+dist/
+package-lock.json
+docs/plans/
+docs/review/
+basketball-counter-engine-v0-build-brief.md
+research/
+IDEAS.md
+DECISIONS.md
+*.md

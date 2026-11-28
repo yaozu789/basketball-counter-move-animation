@@ -1,0 +1,35 @@
+id: w-spaced
+type: state
+label: Crowding
+description: Fixture state w-spaced.
+decider: on_ball_defender
+window: setup
+level: rec
+players:
+  bh:
+    {
+      role: ball_handler,
+      spot: top,
+      facing: basket,
+      stance: mid,
+      strong_hand_shown: no,
+      weight: centered,
+      shoulders_hips: square,
+      momentum: none,
+      eyes_on_rim: no,
+    }
+  df:
+    {
+      role: on_ball_defender,
+      spot: top,
+      facing: ball_handler,
+      stance: low,
+      distance: crowd,
+      position: in_front,
+      shade: square,
+      weight: balanced,
+      hands: active,
+      momentum: none,
+      hips: square,
+    }
+ball: { holder: bh, status: triple_threat, hand: both, position: low }

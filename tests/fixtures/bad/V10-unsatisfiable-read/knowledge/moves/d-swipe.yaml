@@ -1,0 +1,33 @@
+id: d-swipe
+type: move
+side: on_ball_defender
+name: Swipe
+why: Ball is low on his weak hand
+explanation: Swipe up at the ball on the dribble side.
+from_states: [w-drive]
+counters: [o-drive-weak]
+reads:
+  ball: { status: live_dribble, hand: strong }
+matchup:
+  weak_hand_handle: [even, defender_edge]
+mechanisms: [timing]
+outcomes:
+  - key: steal
+    label: steal
+    terminal: steal
+    poses: ps-swipe-steal
+    likelihood:
+      base: unlikely
+      shifts:
+        - { when: { quickness: defender_edge }, step: 1 }
+  - key: foul
+    label: foul, re-check
+    reset: defensive_foul
+    likelihood: { base: unlikely }
+  - key: miss
+    label: beaten
+    next_state: w-beaten
+    likelihood: { base: even }
+poses: ps-swipe
+level: rec
+verification: { status: proposed }

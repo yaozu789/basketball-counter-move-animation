@@ -1,0 +1,11 @@
+- id: rc-fix-overguard
+  claim: Overguard the strong side to push him to his weak hand
+  sources:
+    - { url: "https://example.com/a", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+    - { url: "https://example.com/b", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+  agreement: consistent
+- id: rc-fix-no-reach
+  claim: Don't reach; defend with your feet
+  sources:
+    - { url: "https://example.com/c", kind: coaching_article, accessed: 2026-11-27, read: article_text }
+  agreement: single_source

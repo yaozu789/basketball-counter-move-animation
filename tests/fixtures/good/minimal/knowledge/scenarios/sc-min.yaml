@@ -1,0 +1,10 @@
+id: sc-min
+type: scenario
+label: Fixture check ball
+description: Smallest graph that exercises every structural validator.
+ruleset: nba
+start_state: w-check
+possession: off
+players:
+  - { id: bh, role: ball_handler, team: off }
+  - { id: df, role: on_ball_defender, team: def }

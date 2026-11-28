@@ -1,0 +1,9 @@
+id: ps-swipe-steal
+type: pose_sequence
+description: Ball pops loose, defender secures it
+part: resolution
+beats: 4
+tracks:
+  ball_handler: { keys: [{ beat: 0, pose: bh_triple_threat }, { beat: 4, pose: bh_stumble }] }
+  on_ball_defender: { keys: [{ beat: 0, pose: df_stance_arm }, { beat: 4, pose: df_hold_ball }] }
+ball: [{ beat: 0, at: stripped }]

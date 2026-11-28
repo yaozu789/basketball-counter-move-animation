@@ -1,0 +1,21 @@
+id: w-check
+type: state
+label: Check ball
+description: Fixture state w-check.
+decider: on_ball_defender
+window: decision
+level: rec
+players:
+  bh:
+    {
+      role: ball_handler,
+      spot: top,
+      facing: basket,
+      stance: mid,
+      strong_hand_shown: no,
+      weight: centered,
+      shoulders_hips: square,
+      momentum: none,
+      eyes_on_rim: no,
+    }
+ball: { holder: bh, status: triple_threat, hand: both, position: low }

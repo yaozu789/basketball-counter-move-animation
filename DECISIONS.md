@@ -82,3 +82,18 @@ Y1–Y25 live in `IDEAS.md` and are not changed by anything below.
 | Q-4 | Force-weak foot cue: drop the strong-side foot back (US Sports Camps, the brief) or step it forward (Basketball For Coaches)? | Drop it back, as the brief says |
 | Q-5 | Agents push with Yao's GitHub token, so admin bypass works for them too. Separate agent account now, or later? | Same token; gap logged here |
 | Q-6 | Oliver Xu: nothing attributed to him could be read. A readable post or interview, if you know one | His claims stay draft |
+
+## 5. Step 1a calls (Claude Code, 2026-11-27; Yao may veto)
+
+| # | Decision | Why |
+| --- | --- | --- |
+| F-1 | Install with npm 11+ (`npm ci`). Node 24 in CI ships it; Node 22.18+ works locally | npm 10.9.8 crashes resolving vitest's optional peers (arborist `edgesOut` bug) |
+| F-2 | Keep `typescript-eslint` 8.72.2 and `eslint` 10.14.0 despite a moderate minimatch advisory; revisit 2026-12-11 | The fixed versions (8.74.0, 10.16.0) are under two weeks old. Dev-only lint globbing on our own files, no untrusted input |
+| F-3 | A defensive foul is `reset: defensive_foul` on an outcome, not a terminal; V08 counts it as bad for the defender | Implements Y-6 without losing "no sure things" for defender moves |
+| F-4 | Moves carry `legality: legal \| illegal` | Implements Y-10 |
+| F-5 | Claim sources may say `counts: false` with a note; V13 checks `agreement` against the count mechanically | Two links to one text, or a source that doesn't back the specific detail, shouldn't count twice |
+| F-6 | Schema errors (V01) stop the run; V11 owns moves with no conditions, V06 skips them | Each bad fixture must trip only its own validator |
+| F-7 | V18 (pose handoff) is warning-only until step 4, so it has no bad fixture yet | The brief makes it an error only after step 4 |
+| F-8 | Coverage (V04, V05, V12, V15) runs on a preview of offered-moves and tier logic in `tools/validate/coverage.ts`, replaced by `engine/rules.ts` in step 3 | R4 needs the report from 1a; `engine/` belongs to Codex |
+| F-9 | The state map (`npm run map`) shows the default matchup only; trait sliders arrive in the step 5 UI | Avoids a third copy of the rules logic in the map page |
+| F-10 | `ui/main.ts` and `index.html` are placeholders so the build and e2e harness run; Cursor replaces them in step 5 | Step 1a must prove Vite and Playwright work |

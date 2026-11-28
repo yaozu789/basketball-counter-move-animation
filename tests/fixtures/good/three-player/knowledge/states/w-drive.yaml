@@ -1,0 +1,36 @@
+id: w-drive
+type: state
+label: Weak-hand drive
+description: Fixture state w-drive.
+decider: on_ball_defender
+window: decision
+level: rec
+players:
+  bh:
+    {
+      role: ball_handler,
+      spot: nail,
+      facing: basket,
+      stance: low,
+      strong_hand_shown: yes,
+      weight: forward,
+      shoulders_hips: turned_weak,
+      momentum: toward_basket,
+      eyes_on_rim: no,
+    }
+  df:
+    {
+      role: on_ball_defender,
+      spot: nail,
+      facing: ball_handler,
+      stance: low,
+      distance: crowd,
+      position: in_front,
+      shade: square,
+      weight: balanced,
+      hands: active,
+      momentum: away_from_basket,
+      hips: open_weak,
+    }
+  ob: { role: off_ball, spot: top_deep, facing: basket, stance: high }
+ball: { holder: bh, status: live_dribble, hand: weak, position: low }
