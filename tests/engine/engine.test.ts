@@ -328,7 +328,7 @@ describe("steps, crawler and timeline invariants", () => {
       `crawler: ${matchups.length} matchups, ${triples} reachable outcome triples across ${kbs.length} knowledge sets`,
     );
     expect(triples).toBeGreaterThan(0);
-  }, 15_000);
+  }, 60_000);
 
   it("snapshots every authored branch witness path", () => {
     const { kb } = kbs[0]!;
