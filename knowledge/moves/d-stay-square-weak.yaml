@@ -1,0 +1,33 @@
+id: d-stay-square-weak
+type: move
+side: on_ball_defender
+name: Stay square
+why: "You're as quick as him: stay in front through the spin"
+explanation: "Don't open your hips or reach. Slide with the spin and beat him to the spot he spins to."
+from_states: [w-spin-read-weak]
+counters: [o-spin-strong]
+reads:
+  ball_handler: { momentum: weak_side }
+matchup:
+  quickness: [even, defender_edge]
+mechanisms: [leverage]
+outcomes:
+  - key: dead
+    label: he picks it up
+    next_state: w-dead-dribble
+    likelihood: { base: even }
+  - key: beaten
+    label: beaten (slice 4)
+    terminal: not_modeled
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { quickness: defender_edge }
+          step: -1
+        - when: { ball_hand_handle: attacker_edge }
+          step: 1
+poses: ps-stay-square-weak
+level: rec
+verification:
+  status: sourced
+  claims: [rc-no-reach, rc-stay-low]

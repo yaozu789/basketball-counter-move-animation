@@ -5,8 +5,8 @@ name: Hip check
 why: "You're stronger: pin his hips off his line"
 explanation: Slide in and bump his hip to knock him off his line. Under NBA rules a bump you start on a ball handler is a foul.
 legality: illegal
-from_states: [w-drive-weak, w-drive-strong]
-counters: [o-cross-back, o-drive-weak]
+from_states: [w-drive-weak]
+counters: [o-drive-weak, o-re-attack-weak]
 reads:
   ball: { status: live_dribble }
   ball_handler: { momentum: toward_basket }
@@ -14,8 +14,8 @@ matchup: { strength: defender_edge }
 mechanisms: [displacement]
 outcomes:
   - key: off_line
-    label: off his line (slice 3)
-    terminal: not_modeled
+    label: knocked off his line
+    next_state: w-contained
     likelihood: { base: even }
   - key: foul
     label: "foul, re-check"

@@ -1,0 +1,21 @@
+id: ps-shot-fake-pivot
+type: pose_sequence
+description: "Attacker sells the shot, then pivots for a shot"
+part: attempt
+beats: 4
+tracks:
+  ball_handler:
+    keys:
+      - beat: 0
+        pose: bh_triple_threat
+      - beat: 4
+        pose: bh_shot_fake
+  on_ball_defender:
+    keys:
+      - beat: 0
+        pose: df_stance_crowd_shade
+      - beat: 4
+        pose: df_bite_rise
+ball:
+  - beat: 0
+    at: held_both

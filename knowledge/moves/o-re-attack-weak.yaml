@@ -1,0 +1,41 @@
+id: o-re-attack-weak
+type: move
+side: ball_handler
+name: Re-attack weak
+why: "He's sitting on your strong side; go where he sends you, fast"
+explanation: "Read his shade, then attack his weak-side hip with a hard first step, ball low and protected by your off arm."
+from_states: [w-crowd-live]
+counters: [d-close-space]
+reads:
+  on_ball_defender: { distance: crowd, shade: strong_side }
+mechanisms: [speed]
+outcomes:
+  - key: drive
+    label: he slides with you
+    next_state: w-drive-weak
+    likelihood: { base: likely }
+  - key: blow_by
+    label: blow-by (slice 4)
+    terminal: not_modeled
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { quickness: attacker_edge }
+          step: 1
+        - when: { quickness: defender_edge }
+          step: -1
+  - key: lost
+    label: loses the ball
+    terminal: turnover
+    likelihood:
+      base: rare
+      shifts:
+        - when: { weak_hand_handle: defender_edge }
+          step: 1
+        - when: { weak_hand_handle: attacker_edge }
+          step: -1
+poses: ps-re-attack-weak
+level: rec
+verification:
+  status: sourced
+  claims: [rc-first-step, rc-read-before-attack]

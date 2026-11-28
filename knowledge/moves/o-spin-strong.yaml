@@ -1,0 +1,26 @@
+id: o-spin-strong
+type: move
+side: ball_handler
+name: Spin
+why: "He's chest to chest on you and your handle on this hand beats his hands"
+explanation: "Plant your inside foot beside his lead foot and spin away from his momentum. Keep the ball tight to your hip as you switch hands."
+from_states: [w-contained-strong]
+counters: [d-beat-to-spot-early-strong, d-chest-to-chest-strong, d-hip-check-strong]
+reads:
+  on_ball_defender: { position: in_front, distance: arm }
+matchup: { ball_hand_handle: attacker_edge }
+mechanisms: [leverage]
+outcomes:
+  - key: spun
+    label: spun off him
+    next_state: w-spin-read-weak
+    likelihood: { base: likely }
+  - key: lost
+    label: loses it on the spin
+    terminal: turnover
+    likelihood: { base: rare }
+poses: ps-spin-strong
+level: rec
+verification:
+  status: sourced
+  claims: [rc-spin-when-cut-off]

@@ -1,0 +1,31 @@
+id: w-spin-read
+type: state
+label: Spin
+description: "Attacker spins off the defender's body, ball switching hands."
+decider: on_ball_defender
+window: decision
+level: rec
+players:
+  p1:
+    role: ball_handler
+    spot: nail
+    facing: basket
+    stance: low
+    strong_hand_shown: yes
+    weight: centered
+    shoulders_hips: turned_strong
+    momentum: strong_side
+    eyes_on_rim: no
+  p2:
+    role: on_ball_defender
+    spot: nail
+    facing: ball_handler
+    stance: low
+    distance: arm
+    position: in_front
+    shade: square
+    weight: balanced
+    hands: active
+    momentum: none
+    hips: square
+ball: { holder: p1, status: live_dribble, hand: strong, position: protected }

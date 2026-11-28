@@ -1,0 +1,12 @@
+id: p-stay-down
+type: principle
+side: on_ball_defender
+rule: Stay on the floor until the shooter leaves it
+why: "Leave early and he fakes you into the air, then walks into an open shot or draws the foul."
+followed_by: [d-contest-high]
+broken_by: [d-fly-at-shooter]
+exploited_by: [o-shot-fake-pivot]
+level: fundamental
+verification:
+  status: sourced
+  claims: [rc-no-bite-on-fakes]

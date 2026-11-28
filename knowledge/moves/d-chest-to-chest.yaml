@@ -4,8 +4,8 @@ side: on_ball_defender
 name: Chest to chest
 why: "You're as quick as him: win the first dribble"
 explanation: "Beat him to the spot, set your feet and take his drive on your chest. Don't reach."
-from_states: [w-drive-weak, w-drive-strong]
-counters: [o-cross-back, o-drive-weak]
+from_states: [w-drive-weak]
+counters: [o-drive-weak, o-re-attack-weak]
 reads:
   ball: { status: live_dribble }
   ball_handler: { momentum: toward_basket }
@@ -14,8 +14,8 @@ matchup:
 mechanisms: [leverage]
 outcomes:
   - key: contained
-    label: contained (slice 3)
-    terminal: not_modeled
+    label: contained
+    next_state: w-contained
     likelihood: { base: likely }
   - key: beaten
     label: beaten (slice 4)

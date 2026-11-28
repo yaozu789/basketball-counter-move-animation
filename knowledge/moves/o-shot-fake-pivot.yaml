@@ -1,0 +1,29 @@
+id: o-shot-fake-pivot
+type: move
+side: ball_handler
+name: "Shot fake, pivot"
+why: "Your dribble is dead and he's right on you"
+explanation: "Sell the shot to get him up, then pivot or step through for a shot. Keep your pivot foot down."
+from_states: [w-dead-dribble]
+counters: [d-jump-the-spin, d-jump-the-spin-weak, d-stay-square, d-stay-square-weak]
+reads:
+  on_ball_defender: { distance: crowd }
+mechanisms: [deception]
+outcomes:
+  - key: open
+    label: "he bites, open look"
+    terminal: shot_open
+    likelihood: { base: unlikely }
+  - key: contested
+    label: contested shot
+    terminal: shot_contested
+    likelihood: { base: likely }
+  - key: travel
+    label: travels
+    terminal: turnover
+    likelihood: { base: rare }
+poses: ps-shot-fake-pivot
+level: rec
+verification:
+  status: sourced
+  claims: [rc-shot-fake-vs-riser, rc-nba-gather-two-steps]

@@ -1,0 +1,29 @@
+id: o-pull-up
+type: move
+side: ball_handler
+name: Pull up
+why: "You're a reliable shooter and he's giving you a step"
+explanation: Stop on the dribble and rise straight up before he closes the gap.
+from_states: [w-contained, w-contained-strong]
+counters:
+  [
+    d-beat-to-spot-early,
+    d-chest-to-chest,
+    d-hip-check,
+    d-beat-to-spot-early-strong,
+    d-chest-to-chest-strong,
+    d-hip-check-strong,
+  ]
+reads:
+  on_ball_defender: { distance: arm }
+matchup: { shooting_threat: reliable }
+mechanisms: [space]
+outcomes:
+  - key: rise
+    label: rises
+    next_state: w-pullup-read
+poses: ps-pull-up
+level: rec
+verification:
+  status: sourced
+  claims: [rc-pullup-vs-space]

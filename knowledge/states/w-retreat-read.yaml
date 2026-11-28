@@ -1,0 +1,31 @@
+id: w-retreat-read
+type: state
+label: Retreat
+description: Attacker backs out with a retreat dribble to reset.
+decider: on_ball_defender
+window: decision
+level: rec
+players:
+  p1:
+    role: ball_handler
+    spot: top
+    facing: basket
+    stance: low
+    strong_hand_shown: yes
+    weight: centered
+    shoulders_hips: turned_weak
+    momentum: away_from_basket
+    eyes_on_rim: no
+  p2:
+    role: on_ball_defender
+    spot: top
+    facing: ball_handler
+    stance: low
+    distance: cushion
+    position: in_front
+    shade: square
+    weight: balanced
+    hands: active
+    momentum: none
+    hips: square
+ball: { holder: p1, status: live_dribble, hand: weak, position: low }

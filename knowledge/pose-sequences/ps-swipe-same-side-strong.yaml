@@ -1,0 +1,21 @@
+id: ps-swipe-same-side-strong
+type: pose_sequence
+description: Defender swipes up at the ball on the dribble side
+part: attempt
+beats: 3
+tracks:
+  ball_handler:
+    keys:
+      - beat: 0
+        pose: bh_dribble_drive
+      - beat: 3
+        pose: bh_dribble_drive
+  on_ball_defender:
+    keys:
+      - beat: 0
+        pose: df_slide_strong
+      - beat: 3
+        pose: df_swipe_same_side
+ball:
+  - beat: 0
+    at: dribble_strong

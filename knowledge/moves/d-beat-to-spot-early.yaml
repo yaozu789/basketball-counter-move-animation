@@ -4,8 +4,8 @@ side: on_ball_defender
 name: "Give ground, cut him off"
 why: "He's quicker: take the angle early instead of sliding with him"
 explanation: "Give a step of cushion and run to the spot ahead of his drive, so his speed carries him into you instead of past you."
-from_states: [w-drive-weak, w-drive-strong]
-counters: [o-cross-back, o-drive-weak]
+from_states: [w-drive-weak]
+counters: [o-drive-weak, o-re-attack-weak]
 reads:
   ball: { status: live_dribble }
   ball_handler: { momentum: toward_basket }
@@ -13,8 +13,8 @@ matchup: { quickness: attacker_edge }
 mechanisms: [space]
 outcomes:
   - key: contained
-    label: cut off (slice 3)
-    terminal: not_modeled
+    label: cut off
+    next_state: w-contained
     likelihood:
       base: even
       shifts:

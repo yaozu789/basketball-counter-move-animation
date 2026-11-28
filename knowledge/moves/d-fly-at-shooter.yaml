@@ -1,0 +1,29 @@
+id: d-fly-at-shooter
+type: move
+side: on_ball_defender
+name: Fly at him
+why: Jump at the shot to block it (failure move)
+explanation: Leave your feet early and jump at him.
+from_states: [w-pullup-read]
+counters: [o-pull-up]
+reads:
+  ball_handler: { eyes_on_rim: yes }
+mechanisms: [timing]
+outcomes:
+  - key: foul
+    label: "foul, re-check"
+    reset: defensive_foul
+    likelihood: { base: even }
+  - key: contested
+    label: contested shot
+    terminal: shot_contested
+    likelihood: { base: even }
+  - key: open
+    label: "flies past the release, open"
+    terminal: shot_open
+    likelihood: { base: unlikely }
+poses: ps-fly-at-shooter
+level: rec
+verification:
+  status: sourced
+  claims: [rc-no-bite-on-fakes, rc-contest-vertical]
