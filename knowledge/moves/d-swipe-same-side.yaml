@@ -5,7 +5,7 @@ name: Swipe same side
 why: The ball is low on his dribbling side and his handle there is no better than yours
 explanation: "Stay in front, then swipe up at the ball on the side he's dribbling. A studied risk, not a blind gamble."
 from_states: [w-drive-weak]
-counters: [o-drive-weak, o-re-attack-weak]
+counters: [o-drive-weak]
 reads:
   ball: { status: live_dribble, position: low }
   ball_handler: { momentum: toward_basket }

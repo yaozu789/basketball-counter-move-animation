@@ -5,7 +5,7 @@ name: "Give ground, cut him off"
 why: "He's quicker: take the angle early instead of sliding with him"
 explanation: "Give a step of cushion and run to the spot ahead of his drive, so his speed carries him into you instead of past you."
 from_states: [w-drive-weak]
-counters: [o-drive-weak, o-re-attack-weak]
+counters: [o-drive-weak]
 reads:
   ball: { status: live_dribble }
   ball_handler: { momentum: toward_basket }

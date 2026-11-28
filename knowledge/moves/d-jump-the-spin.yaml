@@ -22,5 +22,5 @@ outcomes:
 poses: ps-jump-the-spin
 level: rec
 verification:
-  status: proposed
+  status: sourced
   claims: [rc-cushion-vs-quicker, rc-legal-guarding-position]

@@ -28,4 +28,4 @@ players:
     hands: active
     momentum: none
     hips: square
-ball: { holder: p1, status: live_dribble, hand: strong, position: protected }
+ball: { holder: p1, status: live_dribble, hand: both, position: protected }

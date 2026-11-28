@@ -5,7 +5,7 @@ name: Reach
 why: The ball is right there (failure move)
 explanation: Reach in at the dribble instead of moving your feet.
 from_states: [w-drive-weak]
-counters: [o-drive-weak, o-re-attack-weak]
+counters: [o-drive-weak]
 reads:
   ball: { status: live_dribble }
   ball_handler: { momentum: toward_basket }

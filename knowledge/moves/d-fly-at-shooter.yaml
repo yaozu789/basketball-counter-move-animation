@@ -19,7 +19,7 @@ outcomes:
     terminal: shot_contested
     likelihood: { base: even }
   - key: open
-    label: "flies past the release, open"
+    label: "he waits you out, open"
     terminal: shot_open
     likelihood: { base: unlikely }
 poses: ps-fly-at-shooter

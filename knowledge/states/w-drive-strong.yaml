@@ -1,7 +1,7 @@
 id: w-drive-strong
 type: state
 label: Strong-hand drive
-description: Attacker crossed back and drives to his strong hand. Defender recovered in front.
+description: Attacker crossed back to his strong hand. Defender has to recover in front of the new direction.
 decider: on_ball_defender
 window: decision
 level: rec

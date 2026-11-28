@@ -19,5 +19,3 @@ tracks:
 ball:
   - beat: 0
     at: dribble_weak
-  - beat: 4
-    at: dribble_strong

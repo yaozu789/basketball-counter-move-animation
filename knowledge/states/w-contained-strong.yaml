@@ -1,7 +1,7 @@
 id: w-contained-strong
 type: state
 label: "Contained, strong hand"
-description: "Defender stopped the drive after recovering from the cross-back. The attacker still has his strong-hand dribble."
+description: "Defender recovered from the cross back and is in front again. The attacker still has his dribble, now in his strong hand."
 decider: ball_handler
 window: decision
 level: rec

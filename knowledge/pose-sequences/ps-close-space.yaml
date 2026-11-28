@@ -1,6 +1,6 @@
 id: ps-close-space
 type: pose_sequence
-description: "Defender follows him out to crowd his dribble again"
+description: "Defender follows him out to arm's length"
 part: attempt
 beats: 3
 tracks:
@@ -13,9 +13,9 @@ tracks:
   on_ball_defender:
     keys:
       - beat: 0
-        pose: df_stance_arm
-      - beat: 3
         pose: df_stance_crowd_shade
+      - beat: 3
+        pose: df_slide_strong
 ball:
   - beat: 0
     at: dribble_weak

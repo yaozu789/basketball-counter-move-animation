@@ -13,7 +13,7 @@ players:
     stance: mid
     strong_hand_shown: yes
     weight: centered
-    shoulders_hips: square
+    shoulders_hips: turned_weak
     momentum: none
     eyes_on_rim: no
   p2:

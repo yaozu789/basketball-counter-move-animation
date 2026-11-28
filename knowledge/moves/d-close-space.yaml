@@ -1,18 +1,18 @@
 id: d-close-space
 type: move
 side: on_ball_defender
-name: Crowd again
+name: Close the space
 why: "He's backing out: don't let him reset for free"
-explanation: "Follow him out, crowd the live dribble and shade his strong hand again."
+explanation: "Follow him out and get back to arm's length before he's set again."
 from_states: [w-retreat-read]
-counters: [o-retreat, o-retreat-strong]
+counters: [o-retreat]
 reads:
   ball_handler: { momentum: away_from_basket }
 mechanisms: [space]
 outcomes:
   - key: reset
-    label: crowded again
-    next_state: w-crowd-live
+    label: reset at the top (later)
+    terminal: not_modeled
 poses: ps-close-space
 level: rec
 verification:

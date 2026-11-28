@@ -5,7 +5,7 @@ name: Chest to chest
 why: "You're as quick as him: win the first dribble"
 explanation: "Beat him to the spot, set your feet and take his drive on your chest. Don't reach."
 from_states: [w-drive-weak]
-counters: [o-drive-weak, o-re-attack-weak]
+counters: [o-drive-weak]
 reads:
   ball: { status: live_dribble }
   ball_handler: { momentum: toward_basket }

@@ -1,0 +1,35 @@
+id: d-recover-in-front
+type: move
+side: on_ball_defender
+name: Recover in front
+why: "He crossed back: flip your hips and get back in front"
+explanation: Drop-step toward the new direction and beat him to the spot on his strong side.
+from_states: [w-drive-strong]
+counters: [o-cross-back]
+reads:
+  ball: { status: live_dribble, hand: strong }
+mechanisms: [speed]
+outcomes:
+  - key: contained
+    label: back in front
+    next_state: w-contained-strong
+    likelihood:
+      base: likely
+      shifts:
+        - when: { quickness: attacker_edge }
+          step: -1
+        - when: { quickness: defender_edge }
+          step: 1
+  - key: beaten
+    label: beaten (slice 4)
+    terminal: not_modeled
+    likelihood:
+      base: unlikely
+      shifts:
+        - when: { strong_hand_handle: attacker_edge }
+          step: 1
+poses: ps-recover-in-front
+level: rec
+verification:
+  status: sourced
+  claims: [rc-win-first-dribble]

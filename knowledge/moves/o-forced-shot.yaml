@@ -2,10 +2,10 @@ id: o-forced-shot
 type: move
 side: ball_handler
 name: Forced shot
-why: "Your dribble is dead and his hands are active"
+why: "Dead dribble, nothing better: get a shot up"
 explanation: Rise over him from where you are.
 from_states: [w-dead-dribble]
-counters: [d-jump-the-spin, d-jump-the-spin-weak, d-stay-square, d-stay-square-weak]
+counters: [d-jump-the-spin, d-stay-square]
 reads:
   on_ball_defender: { hands: active }
 mechanisms: [length]

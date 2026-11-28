@@ -1,6 +1,6 @@
-id: ps-jump-the-spin-weak
+id: ps-recover-in-front
 type: pose_sequence
-description: Defender steps to the spot the spin lands on
+description: Defender flips his hips and slides back in front on the strong side
 part: attempt
 beats: 4
 tracks:
@@ -9,13 +9,13 @@ tracks:
       - beat: 0
         pose: bh_dribble_drive
       - beat: 4
-        pose: bh_spin
+        pose: bh_dribble_drive
   on_ball_defender:
     keys:
       - beat: 0
         pose: df_stance_crowd_shade
       - beat: 4
-        pose: df_sprint
+        pose: df_slide_strong
 ball:
   - beat: 0
-    at: dribble_weak
+    at: dribble_strong
