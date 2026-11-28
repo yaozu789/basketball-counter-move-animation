@@ -23,7 +23,7 @@ const openScene = async (page: Page): Promise<void> => {
 };
 
 test("captures both cameras and every named pose without a blank canvas", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   mkdirSync(EVIDENCE_DIR, { recursive: true });
   const errors = watchErrors(page);
   await openScene(page);
@@ -81,6 +81,13 @@ test("captures both cameras and every named pose without a blank canvas", async 
       window.__SCENE_SPIKE__.setStanceView(player);
     }, pose);
     await page.screenshot({ path: `${EVIDENCE_DIR}/${pose.file}` });
+  }
+  for (const pose of poses) {
+    await page.evaluate(({ index, player }) => {
+      window.__SCENE_SPIKE__.setPose(index);
+      window.__SCENE_SPIKE__.setSideView(player);
+    }, pose);
+    await page.screenshot({ path: `${EVIDENCE_DIR}/side-${pose.file}` });
   }
 
   expect(errors).toEqual([]);

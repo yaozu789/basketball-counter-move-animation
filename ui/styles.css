@@ -66,7 +66,7 @@ button {
   position: absolute;
   z-index: 1;
   top: 34px;
-  left: 42px;
+  left: clamp(210px, 18vw, 250px);
   pointer-events: none;
 }
 

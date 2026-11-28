@@ -63,6 +63,7 @@ export class SceneSpike {
   private readonly clock = new SceneClock();
   private cameraMode: CameraMode | "stance" = "courtside";
   private stancePlayer: 0 | 1 = 0;
+  private stanceViewOffsetZ = 0;
   private snapshot: SceneSnapshot = {
     beatIndex: 0,
     beatLabel: poseBeats[0]?.label ?? "",
@@ -118,6 +119,16 @@ export class SceneSpike {
   }
 
   setStanceView(player: 0 | 1): void {
+    this.stanceViewOffsetZ = player === 0 ? -2.8 : 2.8;
+    this.useStanceCamera(player);
+  }
+
+  setSideView(player: 0 | 1): void {
+    this.stanceViewOffsetZ = 0;
+    this.useStanceCamera(player);
+  }
+
+  private useStanceCamera(player: 0 | 1): void {
     this.cameraMode = "stance";
     this.stancePlayer = player;
     this.playerA.group.visible = player === 0;
@@ -182,8 +193,7 @@ export class SceneSpike {
       const targetGroup = this.stancePlayer === 0 ? this.playerA.group : this.playerB.group;
       const target = targetGroup.position.clone();
       target.y = 0.96;
-      const viewOffsetZ = this.stancePlayer === 0 ? -2.8 : 2.8;
-      this.stanceCamera.position.set(target.x + 4.8, 1.02, target.z + viewOffsetZ);
+      this.stanceCamera.position.set(target.x + 4.8, 1.02, target.z + this.stanceViewOffsetZ);
       this.stanceCamera.lookAt(target);
     }
 

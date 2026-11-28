@@ -5,6 +5,7 @@ interface SceneSpikeApi {
   setCamera(mode: CameraMode): void;
   setPose(index: number): void;
   setStanceView(player: 0 | 1): void;
+  setSideView(player: 0 | 1): void;
   resume(): void;
   getMetrics(): { readonly averageFrameMs: number };
 }
@@ -128,6 +129,7 @@ window.__SCENE_SPIKE__ = {
   setCamera: chooseCamera,
   setPose: (index) => scene.setPose(index),
   setStanceView: (player) => scene.setStanceView(player),
+  setSideView: (player) => scene.setSideView(player),
   resume: () => scene.resume(),
   getMetrics: () => ({ averageFrameMs: scene.getSnapshot().averageFrameMs }),
 };
