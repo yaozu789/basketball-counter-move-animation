@@ -34,29 +34,50 @@
 # ---------------------------------------------------------------- defense
 
 - id: rc-force-weak-hand
-  claim: Overguard the strong side (drop the foot on that side, lead hand up) so the ball handler has to go to his weak hand or retreat
+  claim: Overguard the ball handler's strong side so he has to go to his weak hand or retreat
   sources:
     - { url: "https://www.ussportscamps.com/tips/basketball/3-tips-ball-defense", kind: coaching_article, accessed: 2026-11-27, read: article_text }
-    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 28: higher lead foot on the preferred side; only the other hand or a retreat dribble is left" }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 28: overplay the preferred side; only the other hand or a retreat dribble is left" }
     - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "over-guard the strong side, slide without crossing feet, stay between him and the basket" }
     - { url: "https://nfhs.org/articles/how-its-coached-and-how-its-called-basketball-guarding/", kind: coaching_article, accessed: 2026-11-27, read: not_read, note: "HTTP 403 to agents" }
     - { url: "https://www.breakthroughbasketball.com/defense/onball", kind: coaching_article, accessed: 2026-11-27, read: not_read, note: "HTTP 403 to agents" }
   agreement: consistent
 
-- id: rc-triple-threat-hands
-  claim: Against a triple threat, keep one hand above the ball to take away the shot and the other low near the ball, without leaving your feet
+
+- id: rc-force-weak-foot-cue
+  claim: Which foot to drop when overguarding the strong side
   sources:
-    - { url: "https://www.ussportscamps.com/tips/basketball/3-tips-ball-defense", kind: coaching_article, accessed: 2026-11-27, read: article_text }
-    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 39: one hand traces the ball, the other below it" }
+    - { url: "https://www.ussportscamps.com/tips/basketball/3-tips-ball-defense", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "vs a right-hander: approach straight on, drop the right foot back, left hand up" }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 28: a higher lead foot on the preferred side (the opposite foot cue)" }
+  agreement: conflicting
+  conflict: "The two read sources give opposite foot cues; the brief uses 'drop the foot on that side'. Needs Yao or a third source (Codex spot-check, 2026-11-27)"
+
+- id: rc-triple-threat-hands
+  claim: Against a triple threat, keep a hand high above the ball to take away the shot, without leaving your feet
+  sources:
+    - { url: "https://www.ussportscamps.com/tips/basketball/3-tips-ball-defense", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "hand above the ball when it is below his midsection" }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 39" }
     - { url: "https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'stick hand' high and active to take away the jumper" }
   agreement: consistent
 
-- id: rc-arms-length-gap
-  claim: Guard the ball at about an arm's length, a gap that lets you read his first move without giving up a driving angle
+- id: rc-low-hand-on-ball
+  claim: Keep the other hand low, below the ball, to tap or poke it loose
+  sources:
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 39: one hand traces the ball, the other below it" }
+  agreement: single_source
+
+- id: rc-reaction-gap
+  claim: Keep a gap off the ball handler that lets you read his first move without giving up a driving angle
+  sources:
+    - { url: "https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'reactionary gap'" }
+    - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 37 (gives the gap as about an arm's length)" }
+  agreement: consistent
+
+- id: rc-arms-length
+  claim: That gap is about one arm's length, fingertips just reaching him
   sources:
     - { url: "https://www.basketballforcoaches.com/basketball-defense-tips/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "tip 37" }
-    - { url: "https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'reactionary gap'" }
-  agreement: consistent
+  agreement: single_source
 
 - id: rc-stay-low
   claim: Stay low and wide in stance for the whole possession; standing tall or narrow costs balance and gets you beaten
@@ -67,11 +88,17 @@
   agreement: consistent
 
 - id: rc-win-first-dribble
-  claim: Stop the ball early - win the first one or two dribbles in the space right in front of you, keeping your hips in front of his
+  claim: Stop the ball early - pressure it and keep your hips in front of his so he can't get started
   sources:
-    - { url: "https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'guard your yard': win the first two dribbles" }
+    - { url: "https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'guard your yard'" }
     - { url: "https://coachesinsider.com/womens-basketball/seven-rules-on-defending-the-dribble-drive-article-2/", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "NABC / T.J. Otzelberger: constant ball pressure, hips in front, level him off" }
   agreement: consistent
+
+- id: rc-first-two-dribbles
+  claim: Success on the ball means winning his first two dribbles, in about a six-foot box in front of you
+  sources:
+    - { url: "https://pgcbasketball.com/blog/how-to-teach-on-ball-defense-that-works-in-games", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'guard your yard'" }
+  agreement: single_source
 
 - id: rc-jrue-first-dribble
   claim: Jrue Holiday stays attached to the driver's hip and steers the drive with his body, one step at a time, using strength to play bigger than his size
@@ -92,7 +119,7 @@
   claim: The NBA restricted-area arc (4 ft) only stops a charge for a secondary defender. The primary on-ball defender in a 1v1 can draw a charge inside it if he has legal guarding position
   sources:
     - { url: "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf", kind: rulebook, accessed: 2026-11-27, read: rulebook_text, note: "Comments on the Rules II.C" }
-    - { url: "https://official.nba.com/nba-rule-authority-restricted-area-and-verticality-plays/", kind: rulebook, accessed: 2026-11-27, read: article_text, note: "2014 Rule Authority page, same rule for secondary defenders" }
+    - { url: "https://official.nba.com/nba-rule-authority-restricted-area-and-verticality-plays/", kind: rulebook, accessed: 2026-11-27, read: article_text, note: "2014 NBA Rule Authority page: official rule explanation, not rulebook text; distinct from the PDF" }
   agreement: consistent
 
 - id: rc-nba-defender-contact-illegal
@@ -166,12 +193,12 @@
   agreement: consistent
 
 - id: rc-turn-and-run
-  claim: Once the driver is past your hip, stop sliding, turn and sprint on an angle toward the rim to get back in his path
+  claim: Once the driver is past you, stop sliding and sprint toward the rim with him instead of reaching
   sources:
     - { url: "https://www.coachesclipboard.net/Defense1on1Drill.html", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "'run with' drill: sprint to the hoop even when beaten, run with the ball instead of reaching" }
     - { url: "https://www.breakthroughbasketball.com/pdfs/11defensedrills.pdf", kind: coaching_article, accessed: 2026-11-27, read: not_read, note: "search snippet only ('turn and run'); Breakthrough returns 403 to agents" }
   agreement: single_source
-  gap: "The 'on an angle' part is in search snippets only (Coaching Toolbox 'beat to point'), not in a read page"
+  gap: "The brief's 'on a rim-side angle' detail has no read source (search snippets only); proposed"
 
 - id: rc-jrue-chase-down
   claim: Jrue Holiday's recovery speed keeps him in plays after he is beaten, and he contests or blocks from behind
@@ -249,9 +276,9 @@
 - id: rc-spin-when-cut-off
   claim: When the defender is on your hip and a crossover won't work, spin away from him with the ball kept tight
   sources:
-    - { url: "https://coachprincetonbasketball.com/basketball-moves", kind: coaching_article, accessed: 2026-11-27, read: article_text }
-    - { url: "https://www.basketballforcoaches.com/?p=6810", kind: coaching_article, accessed: 2026-11-27, read: article_text }
-  agreement: consistent
+    - { url: "https://coachprincetonbasketball.com/basketball-moves", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "gives the trigger: on your hip, crossover won't work" }
+    - { url: "https://www.basketballforcoaches.com/?p=6810", kind: coaching_article, accessed: 2026-11-27, read: article_text, note: "generic spin technique only, no trigger" }
+  agreement: single_source   # only one source gives the cut-off trigger
 
 - id: rc-pullup-vs-space
   claim: Pull up for the jumper when the defender retreats or gives space to protect the rim

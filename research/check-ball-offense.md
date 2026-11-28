@@ -34,7 +34,7 @@ An overlong jab or a lost pivot lets him recover. **Rocker step** counters a def
 **Rip through.** A low, hard swing across the body into a one-dribble drive (`rc-rip-through`). **Gap:** no read source ties it to *reaching hands* specifically, so the brief's trigger stays proposed.
 
 **When cut off** (row 4a):
-- Spin away when he's on your hip and a crossover won't work (`rc-spin-when-cut-off`).
+- Spin away when he's on your hip and a crossover won't work (`rc-spin-when-cut-off`; only one source gives the trigger).
 - Pull up when he gives space (`rc-pullup-vs-space`).
 - Retreat dribble to reset (`rc-retreat-reset`).
 
@@ -55,7 +55,7 @@ An overlong jab or a lost pivot lets him recover. **Rocker step** counters a def
 | 2 | Drive weak hand, fast | rc-first-step, rc-read-before-attack | technique sourced. The trait conditions (weak-hand handle, quickness) are our model, not a source claim |
 | 2 | Cross back to the strong hand vs the overplay | rc-cross-vs-overplay, rc-force-weak-hand | sourced |
 | 2 | Jab, then rip through vs reaching hands | rc-jab-series, rc-rip-through | jab sourced, rip-vs-reach proposed |
-| 4a | Spin, pull up, or retreat | rc-spin-when-cut-off, rc-pullup-vs-space, rc-retreat-reset | sourced |
+| 4a | Spin, pull up, or retreat | rc-spin-when-cut-off, rc-pullup-vs-space, rc-retreat-reset | pull-up and retreat sourced; spin trigger single source |
 | 5b | Pull up if he overruns, finish if he trails, far-side if he's longer | rc-floater-vs-length | mostly proposed. Floater single source |
 
 ## Creator leads still to search (English and Chinese)
