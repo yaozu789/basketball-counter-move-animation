@@ -32,6 +32,17 @@ Nothing merges unless `npm run check` passes and the step's gate evidence is att
 - `npm run map -- <kb root>` writes an interactive state map to `evidence/map-<name>.html`.
 - Banned patterns are ESLint rules (`eslint.config.js`), each proven by `tests/lint/banned.test.ts`. Don't disable them; ask in `TASKS.md`.
 
+## Coordinating the build
+
+One coordinator at a time: the lead Claude window (Coach) or the Cover bot (Codex). `.coordinator` in the main checkout (gitignored) says `active: coach` or `active: cover`. Full protocol: `docs/orca-bot-team.md`.
+
+- Coordinate (dispatch, merge, write task cards) only while `.coordinator` names you. Otherwise do only what your task card says
+- Keep `HANDOFF.md` current after every merge, dispatch or decision. Before you near your usage limit, write it in full: current step, in flight, done, next, waiting on Yao
+- Picking up after a handoff: read `HANDOFF.md`, `git log` since it and open PRs first, and re-read what the other coordinator merged. Build on the latest commits; never regenerate files over someone else's work
+- Hand back only at a gate, never mid-step
+- A Claude turn that fails on a rate limit or outage wakes Cover automatically (`ops/wake-cover.sh`)
+- Never `git stash` (the stash is shared by every worktree); park work as a WIP commit on your branch
+
 ## Writing style in code
 
 - Basketball explanations go in knowledge records, never in comments (comments are capped at 2 lines).
