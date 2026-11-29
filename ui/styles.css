@@ -1233,7 +1233,7 @@ button {
   text-transform: uppercase;
 }
 
-.trait-list fieldset > div,
+.trait-list fieldset > div:not(.trait-levels),
 .scouting-settings > div {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
