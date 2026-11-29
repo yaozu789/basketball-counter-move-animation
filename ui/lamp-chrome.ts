@@ -27,7 +27,10 @@ export function syncLampChromeLayout(
     explorer.style.removeProperty("--lamp-clearance-left");
     return;
   }
-  if (scene === null || camera !== "courtside") return;
+  if (scene === null || camera !== "courtside") {
+    explorer.style.removeProperty("--lamp-clearance-left");
+    return;
+  }
   const projected = scene.projectClient(LAMP_PROJECTION_POINTS);
   const maxX = projected.reduce(
     (right, point) => (point.inFront && point.x > right ? point.x : right),

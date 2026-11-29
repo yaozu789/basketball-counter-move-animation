@@ -226,6 +226,48 @@ async function assertChromeSeparation(page: Page, label: string) {
   expect(overlaps, `${label}: header chrome overlaps player name bars`).toEqual([]);
 }
 
+const staleTopdownCourtsideOffset = `
+  .explorer[data-testid='explorer']{--lamp-clearance-left:489px!important}
+`;
+
+async function assertRestartHitTarget(page: Page, label: string) {
+  const hit = await page.evaluate(() => {
+    const restart = document.querySelector<HTMLElement>(".explorer-mark");
+    const tools = document.querySelector<HTMLElement>(".explorer-tools");
+    const matchup = document.querySelector<HTMLElement>("[data-panel-toggle='matchup']");
+    if (restart === null || tools === null || matchup === null) return { missing: true as const };
+    const restartRect = restart.getBoundingClientRect();
+    const toolsRect = tools.getBoundingClientRect();
+    const matchupRect = matchup.getBoundingClientRect();
+    const clickX = restartRect.left + restartRect.width * 0.5;
+    const clickY = restartRect.top + restartRect.height * 0.5;
+    const blockedByTools =
+      clickX >= toolsRect.left &&
+      clickX <= toolsRect.right &&
+      clickY >= toolsRect.top &&
+      clickY <= toolsRect.bottom;
+    const blockedByMatchup =
+      clickX >= matchupRect.left &&
+      clickX <= matchupRect.right &&
+      clickY >= matchupRect.top &&
+      clickY <= matchupRect.bottom;
+    const topElement = document.elementFromPoint(clickX, clickY);
+    const onRestart = topElement === restart || topElement?.closest(".explorer-mark") !== null;
+    return {
+      missing: false as const,
+      clickX,
+      clickY,
+      blockedByTools,
+      blockedByMatchup,
+      onRestart,
+    };
+  });
+  expect(hit.missing, `${label}: restart control present`).toBe(false);
+  expect(hit.blockedByTools, `${label}: restart center blocked by toolbar`).toBe(false);
+  expect(hit.blockedByMatchup, `${label}: restart center blocked by Matchup`).toBe(false);
+  expect(hit.onRestart, `${label}: restart center on restart link`).toBe(true);
+}
+
 async function assertBreadcrumbHitTarget(page: Page, label: string) {
   const hit = await page.evaluate(() => {
     const crumb = document.querySelector<HTMLElement>("[data-testid='breadcrumbs'] button");
@@ -409,6 +451,80 @@ for (const viewport of boundaryViewports) {
     await assertClearance(page, `${viewport.name} check-ball`);
   });
 }
+
+test("top down clears stale courtside lamp offset after Ref resize path", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 720 });
+  await ready(page);
+  await page.waitForFunction(() => {
+    const explorer = document.querySelector<HTMLElement>("[data-testid='explorer']");
+    return (
+      explorer !== null &&
+      Number.parseInt(getComputedStyle(explorer).getPropertyValue("--lamp-clearance-left"), 10) >
+        200
+    );
+  });
+  await page.locator("[data-camera='topdown']").click();
+  await page.setViewportSize({ width: 821, height: 720 });
+  await page.waitForFunction(() => {
+    const explorer = document.querySelector<HTMLElement>("[data-testid='explorer']");
+    return (
+      explorer !== null &&
+      getComputedStyle(explorer).getPropertyValue("--lamp-clearance-left").trim() === ""
+    );
+  });
+  await assertRestartHitTarget(page, "topdown 821x720");
+  await page.locator("[data-camera='courtside']").click();
+  await page.waitForFunction(() => {
+    const explorer = document.querySelector<HTMLElement>("[data-testid='explorer']");
+    const api = window.__bce;
+    if (explorer === null || api === undefined) return false;
+    if (getComputedStyle(explorer).getPropertyValue("--lamp-clearance-left").trim() === "")
+      return false;
+    const brand = document.querySelector<HTMLElement>(".explorer-mark")?.getBoundingClientRect();
+    if (brand === undefined) return false;
+    return api
+      .landmarks()
+      .points.filter((point) => point.id.startsWith("left-corner-lamp-emitter."))
+      .every(
+        (point) =>
+          point.x + 4 < brand.left ||
+          point.x - 4 > brand.right ||
+          point.y + 4 < brand.top ||
+          point.y - 4 > brand.bottom,
+      );
+  });
+  await assertClearance(page, "courtside round-trip 821x720");
+  await assertBreadcrumbHitTarget(page, "courtside round-trip 821x720");
+});
+
+test("stale courtside offset on top down blocks restart center like Ref repro", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 720 });
+  await ready(page);
+  await page.locator("[data-camera='topdown']").click();
+  await injectProbeStyle(page, staleTopdownCourtsideOffset);
+  await page.setViewportSize({ width: 821, height: 720 });
+  const hit = await page.evaluate(() => {
+    const restart = document.querySelector<HTMLElement>(".explorer-mark");
+    const matchup = document.querySelector<HTMLElement>("[data-panel-toggle='matchup']");
+    if (restart === null || matchup === null) return { missing: true as const };
+    const restartRect = restart.getBoundingClientRect();
+    const matchupRect = matchup.getBoundingClientRect();
+    const clickX = restartRect.left + restartRect.width * 0.5;
+    const clickY = restartRect.top + restartRect.height * 0.5;
+    return {
+      missing: false as const,
+      blockedByMatchup:
+        clickX >= matchupRect.left &&
+        clickX <= matchupRect.right &&
+        clickY >= matchupRect.top &&
+        clickY <= matchupRect.bottom,
+    };
+  });
+  expect(hit.missing, "probe controls present").toBe(false);
+  expect(hit.blockedByMatchup, "stale offset should block restart on Matchup").toBe(true);
+});
 
 test("courtside lamp chrome tracks viewport resize without playback", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
