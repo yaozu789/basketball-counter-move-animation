@@ -2,6 +2,19 @@ import kbData from "../generated/kb.json" with { type: "json" };
 import { fromData } from "../engine/from-data.ts";
 import type { Segment } from "../engine/timeline.ts";
 import type { Matchup, Move, State } from "../schema/index.ts";
+import {
+  COMPARED_TRAITS,
+  defaultMatchup,
+  defaultMatchupLevels,
+  edgeMagnitude,
+  LEVEL_LABELS,
+  levelsToEdge,
+  levelsToMatchup,
+  matchupToLevels,
+  TRAIT_LEVELS,
+  type MatchupLevels,
+} from "./matchup-levels.ts";
+import { roleProportions, type BodyProportions } from "../render/proportions.ts";
 import type { PlaybackSpeed } from "../render/clock.ts";
 import type { RenderFrame } from "../render/frame.ts";
 import type { JointName } from "../render/frame.ts";
@@ -66,17 +79,6 @@ const seed = params.get("seed") ?? "courtside";
 const compactLayout = window.matchMedia("(max-width: 820px)").matches;
 const loopback = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(window.location.hostname);
 const e2eMode = params.get("e2e") === "1" && loopback;
-
-const defaultMatchup = (): Matchup => ({
-  quickness: "even",
-  size_length: "even",
-  strength: "even",
-  strong_hand_handle: "even",
-  weak_hand_handle: "even",
-  shooting_threat: "streaky",
-  scouted_strong_hand: "known",
-  strong_hand: { p1: "right" },
-});
 
 const label = (value: string): string => value.replaceAll("_", " ");
 const roleLabel = (role: Perspective): string =>
@@ -221,6 +223,7 @@ const scrubber = requireElement<HTMLInputElement>("[data-scrub]");
 const cameraButtons = [...app.querySelectorAll<HTMLButtonElement>("[data-camera]")];
 const speedButtons = [...app.querySelectorAll<HTMLButtonElement>("[data-speed]")];
 
+let matchupLevels = defaultMatchupLevels();
 let matchup = defaultMatchup();
 let session: ExplorerSession = createExplorerSession(kb, { matchup, seed });
 let explorer: ExplorerSnapshot = session.getSnapshot();
@@ -364,40 +367,66 @@ const renderBreadcrumbs = (): void => {
     ?.scrollIntoView({ inline: "nearest", block: "nearest" });
 };
 
+const edgeSummary = (trait: (typeof COMPARED_TRAITS)[number]): string => {
+  const { attacker, defender } = matchupLevels[trait];
+  const edge = levelsToEdge(attacker, defender);
+  if (edge === "even") return "Even";
+  const magnitude = edgeMagnitude(attacker, defender);
+  const side = edge === "attacker_edge" ? "O" : "D";
+  return magnitude >= 2 ? `${side} big edge` : `${side} edge`;
+};
+
+const levelButtons = (
+  trait: (typeof COMPARED_TRAITS)[number],
+  side: "attacker" | "defender",
+): string =>
+  TRAIT_LEVELS.map(
+    (level) => `
+      <button type="button" data-matchup-trait="${trait}" data-matchup-side="${side}"
+        data-level="${level}"
+        class="${matchupLevels[trait][side] === level ? "is-active" : ""}"
+        aria-label="${side} ${LEVEL_LABELS[level]}">
+        ${level}
+      </button>`,
+  ).join("");
+
 const renderMatchup = (): void => {
-  const traits = [
-    ["quickness", "Quickness", ["attacker_edge", "even", "defender_edge"]],
-    ["size_length", "Size / length", ["attacker_edge", "even", "defender_edge"]],
-    ["strength", "Strength", ["attacker_edge", "even", "defender_edge"]],
-    ["strong_hand_handle", "Strong-hand handle", ["attacker_edge", "even", "defender_edge"]],
-    ["weak_hand_handle", "Weak-hand handle", ["attacker_edge", "even", "defender_edge"]],
-    ["shooting_threat", "Shooting threat", ["none", "streaky", "reliable"]],
-  ] as const;
   matchupPanel.innerHTML = `
     <div class="panel-title">
-      <div><span>Matchup</span><strong>What changes the answer</strong></div>
+      <div><span>Matchup</span><strong>Per-side levels → edges</strong></div>
       <button type="button" data-panel-close="matchup" aria-label="Close matchup">Close</button>
     </div>
-    <div class="trait-list">
-      ${traits
-        .map(
-          ([key, name, values]) => `
-            <fieldset data-matchup-trait="${key}">
-              <legend>${name}</legend>
-              <div>
-                ${values
-                  .map(
-                    (value) => `
-                      <button type="button" data-trait-key="${key}" data-trait-value="${value}"
-                        class="${matchup[key] === value ? "is-active" : ""}">
-                        ${value === "attacker_edge" ? "Attacker" : value === "defender_edge" ? "Defender" : label(value)}
-                      </button>`,
-                  )
-                  .join("")}
-              </div>
-            </fieldset>`,
-        )
-        .join("")}
+    <div class="matchup-key">
+      <span class="matchup-key__side matchup-key__side--offense">O offense</span>
+      <span class="matchup-key__side matchup-key__side--defense">D defense</span>
+    </div>
+    <div class="trait-list trait-list--levels">
+      ${COMPARED_TRAITS.map(
+        (trait) => `
+          <fieldset data-matchup-trait="${trait}">
+            <legend>${label(trait)} <em>${edgeSummary(trait)}</em></legend>
+            <div class="trait-levels">
+              <span class="trait-levels__label">O</span>
+              <div class="trait-levels__row">${levelButtons(trait, "attacker")}</div>
+              <span class="trait-levels__label">D</span>
+              <div class="trait-levels__row">${levelButtons(trait, "defender")}</div>
+            </div>
+          </fieldset>`,
+      ).join("")}
+      <fieldset data-matchup-trait="shooting_threat">
+        <legend>Shooting threat</legend>
+        <div class="trait-row">
+          ${(["none", "streaky", "reliable"] as const)
+            .map(
+              (value) => `
+                <button type="button" data-trait-key="shooting_threat" data-trait-value="${value}"
+                  class="${matchup.shooting_threat === value ? "is-active" : ""}">
+                  ${label(value)}
+                </button>`,
+            )
+            .join("")}
+        </div>
+      </fieldset>
     </div>
     <div class="scouting-settings">
       <span>Strong-hand scouting</span>
@@ -478,9 +507,19 @@ const renderState = (): void => {
   renderMap();
 };
 
-const updateMatchup = (next: Matchup): void => {
+const syncBodyProportions = (state: State): void => {
+  const { attacker, defender } = matchupLevels.size_length;
+  const sizes: Record<string, BodyProportions> = {};
+  for (const [, player] of Object.entries(state.players)) {
+    sizes[player.role] = roleProportions(attacker, defender, player.role);
+  }
+  scene?.setProportions(sizes);
+};
+
+const updateMatchup = (next: Matchup, levels: MatchupLevels = matchupToLevels(next)): void => {
   if (scene === null) return;
   matchup = next;
+  matchupLevels = levels;
   pendingMove = null;
   forcedOutcome = null;
   animationPending = false;
@@ -496,6 +535,7 @@ const updateMatchup = (next: Matchup): void => {
   lastResult = explorer.breadcrumbs.at(-1)?.label ?? "";
   scene.setTimeline(currentSegments, false);
   scene.seek(explorer.frameTimeMs);
+  syncBodyProportions(kb.states.get(currentStateId)!);
   app.dataset.animationState = "idle";
   renderMatchup();
   renderState();
@@ -570,6 +610,7 @@ const restoreTrail = (index: number): void => {
   lastResult = explorer.breadcrumbs.at(-1)?.label ?? "";
   scene.setTimeline(currentSegments, false);
   scene.seek(explorer.frameTimeMs);
+  syncBodyProportions(kb.states.get(currentStateId)!);
   app.dataset.animationState = "idle";
   renderMatchup();
   renderState();
@@ -619,22 +660,48 @@ readsPanel.addEventListener("click", (event) => {
 matchupPanel.addEventListener("click", (event) => {
   if (animationPending) return;
   const target = event.target as Element;
+  const levelButton = target.closest<HTMLButtonElement>("[data-matchup-side][data-level]");
+  if (
+    levelButton?.dataset.matchupTrait !== undefined &&
+    levelButton.dataset.matchupSide !== undefined &&
+    levelButton.dataset.level !== undefined
+  ) {
+    const trait = levelButton.dataset.matchupTrait as (typeof COMPARED_TRAITS)[number];
+    const side = levelButton.dataset.matchupSide as "attacker" | "defender";
+    const level = Number(levelButton.dataset.level) as MatchupLevels[typeof trait][typeof side];
+    const nextLevels: MatchupLevels = {
+      ...matchupLevels,
+      [trait]: { ...matchupLevels[trait], [side]: level },
+    };
+    updateMatchup(
+      levelsToMatchup(nextLevels, {
+        shooting_threat: matchup.shooting_threat,
+        scouted_strong_hand: matchup.scouted_strong_hand,
+        strong_hand: matchup.strong_hand,
+      }),
+      nextLevels,
+    );
+    return;
+  }
   const trait = target.closest<HTMLButtonElement>("[data-trait-key]");
   if (trait?.dataset.traitKey !== undefined && trait.dataset.traitValue !== undefined) {
-    updateMatchup({
-      ...matchup,
-      [trait.dataset.traitKey]: trait.dataset.traitValue,
-    } as Matchup);
+    updateMatchup(
+      {
+        ...matchup,
+        [trait.dataset.traitKey]: trait.dataset.traitValue,
+      } as typeof matchup,
+      matchupLevels,
+    );
     return;
   }
   const scouting = target.closest<HTMLButtonElement>("[data-scouting]");
   if (scouting?.dataset.scouting === "known" || scouting?.dataset.scouting === "unknown") {
-    updateMatchup({ ...matchup, scouted_strong_hand: scouting.dataset.scouting });
+    updateMatchup({ ...matchup, scouted_strong_hand: scouting.dataset.scouting }, matchupLevels);
     return;
   }
   const hand = target.closest<HTMLButtonElement>("[data-strong-hand]");
   if (hand?.dataset.strongHand === "left" || hand?.dataset.strongHand === "right")
-    updateMatchup({ ...matchup, strong_hand: { p1: hand.dataset.strongHand } });
+    updateMatchup({ ...matchup, strong_hand: { p1: hand.dataset.strongHand } }, matchupLevels);
 });
 
 type PanelName = "map" | "matchup" | "reads";
@@ -773,5 +840,6 @@ if (e2eMode)
 
 renderMatchup();
 renderState();
+syncBodyProportions(initialState);
 app.dataset.animationState = "idle";
 app.dataset.ready = "true";

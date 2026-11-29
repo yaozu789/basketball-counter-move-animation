@@ -4,6 +4,7 @@ import { SceneClock, type ClockSample, type PlaybackSpeed } from "./clock.ts";
 import { populateCourt } from "./court.ts";
 import { StickFigure } from "./figure.ts";
 import { frame, type RenderFrame } from "./frame.ts";
+import { neutralProportions, type BodyProportions } from "./proportions.ts";
 
 export type CameraMode = "courtside" | "topdown";
 
@@ -18,7 +19,7 @@ export interface RendererSnapshot {
 }
 
 const COURT_OFFSET_Z = -5.72;
-export const RIM_WORLD: readonly [number, number, number] = [0, 3.05, -5.72];
+export const RIM_WORLD: readonly [number, number, number] = [0, 3.0400625, -5.72];
 const COURTSIDE_FOV = 32;
 const COURTSIDE_ASPECT = 16 / 9;
 const NARROW_VIEW_MAX_WIDTH = 820;
@@ -68,6 +69,7 @@ export class RendererScene {
   private readonly clock = new SceneClock();
   private cameraMode: CameraMode = "courtside";
   private segments: readonly Segment[];
+  private proportions: Readonly<Record<string, BodyProportions>> = {};
   private durationMs = 0;
   private snapshot: RendererSnapshot = {
     timeMs: 0,
@@ -153,6 +155,11 @@ export class RendererScene {
     this.clock.setSpeed(speed);
   }
 
+  setProportions(proportions: Readonly<Record<string, BodyProportions>>): void {
+    this.proportions = proportions;
+    this.renderFrame(this.clock.sample());
+  }
+
   getSnapshot(): RendererSnapshot {
     return this.snapshot;
   }
@@ -229,9 +236,13 @@ export class RendererScene {
 
   private readonly renderFrame = (sample: ClockSample): void => {
     const timeMs = Math.min(this.durationMs, sample.seconds * 1000);
-    const value = frame(this.segments, timeMs);
+    const value = frame(this.segments, timeMs, this.proportions);
     for (const [id, player] of Object.entries(value.players)) {
-      this.figures.get(id)?.applyFrame(player, COURT_OFFSET_Z);
+      const anchor = this.segments[0]?.anchors.start[id] as { readonly role?: string } | undefined;
+      const role = anchor?.role ?? id;
+      this.figures
+        .get(id)
+        ?.applyFrame(player, COURT_OFFSET_Z, this.proportions[role] ?? neutralProportions());
     }
     this.ball.position.set(
       value.ball.position[0],

@@ -4,7 +4,20 @@ const COURT_WIDTH = 15.2;
 const BASELINE_Z = -6.8;
 const HALF_COURT_Z = 7.2;
 const HOOP_Z = -5.72;
+const RIM_TUBE_RADIUS = 0.0079375;
+const RIM_INNER_RADIUS = 0.2286;
+const RIM_MAJOR_RADIUS = RIM_INNER_RADIUS + RIM_TUBE_RADIUS;
+const RIM_TOP_Y = 3.048;
+const RIM_CENTER_Y = RIM_TOP_Y - RIM_TUBE_RADIUS;
+const BACKBOARD_OFFSET = 0.381;
+const BACKBOARD_Z = HOOP_Z - BACKBOARD_OFFSET;
+const BACKBOARD_W = 1.83;
+const BACKBOARD_H = 1.07;
+const BACKBOARD_BOTTOM_Y = 2.743;
+const BACKBOARD_Y = BACKBOARD_BOTTOM_Y + BACKBOARD_H / 2;
+const BACKBOARD_FRONT_Z = BACKBOARD_Z - 0.001;
 const LINE_Y = 0.023;
+const LEFT_CORNER_LAMP: readonly [number, number, number] = [-7.55, -3.95, 0.88];
 
 const addStripe = (
   group: THREE.Group,
@@ -86,33 +99,66 @@ const createHoop = (): THREE.Group => {
     metalness: 0.45,
   });
 
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 3.55, 12), metal);
-  pole.position.set(0, 1.78, -7.32);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 3.52, 12), metal);
+  pole.position.set(0, 1.76, -7.22);
   pole.castShadow = true;
   group.add(pole);
 
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 1.02), metal);
-  arm.position.set(0, 3.34, -6.86);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.96), metal);
+  arm.position.set(0, BACKBOARD_Y + 0.04, BACKBOARD_Z - 0.34);
   arm.castShadow = true;
   group.add(arm);
 
-  const board = new THREE.Mesh(new THREE.BoxGeometry(1.82, 1.08, 0.055), boardMaterial);
-  board.position.set(0, 3.48, -6.36);
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(BACKBOARD_W, BACKBOARD_H, 0.05),
+    boardMaterial,
+  );
+  board.position.set(0, BACKBOARD_Y, BACKBOARD_Z - 0.026);
   board.castShadow = true;
   group.add(board);
 
-  const boardFrame = new THREE.Group();
-  addStripe(boardFrame, 1.9, 0.035, 0, 0, rimMaterial);
-  addStripe(boardFrame, 1.9, 0.035, 0, 1.08, rimMaterial);
-  addStripe(boardFrame, 0.035, 1.08, -0.94, 0.54, rimMaterial);
-  addStripe(boardFrame, 0.035, 1.08, 0.94, 0.54, rimMaterial);
-  boardFrame.rotation.x = Math.PI / 2;
-  boardFrame.position.set(0, 2.94, -6.325);
-  group.add(boardFrame);
+  const frameOutline = new THREE.Group();
+  const frameThickness = 0.035;
+  const frameDepth = 0.018;
+  const frameMaterial = rimMaterial;
+  const topY = BACKBOARD_BOTTOM_Y + BACKBOARD_H;
+  const leftX = -BACKBOARD_W / 2;
+  const rightX = BACKBOARD_W / 2;
+  const addBoardBar = (
+    width: number,
+    height: number,
+    x: number,
+    y: number,
+    depth: number,
+  ): void => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), frameMaterial);
+    bar.position.set(x, y, BACKBOARD_FRONT_Z);
+    frameOutline.add(bar);
+  };
+  addBoardBar(BACKBOARD_W, frameThickness, 0, topY - frameThickness / 2, frameDepth);
+  addBoardBar(BACKBOARD_W, frameThickness, 0, BACKBOARD_BOTTOM_Y + frameThickness / 2, frameDepth);
+  addBoardBar(
+    frameThickness,
+    BACKBOARD_H - frameThickness * 2,
+    leftX + frameThickness / 2,
+    BACKBOARD_BOTTOM_Y + BACKBOARD_H / 2,
+    frameDepth,
+  );
+  addBoardBar(
+    frameThickness,
+    BACKBOARD_H - frameThickness * 2,
+    rightX - frameThickness / 2,
+    BACKBOARD_BOTTOM_Y + BACKBOARD_H / 2,
+    frameDepth,
+  );
+  group.add(frameOutline);
 
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.024, 10, 32), rimMaterial);
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(RIM_MAJOR_RADIUS, RIM_TUBE_RADIUS, 10, 32),
+    rimMaterial,
+  );
   rim.rotation.x = Math.PI / 2;
-  rim.position.set(0, 3.05, HOOP_Z);
+  rim.position.set(0, RIM_CENTER_Y, HOOP_Z);
   rim.castShadow = true;
   group.add(rim);
 
@@ -125,12 +171,12 @@ const createHoop = (): THREE.Group => {
   for (let index = 0; index < 10; index += 1) {
     const angle = (index / 10) * Math.PI * 2;
     netVertices.push(
-      Math.cos(angle) * 0.22,
-      3.03,
-      HOOP_Z + Math.sin(angle) * 0.22,
-      Math.cos(angle) * 0.13,
-      2.68,
-      HOOP_Z + Math.sin(angle) * 0.13,
+      Math.cos(angle) * RIM_INNER_RADIUS,
+      RIM_CENTER_Y - 0.02,
+      HOOP_Z + Math.sin(angle) * RIM_INNER_RADIUS,
+      Math.cos(angle) * (RIM_INNER_RADIUS - 0.1),
+      RIM_CENTER_Y - 0.38,
+      HOOP_Z + Math.sin(angle) * (RIM_INNER_RADIUS - 0.1),
     );
   }
   const netGeometry = new THREE.BufferGeometry();
@@ -352,6 +398,17 @@ const createBackdrop = (): THREE.Group => {
   return group;
 };
 
+export const regulationHoopMetrics = {
+  rimInnerRadiusM: RIM_INNER_RADIUS,
+  rimTubeRadiusM: RIM_TUBE_RADIUS,
+  rimMajorRadiusM: RIM_MAJOR_RADIUS,
+  rimTopSurfaceM: RIM_TOP_Y,
+  rimCenterYm: RIM_CENTER_Y,
+  backboardFrontZm: BACKBOARD_FRONT_Z,
+  backboardBottomM: BACKBOARD_BOTTOM_Y,
+  backboardTopM: BACKBOARD_BOTTOM_Y + BACKBOARD_H,
+} as const;
+
 export const populateCourt = (scene: THREE.Scene): void => {
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(70, 70),
@@ -374,6 +431,7 @@ export const populateCourt = (scene: THREE.Scene): void => {
     createHoop(),
     createLamp(),
     createLamp(-8.45, 0.5, 0.71),
+    createLamp(...LEFT_CORNER_LAMP),
     createBackdrop(),
   );
 
@@ -391,8 +449,16 @@ export const populateCourt = (scene: THREE.Scene): void => {
 
   const rimLamp = new THREE.SpotLight(0xffd7a0, 1100, 17, 0.4, 0.76, 2);
   rimLamp.position.set(-7.87, 4.62, 0.5);
-  rimLamp.target.position.set(0, 3.1, HOOP_Z);
+  rimLamp.target.position.set(0, RIM_CENTER_Y, HOOP_Z);
   scene.add(rimLamp, rimLamp.target);
+
+  const cornerLamp = new THREE.SpotLight(0xffc48a, 920, 16, 0.52, 0.75, 2);
+  cornerLamp.position.set(-7.05, 5.65, LEFT_CORNER_LAMP[1]);
+  cornerLamp.target.position.set(-2.4, 0.16, -1.8);
+  cornerLamp.castShadow = true;
+  cornerLamp.shadow.mapSize.set(512, 512);
+  cornerLamp.shadow.bias = -0.00016;
+  scene.add(cornerLamp, cornerLamp.target);
 
   const rimLight = new THREE.DirectionalLight(0x527da0, 0.62);
   rimLight.position.set(5, 7, 8);
