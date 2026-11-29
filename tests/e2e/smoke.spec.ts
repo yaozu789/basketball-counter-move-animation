@@ -7,6 +7,7 @@ test("app shell loads with no console errors", async ({ page }) => {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/");
+  await page.locator("#app[data-ready='true']").waitFor();
   await expect(page.locator("#app")).toContainText("Counter Engine v0");
   expect(errors).toEqual([]);
 });

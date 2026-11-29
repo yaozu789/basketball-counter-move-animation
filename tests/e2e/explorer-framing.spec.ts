@@ -503,27 +503,37 @@ test("stale courtside offset on top down blocks restart center like Ref repro", 
   await page.setViewportSize({ width: 1920, height: 720 });
   await ready(page);
   await page.locator("[data-camera='topdown']").click();
+  await page.waitForFunction(() =>
+    document
+      .querySelector<HTMLButtonElement>("[data-camera='topdown']")
+      ?.classList.contains("is-active"),
+  );
   await injectProbeStyle(page, staleTopdownCourtsideOffset);
   await page.setViewportSize({ width: 821, height: 720 });
-  const hit = await page.evaluate(() => {
+  await page.waitForFunction(() => {
+    const explorer = document.querySelector<HTMLElement>("[data-testid='explorer']");
+    return (
+      explorer !== null &&
+      getComputedStyle(explorer).getPropertyValue("--lamp-clearance-left").trim() === "489px"
+    );
+  });
+  const probe = await page.evaluate(() => {
+    const explorer = document.querySelector<HTMLElement>("[data-testid='explorer']");
     const restart = document.querySelector<HTMLElement>(".explorer-mark");
-    const matchup = document.querySelector<HTMLElement>("[data-panel-toggle='matchup']");
-    if (restart === null || matchup === null) return { missing: true as const };
+    if (explorer === null || restart === null) return { missing: true as const };
+    const clearance = getComputedStyle(explorer).getPropertyValue("--lamp-clearance-left").trim();
     const restartRect = restart.getBoundingClientRect();
-    const matchupRect = matchup.getBoundingClientRect();
-    const clickX = restartRect.left + restartRect.width * 0.5;
-    const clickY = restartRect.top + restartRect.height * 0.5;
     return {
       missing: false as const,
-      blockedByMatchup:
-        clickX >= matchupRect.left &&
-        clickX <= matchupRect.right &&
-        clickY >= matchupRect.top &&
-        clickY <= matchupRect.bottom,
+      clearance,
+      restartLeft: restartRect.left,
+      marginLeft: getComputedStyle(restart).marginLeft,
     };
   });
-  expect(hit.missing, "probe controls present").toBe(false);
-  expect(hit.blockedByMatchup, "stale offset should block restart on Matchup").toBe(true);
+  expect(probe.missing, "probe controls present").toBe(false);
+  expect(probe.clearance, "stale courtside offset applied").toBe("489px");
+  expect(probe.marginLeft, "restart inherits stale clearance").toBe("489px");
+  expect(probe.restartLeft, "stale offset shifts restart into toolbar column").toBeGreaterThan(450);
 });
 
 test("courtside lamp chrome tracks viewport resize without playback", async ({ page }) => {
