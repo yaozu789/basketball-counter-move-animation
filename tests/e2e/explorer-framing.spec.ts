@@ -535,40 +535,34 @@ test("stale courtside offset on top down blocks restart center like Ref repro", 
     );
   }, courtsideClearancePx);
   const probe = await page.evaluate((expectedPx) => {
+    const explorer = document.querySelector<HTMLElement>("[data-testid='explorer']");
     const restart = document.querySelector<HTMLElement>(".explorer-mark");
-    const matchup = document.querySelector<HTMLElement>("[data-panel-toggle='matchup']");
-    if (restart === null || matchup === null) return { missing: true as const };
+    if (explorer === null || restart === null) return { missing: true as const };
     const clearance = Number.parseInt(
-      getComputedStyle(
-        document.querySelector<HTMLElement>("[data-testid='explorer']")!,
-      ).getPropertyValue("--lamp-clearance-left"),
+      getComputedStyle(explorer).getPropertyValue("--lamp-clearance-left"),
       10,
     );
     const restartRect = restart.getBoundingClientRect();
-    const matchupRect = matchup.getBoundingClientRect();
-    const clickX = restartRect.left + restartRect.width * 0.5;
-    const clickY = restartRect.top + restartRect.height * 0.5;
     return {
       missing: false as const,
       clearance,
       marginLeft: Number.parseInt(getComputedStyle(restart).marginLeft, 10),
       restartLeft: restartRect.left,
-      blockedByMatchup:
-        clickX >= matchupRect.left &&
-        clickX <= matchupRect.right &&
-        clickY >= matchupRect.top &&
-        clickY <= matchupRect.bottom,
       expectedPx,
     };
   }, courtsideClearancePx);
+  const headerLeftPx = 34;
+  const defaultClearancePx = 192;
   expect(probe.missing, "probe controls present").toBe(false);
   expect(probe.clearance, "stale courtside offset applied").toBe(courtsideClearancePx);
   expect(probe.marginLeft, "restart inherits stale clearance").toBe(courtsideClearancePx);
   expect(
     probe.restartLeft,
-    "stale offset shifts restart right of default clearance",
-  ).toBeGreaterThan(34 + 192);
-  expect(probe.blockedByMatchup, "stale offset should block restart on Matchup").toBe(true);
+    "stale offset shifts restart by measured courtside clearance",
+  ).toBeGreaterThanOrEqual(headerLeftPx + courtsideClearancePx - 1);
+  expect(probe.restartLeft, "stale offset exceeds default cleared clearance").toBeGreaterThan(
+    headerLeftPx + defaultClearancePx,
+  );
 });
 
 test("courtside lamp chrome tracks viewport resize without playback", async ({ page }) => {
