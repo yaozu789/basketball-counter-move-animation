@@ -175,6 +175,43 @@ function emitterSamples(landmarks: readonly Landmark[]): Landmark[] {
   return landmarks.filter((point) => point.id.startsWith("left-corner-lamp-emitter."));
 }
 
+async function assertChromeSeparation(page: Page, label: string) {
+  const overlaps = await page.evaluate(() => {
+    type DomRect = {
+      readonly left: number;
+      readonly top: number;
+      readonly right: number;
+      readonly bottom: number;
+    };
+    const overlapsRect = (a: DomRect, b: DomRect) =>
+      !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+    const nameBars = [...document.querySelectorAll<HTMLElement>(".name-bar")].filter(
+      (bar) => bar.closest("[data-testid='name-bars']")?.getAttribute("aria-hidden") !== "true",
+    );
+    const nameRects = nameBars.map((bar) => bar.getBoundingClientRect());
+    const chrome: { name: string; rect: DomRect }[] = [];
+    const brand = document.querySelector<HTMLElement>(".explorer-mark");
+    if (brand !== null) chrome.push({ name: "brand", rect: brand.getBoundingClientRect() });
+    document
+      .querySelectorAll<HTMLElement>("[data-testid='breadcrumbs'] button")
+      .forEach((button, index) => {
+        chrome.push({ name: `breadcrumbs-${index}`, rect: button.getBoundingClientRect() });
+      });
+    const hits: string[] = [];
+    for (const control of chrome) {
+      for (const nameRect of nameRects) {
+        if (overlapsRect(control.rect, nameRect)) {
+          hits.push(
+            `${control.name}×name-bar (${control.rect.left.toFixed(0)},${control.rect.top.toFixed(0)}-${control.rect.right.toFixed(0)},${control.rect.bottom.toFixed(0)})`,
+          );
+        }
+      }
+    }
+    return hits;
+  });
+  expect(overlaps, `${label}: header chrome overlaps player name bars`).toEqual([]);
+}
+
 async function assertBreadcrumbHitTarget(page: Page, label: string) {
   const hit = await page.evaluate(() => {
     const crumb = document.querySelector<HTMLElement>("[data-testid='breadcrumbs'] button");
@@ -232,7 +269,10 @@ async function assertClearance(page: Page, label: string) {
     }
   }
 
-  if (viewport!.width >= 821) await assertBreadcrumbHitTarget(page, label);
+  if (viewport!.width >= 821) {
+    await assertBreadcrumbHitTarget(page, label);
+    await assertChromeSeparation(page, label);
+  }
 }
 
 async function injectProbeStyle(page: Page, rules: string) {

@@ -421,6 +421,7 @@ button {
 
 .explorer {
   --dock-height: 228px;
+  --name-bars-top: 76px;
 }
 
 .explorer-header {
@@ -448,8 +449,8 @@ button {
 }
 
 @media (min-width: 821px) {
-  .explorer-header {
-    top: 96px;
+  .explorer {
+    --name-bars-top: 118px;
   }
 
   .explorer-mark {
@@ -479,10 +480,6 @@ button {
 }
 
 @media (min-width: 1400px) and (min-height: 800px) {
-  .explorer-header {
-    top: 108px;
-  }
-
   .explorer-mark {
     margin-left: max(164px, 12.5vw);
   }
@@ -606,7 +603,7 @@ button {
 .name-bars {
   position: absolute;
   z-index: 3;
-  top: 76px;
+  top: var(--name-bars-top);
   left: 50%;
   display: flex;
   gap: 1px;
