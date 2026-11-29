@@ -21,6 +21,9 @@ const LEFT_CORNER_LAMP: readonly [number, number, number] = [-8.45, 0.5, 0.71];
 const LAMP_HOUSING_OFFSET: readonly [number, number, number] = [0.58, 6.62, 0];
 const LAMP_PANEL_OFFSET: readonly [number, number, number] = [0.58, 6.505, 0];
 const LAMP_UPPER_POST_OFFSET: readonly [number, number, number] = [0, 5.8, 0];
+const LAMP_POLE_SAMPLE_BASE_Y = 0.55;
+const LAMP_POLE_SAMPLE_TOP_Y = 6.65;
+const LAMP_POLE_SAMPLE_STEP_Y = 0.45;
 const lampPartWorld = (
   x: number,
   z: number,
@@ -33,6 +36,18 @@ export const LEFT_CORNER_LAMP_UPPER_POST_WORLD = lampPartWorld(
   LAMP_UPPER_POST_OFFSET,
 );
 export const LEFT_CORNER_LAMP_HEAD_WORLD = LEFT_CORNER_LAMP_PANEL_WORLD;
+export const LEFT_CORNER_LAMP_POST_SAMPLES = Array.from(
+  {
+    length:
+      Math.floor((LAMP_POLE_SAMPLE_TOP_Y - LAMP_POLE_SAMPLE_BASE_Y) / LAMP_POLE_SAMPLE_STEP_Y) + 1,
+  },
+  (_, index) =>
+    lampPartWorld(...LEFT_CORNER_LAMP, [
+      0,
+      LAMP_POLE_SAMPLE_BASE_Y + index * LAMP_POLE_SAMPLE_STEP_Y,
+      0,
+    ]),
+);
 
 const addStripe = (
   group: THREE.Group,

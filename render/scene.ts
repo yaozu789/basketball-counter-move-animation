@@ -22,6 +22,7 @@ const COURT_OFFSET_Z = -5.72;
 export {
   LEFT_CORNER_LAMP_HEAD_WORLD,
   LEFT_CORNER_LAMP_PANEL_WORLD,
+  LEFT_CORNER_LAMP_POST_SAMPLES,
   LEFT_CORNER_LAMP_UPPER_POST_WORLD,
 } from "./court.ts";
 export const RIM_WORLD: readonly [number, number, number] = [0, 3.0400625, -5.72];

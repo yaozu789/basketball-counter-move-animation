@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   LEFT_CORNER_LAMP_HEAD_WORLD,
   LEFT_CORNER_LAMP_PANEL_WORLD,
+  LEFT_CORNER_LAMP_POST_SAMPLES,
   LEFT_CORNER_LAMP_UPPER_POST_WORLD,
   populateCourt,
 } from "../../render/court.ts";
@@ -51,5 +52,11 @@ describe("left-corner lamp landmarks", () => {
     expect(LEFT_CORNER_LAMP_UPPER_POST_WORLD[0]).toBeCloseTo(-8.45);
     expect(LEFT_CORNER_LAMP_UPPER_POST_WORLD[1]).toBeCloseTo(4.118);
     expect(LEFT_CORNER_LAMP_UPPER_POST_WORLD[2]).toBe(0.5);
+  });
+
+  it("samples the visible pole segment from base to head", () => {
+    expect(LEFT_CORNER_LAMP_POST_SAMPLES.length).toBeGreaterThan(10);
+    expect(LEFT_CORNER_LAMP_POST_SAMPLES[0]![1]).toBeCloseTo(0.3905);
+    expect(LEFT_CORNER_LAMP_POST_SAMPLES.at(-1)![1]).toBeCloseTo(4.544);
   });
 });
