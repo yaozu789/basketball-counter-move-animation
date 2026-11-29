@@ -33,6 +33,7 @@ import {
   type ExplorerSession,
   type ExplorerSnapshot,
 } from "./explorer-session.ts";
+import { syncLampChromeLayout } from "./lamp-chrome.ts";
 
 type Perspective = State["decider"];
 
@@ -571,6 +572,13 @@ const finishTransition = (): void => {
 };
 
 let scene: RendererScene | null = null;
+
+const refreshLampChromeLayout = (): void => {
+  const explorer = app.querySelector<HTMLElement>("[data-testid='explorer']");
+  if (explorer === null) return;
+  syncLampChromeLayout(scene, explorer, camera);
+};
+
 scene = new RendererScene(host, initialSegments, (snapshot, rendered) => {
   latestRenderFrame = rendered;
   frameCount += 1;
@@ -581,6 +589,7 @@ scene = new RendererScene(host, initialSegments, (snapshot, rendered) => {
   else if (snapshot.complete && app.dataset.animationState === "playing")
     app.dataset.animationState = "idle";
 });
+scene.setViewportChangeHandler(refreshLampChromeLayout);
 
 const playMove = (moveId: string): void => {
   if (animationPending || terminal !== null || scene === null) return;
@@ -757,6 +766,7 @@ cameraButtons.forEach((button) => {
   button.addEventListener("click", () => {
     camera = button.dataset.camera as CameraMode;
     scene?.setCamera(camera);
+    refreshLampChromeLayout();
     cameraButtons.forEach((candidate) =>
       candidate.classList.toggle("is-active", candidate === button),
     );
@@ -858,4 +868,5 @@ renderMatchup();
 renderState();
 syncBodyProportions(initialState);
 app.dataset.animationState = "idle";
+refreshLampChromeLayout();
 app.dataset.ready = "true";

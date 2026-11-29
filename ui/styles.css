@@ -454,7 +454,7 @@ button {
   }
 
   .explorer-mark {
-    margin-left: max(192px, 19vw);
+    margin-left: var(--lamp-clearance-left, 192px);
   }
 
   .breadcrumbs {
@@ -468,20 +468,14 @@ button {
 @media (min-width: 821px) and (max-height: 799px) {
   .breadcrumbs {
     flex: 1 1 100%;
-    margin-left: max(192px, 19vw);
+    margin-left: var(--lamp-clearance-left, 192px);
   }
 }
 
 @media (min-width: 821px) and (max-width: 900px) {
   .breadcrumbs {
     flex: 1 1 100%;
-    margin-left: max(192px, 19vw);
-  }
-}
-
-@media (min-width: 1400px) and (min-height: 800px) {
-  .explorer-mark {
-    margin-left: max(164px, 12.5vw);
+    margin-left: var(--lamp-clearance-left, 192px);
   }
 }
 

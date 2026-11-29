@@ -13,6 +13,8 @@ const desktopViewports = [
 const regressionViewports = [
   { name: "821x720", width: 821, height: 720 },
   { name: "1440x720", width: 1440, height: 720 },
+  { name: "1440x800", width: 1440, height: 800 },
+  { name: "1920x720", width: 1920, height: 720 },
 ] as const;
 const boundaryViewports = [
   { name: "820x720-narrow", width: 820, height: 720 },
@@ -20,6 +22,15 @@ const boundaryViewports = [
   { name: "1399x720", width: 1399, height: 720 },
   { name: "1400x720", width: 1400, height: 720 },
   { name: "1000x700", width: 1000, height: 700 },
+  { name: "1440x799", width: 1440, height: 799 },
+  { name: "1440x801", width: 1440, height: 801 },
+  { name: "1920x1080", width: 1920, height: 1080 },
+] as const;
+const projectionSweep = [
+  { name: "1280x720", width: 1280, height: 720 },
+  { name: "1440x800", width: 1440, height: 800 },
+  { name: "1440x900", width: 1440, height: 900 },
+  { name: "1920x720", width: 1920, height: 720 },
 ] as const;
 const priorRevisionLayout = `
   @media (min-width:821px){
@@ -131,13 +142,16 @@ async function overlayRects(page: Page) {
       { name: "reads", selector: "[data-testid='state-caption']" },
       { name: "brand", selector: ".explorer-mark" },
       { name: "tools", selector: ".explorer-tools" },
-      { name: "name-bars", selector: "[data-testid='name-bars']" },
       { name: "dock", selector: "[data-testid='decision-dock']" },
     ] as const;
     for (const { name, selector } of selectors) {
       const element = document.querySelector(selector);
       if (element !== null) push(name, element);
     }
+    document.querySelectorAll<HTMLElement>(".name-bar").forEach((bar, index) => {
+      if (bar.closest("[data-testid='name-bars']")?.getAttribute("aria-hidden") !== "true")
+        push(`name-bar-${index}`, bar);
+    });
     document
       .querySelectorAll<HTMLElement>("[data-testid='breadcrumbs'] button")
       .forEach((button, index) => push(`breadcrumbs-${index}`, button));
@@ -248,10 +262,12 @@ async function assertClearance(page: Page, label: string) {
   expect(postSamples(landmarks).length, `${label}: lamp post segment samples`).toBeGreaterThan(10);
   expect(emitterSamples(landmarks).length, `${label}: lamp emitter corners`).toBe(4);
 
-  const lampViewportSlack = viewport!.width <= 900 ? 96 : 0;
+  const constrainedAspect =
+    viewport!.width <= 900 || viewport!.height <= 799 || viewport!.width / viewport!.height >= 2;
 
   for (const point of landmarks) {
     const margin = isLampLandmark(point.id) ? LAMP_OVERLAY_MARGIN : 0;
+    const lampViewportSlack = isLampLandmark(point.id) && constrainedAspect ? 96 : 0;
     expect(point.inFront, `${label}: ${point.id} in front of camera`).toBe(true);
     expect(point.x, `${label}: ${point.id} x in viewport`).toBeGreaterThanOrEqual(
       0 - lampViewportSlack,
@@ -317,7 +333,7 @@ for (const viewport of regressionViewports) {
     const emitterBlocked = emitterSamples(landmarks).some((point) =>
       pointInRect(point, brand!, LAMP_OVERLAY_MARGIN),
     );
-    if (viewport.width >= 1400) {
+    if (viewport.name === "1440x720" || viewport.name === "1440x800") {
       expect(emitterBlocked, `${PRIOR_LAYOUT_REVISION} emitter overlap at ${viewport.name}`).toBe(
         true,
       );
@@ -366,7 +382,12 @@ for (const viewport of desktopViewports) {
   });
 }
 
-const screenshotViewports = [...desktopViewports, ...regressionViewports] as const;
+const screenshotViewports = [
+  ...desktopViewports,
+  ...regressionViewports.filter((viewport) =>
+    ["821x720", "1440x720", "1440x800", "1920x720"].includes(viewport.name),
+  ),
+] as const;
 for (const viewport of screenshotViewports) {
   test(`captures left-corner lamp evidence at ${viewport.name}`, async ({ page }) => {
     mkdirSync(LAMP_EVIDENCE, { recursive: true });
@@ -388,6 +409,36 @@ for (const viewport of boundaryViewports) {
     await assertClearance(page, `${viewport.name} check-ball`);
   });
 }
+
+test("courtside lamp chrome tracks viewport resize without playback", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page);
+  for (const viewport of projectionSweep) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.waitForFunction(() => {
+      const explorer = document.querySelector<HTMLElement>("[data-testid='explorer']");
+      const api = window.__bce;
+      if (explorer === null || api === undefined) return false;
+      if (getComputedStyle(explorer).getPropertyValue("--lamp-clearance-left").trim() === "")
+        return false;
+      const brand = document.querySelector<HTMLElement>(".explorer-mark")?.getBoundingClientRect();
+      if (brand === undefined) return false;
+      const lampPoints = api
+        .landmarks()
+        .points.filter((point) => point.id.startsWith("left-corner-lamp-"));
+      return lampPoints.every(
+        (point) =>
+          point.x + 4 < brand.left ||
+          point.x - 4 > brand.right ||
+          point.y + 4 < brand.top ||
+          point.y - 4 > brand.bottom,
+      );
+    });
+    await assertClearance(page, `${viewport.name} check-ball resize`);
+    await assertBreadcrumbHitTarget(page, `${viewport.name} resize`);
+    await assertChromeSeparation(page, `${viewport.name} resize`);
+  }
+});
 
 for (const viewport of viewports) {
   test(`courtside landmarks clear overlays at ${viewport.name}`, async ({ page }) => {

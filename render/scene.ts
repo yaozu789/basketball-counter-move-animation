@@ -87,6 +87,7 @@ export class RendererScene {
     paused: false,
     complete: false,
   };
+  private onViewportChange: (() => void) | undefined;
 
   constructor(
     host: HTMLElement,
@@ -129,6 +130,11 @@ export class RendererScene {
   setCamera(mode: CameraMode): void {
     this.cameraMode = mode;
     this.renderFrame(this.clock.sample());
+    this.onViewportChange?.();
+  }
+
+  setViewportChangeHandler(handler: () => void): void {
+    this.onViewportChange = handler;
   }
 
   setTimeline(segments: readonly Segment[], autoplay: boolean): void {
@@ -239,6 +245,7 @@ export class RendererScene {
     this.courtCamera.updateProjectionMatrix();
     this.planCamera.updateProjectionMatrix();
     this.renderFrame(this.clock.sample());
+    this.onViewportChange?.();
   };
 
   private readonly renderFrame = (sample: ClockSample): void => {
