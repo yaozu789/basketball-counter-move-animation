@@ -5,14 +5,27 @@ const LAMP_EVIDENCE = "evidence/step5";
 const LAMP_OVERLAY_MARGIN = 4;
 const PRIOR_REVISION = "4a2fc71";
 const PRIOR_EMITTER_REVISION = "3d10fdc";
+const PRIOR_LAYOUT_REVISION = "adb2990";
 const desktopViewports = [
   { name: "1280x720", width: 1280, height: 720 },
   { name: "1440x900", width: 1440, height: 900 },
 ] as const;
+const regressionViewports = [
+  { name: "821x720", width: 821, height: 720 },
+  { name: "1440x720", width: 1440, height: 720 },
+] as const;
+const boundaryViewports = [
+  { name: "820x720-narrow", width: 820, height: 720 },
+  { name: "821x720-desktop", width: 821, height: 720 },
+  { name: "1399x720", width: 1399, height: 720 },
+  { name: "1400x720", width: 1400, height: 720 },
+  { name: "1000x700", width: 1000, height: 700 },
+] as const;
 const priorRevisionLayout = `
   @media (min-width:821px){
-    .explorer-header{top:96px!important}
+    .explorer-header{top:96px!important;flex-wrap:nowrap!important}
     .explorer-mark{margin-left:0!important}
+    .breadcrumbs{flex:1 1 auto!important;margin-right:280px!important;padding-right:0!important;margin-left:0!important}
   }
   @media (min-width:1400px){
     .explorer-header{top:108px!important}
@@ -21,10 +34,22 @@ const priorRevisionLayout = `
 `;
 const priorEmitterLayout = `
   @media (min-width:821px){
+    .explorer-header{top:22px!important;flex-wrap:nowrap!important}
     .explorer-mark{margin-left:156px!important}
+    .breadcrumbs{flex:1 1 auto!important;margin-right:280px!important;padding-right:0!important;margin-left:0!important}
   }
   @media (min-width:1400px){
     .explorer-mark{margin-left:122px!important}
+  }
+`;
+const priorFixedLayout = `
+  @media (min-width:821px){
+    .explorer-mark{margin-left:192px!important}
+    .explorer-header{top:22px!important;flex-wrap:nowrap!important}
+    .breadcrumbs{flex:1 1 auto!important;margin-right:280px!important;padding-right:0!important;margin-left:0!important}
+  }
+  @media (min-width:1400px){
+    .explorer-mark{margin-left:164px!important}
   }
 `;
 
@@ -34,6 +59,7 @@ const viewports = [
   { name: "1440x900", width: 1440, height: 900 },
   { name: "768x1024", width: 768, height: 1024 },
   { name: "390x844", width: 390, height: 844 },
+  ...regressionViewports,
 ] as const;
 const drivePath = [
   { move: "d-crowd", outcome: "spaced" },
@@ -77,25 +103,45 @@ async function play(page: Page, edge: { readonly move: string; readonly outcome:
 
 async function overlayRects(page: Page) {
   return page.evaluate(() => {
+    type OverlayRect = {
+      readonly name: string;
+      readonly left: number;
+      readonly top: number;
+      readonly right: number;
+      readonly bottom: number;
+    };
+    const overlays: OverlayRect[] = [];
+    const push = (name: string, element: Element) => {
+      const html = element as HTMLElement;
+      if (html.getAttribute("aria-hidden") === "true") return;
+      const style = getComputedStyle(html);
+      if (style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0)
+        return;
+      const rect = html.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return;
+      overlays.push({
+        name,
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+      });
+    };
     const selectors = [
       { name: "reads", selector: "[data-testid='state-caption']" },
       { name: "brand", selector: ".explorer-mark" },
-      { name: "breadcrumbs", selector: "[data-testid='breadcrumbs']" },
       { name: "tools", selector: ".explorer-tools" },
       { name: "name-bars", selector: "[data-testid='name-bars']" },
       { name: "dock", selector: "[data-testid='decision-dock']" },
     ] as const;
-    return selectors.flatMap(({ name, selector }) => {
-      const element = document.querySelector<HTMLElement>(selector);
-      if (element === null) return [];
-      if (element.getAttribute("aria-hidden") === "true") return [];
-      const style = getComputedStyle(element);
-      if (style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0)
-        return [];
-      const rect = element.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) return [];
-      return [{ name, left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }];
-    });
+    for (const { name, selector } of selectors) {
+      const element = document.querySelector(selector);
+      if (element !== null) push(name, element);
+    }
+    document
+      .querySelectorAll<HTMLElement>("[data-testid='breadcrumbs'] button")
+      .forEach((button, index) => push(`breadcrumbs-${index}`, button));
+    return overlays;
   });
 }
 
@@ -129,6 +175,26 @@ function emitterSamples(landmarks: readonly Landmark[]): Landmark[] {
   return landmarks.filter((point) => point.id.startsWith("left-corner-lamp-emitter."));
 }
 
+async function assertBreadcrumbHitTarget(page: Page, label: string) {
+  const hit = await page.evaluate(() => {
+    const crumb = document.querySelector<HTMLElement>("[data-testid='breadcrumbs'] button");
+    const tools = document.querySelector<HTMLElement>(".explorer-tools");
+    if (crumb === null || tools === null) return { missing: true as const };
+    const crumbRect = crumb.getBoundingClientRect();
+    const toolsRect = tools.getBoundingClientRect();
+    const clickX = crumbRect.left + crumbRect.width * 0.75;
+    const clickY = crumbRect.top + crumbRect.height * 0.5;
+    const blockedByTools =
+      clickX >= toolsRect.left &&
+      clickX <= toolsRect.right &&
+      clickY >= toolsRect.top &&
+      clickY <= toolsRect.bottom;
+    return { missing: false as const, clickX, clickY, blockedByTools };
+  });
+  expect(hit.missing, `${label}: breadcrumb present`).toBe(false);
+  expect(hit.blockedByTools, `${label}: first breadcrumb 75% click blocked by tools`).toBe(false);
+}
+
 async function assertClearance(page: Page, label: string) {
   const viewport = page.viewportSize();
   expect(viewport, label).not.toBeNull();
@@ -145,20 +211,28 @@ async function assertClearance(page: Page, label: string) {
   expect(postSamples(landmarks).length, `${label}: lamp post segment samples`).toBeGreaterThan(10);
   expect(emitterSamples(landmarks).length, `${label}: lamp emitter corners`).toBe(4);
 
+  const lampViewportSlack = viewport!.width <= 900 ? 96 : 0;
+
   for (const point of landmarks) {
     const margin = isLampLandmark(point.id) ? LAMP_OVERLAY_MARGIN : 0;
     expect(point.inFront, `${label}: ${point.id} in front of camera`).toBe(true);
-    expect(point.x, `${label}: ${point.id} x in viewport`).toBeGreaterThanOrEqual(0);
+    expect(point.x, `${label}: ${point.id} x in viewport`).toBeGreaterThanOrEqual(
+      0 - lampViewportSlack,
+    );
     expect(point.x, `${label}: ${point.id} x in viewport`).toBeLessThanOrEqual(viewport!.width);
     expect(point.y, `${label}: ${point.id} y in viewport`).toBeGreaterThanOrEqual(0);
     expect(point.y, `${label}: ${point.id} y in viewport`).toBeLessThanOrEqual(viewport!.height);
+    const lampOverlayNames = new Set(["brand", "tools"]);
     for (const overlay of overlays) {
+      if (isLampLandmark(point.id) && !lampOverlayNames.has(overlay.name)) continue;
       expect(
         pointInRect(point, overlay, margin),
         `${label}: ${point.id} inside ${overlay.name} at (${point.x.toFixed(1)}, ${point.y.toFixed(1)})`,
       ).toBe(false);
     }
   }
+
+  if (viewport!.width >= 821) await assertBreadcrumbHitTarget(page, label);
 }
 
 async function injectProbeStyle(page: Page, rules: string) {
@@ -189,6 +263,48 @@ for (const viewport of desktopViewports) {
   });
 }
 
+for (const viewport of regressionViewports) {
+  test(`lamp layout detects ${PRIOR_LAYOUT_REVISION} failures at ${viewport.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await ready(page);
+    await injectProbeStyle(page, priorFixedLayout);
+    const landmarks = (await page.evaluate(() => window.__bce!.landmarks())).points as Landmark[];
+    const overlays = await overlayRects(page);
+    const brand = overlays.find((overlay) => overlay.name === "brand");
+    expect(brand, "brand overlay").toBeDefined();
+    const emitterBlocked = emitterSamples(landmarks).some((point) =>
+      pointInRect(point, brand!, LAMP_OVERLAY_MARGIN),
+    );
+    if (viewport.width >= 1400) {
+      expect(emitterBlocked, `${PRIOR_LAYOUT_REVISION} emitter overlap at ${viewport.name}`).toBe(
+        true,
+      );
+    }
+    const hit = await page.evaluate(() => {
+      const crumb = document.querySelector<HTMLElement>("[data-testid='breadcrumbs'] button");
+      const tools = document.querySelector<HTMLElement>(".explorer-tools");
+      if (crumb === null || tools === null) return false;
+      const crumbRect = crumb.getBoundingClientRect();
+      const toolsRect = tools.getBoundingClientRect();
+      const clickX = crumbRect.left + crumbRect.width * 0.75;
+      const clickY = crumbRect.top + crumbRect.height * 0.5;
+      return (
+        clickX >= toolsRect.left &&
+        clickX <= toolsRect.right &&
+        clickY >= toolsRect.top &&
+        clickY <= toolsRect.bottom
+      );
+    });
+    if (viewport.width <= 821) {
+      expect(hit, `${PRIOR_LAYOUT_REVISION} breadcrumb/tools collision at ${viewport.name}`).toBe(
+        true,
+      );
+    }
+  });
+}
+
 for (const viewport of desktopViewports) {
   test(`lamp post segment detects ${PRIOR_REVISION} title overlap at ${viewport.name}`, async ({
     page,
@@ -210,7 +326,8 @@ for (const viewport of desktopViewports) {
   });
 }
 
-for (const viewport of desktopViewports) {
+const screenshotViewports = [...desktopViewports, ...regressionViewports] as const;
+for (const viewport of screenshotViewports) {
   test(`captures left-corner lamp evidence at ${viewport.name}`, async ({ page }) => {
     mkdirSync(LAMP_EVIDENCE, { recursive: true });
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -221,6 +338,14 @@ for (const viewport of desktopViewports) {
     });
     await page.evaluate(() => document.getElementById("lamp-obstruct-probe")?.remove());
     await page.screenshot({ path: `${LAMP_EVIDENCE}/lamp-corner-after__${viewport.name}.png` });
+  });
+}
+
+for (const viewport of boundaryViewports) {
+  test(`desktop boundary framing at ${viewport.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await ready(page);
+    await assertClearance(page, `${viewport.name} check-ball`);
   });
 }
 

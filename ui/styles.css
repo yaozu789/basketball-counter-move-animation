@@ -430,7 +430,8 @@ button {
   right: 34px;
   left: 34px;
   display: flex;
-  gap: 30px;
+  flex-wrap: wrap;
+  gap: 8px 30px;
   align-items: flex-start;
   pointer-events: none;
 }
@@ -447,14 +448,43 @@ button {
 }
 
 @media (min-width: 821px) {
+  .explorer-header {
+    top: 96px;
+  }
+
   .explorer-mark {
-    margin-left: 192px;
+    margin-left: max(192px, 19vw);
+  }
+
+  .breadcrumbs {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    margin-right: 0;
+    padding-right: min(300px, 36vw);
   }
 }
 
-@media (min-width: 1400px) {
+@media (min-width: 821px) and (max-height: 799px) {
+  .breadcrumbs {
+    flex: 1 1 100%;
+    margin-left: max(192px, 19vw);
+  }
+}
+
+@media (min-width: 821px) and (max-width: 900px) {
+  .breadcrumbs {
+    flex: 1 1 100%;
+    margin-left: max(192px, 19vw);
+  }
+}
+
+@media (min-width: 1400px) and (min-height: 800px) {
+  .explorer-header {
+    top: 108px;
+  }
+
   .explorer-mark {
-    margin-left: 164px;
+    margin-left: max(164px, 12.5vw);
   }
 }
 
@@ -488,6 +518,12 @@ button {
   overflow-x: auto;
   pointer-events: auto;
   scrollbar-width: none;
+}
+
+@media (min-width: 821px) {
+  .breadcrumbs {
+    margin-right: 0;
+  }
 }
 
 .breadcrumbs::-webkit-scrollbar {
