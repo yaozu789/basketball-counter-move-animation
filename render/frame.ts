@@ -106,12 +106,7 @@ const smoother = (value: number): number => {
   const clamped = clamp01(value);
   return clamped * clamped * clamped * (clamped * (clamped * 6 - 15) + 10);
 };
-const blendSegmentProgress = (progress: number): number => {
-  const edge = 0.12;
-  if (progress < edge) return smoother(progress / edge) * edge;
-  if (progress > 1 - edge) return 1 - smoother((1 - progress) / edge) * edge;
-  return progress;
-};
+export const segmentTravel = (progress: number): number => smoother(clamp01(progress));
 const angleMix = (a: number, b: number, amount: number): number => {
   const delta = Math.atan2(Math.sin(b - a), Math.cos(b - a));
   return a + delta * amount;
@@ -541,7 +536,7 @@ export const frame = (
   const segment = selected.segment;
   const time = Math.max(segment.t0, Math.min(segment.t1, t));
   const progress = clamp01((time - segment.t0) / Math.max(1, segment.t1 - segment.t0));
-  const travel = smoother(blendSegmentProgress(progress));
+  const travel = segmentTravel(progress);
   const startMap = mapPlayers(segment.anchors.start);
   const endMap = mapPlayers(segment.anchors.end);
   const players: Record<string, PlayerFrame> = {};

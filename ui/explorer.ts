@@ -600,7 +600,6 @@ const restoreTrail = (index: number): void => {
   if (explorer.breadcrumbs[index] === undefined || scene === null || animationPending) return;
   explorer = session.rewind(index);
   matchup = explorer.matchup;
-  matchupLevels = matchupToLevels(matchup);
   terminal = explorer.terminal;
   currentStateId =
     explorer.stateId ??

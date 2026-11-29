@@ -19,7 +19,7 @@ export interface RendererSnapshot {
 }
 
 const COURT_OFFSET_Z = -5.72;
-export const RIM_WORLD: readonly [number, number, number] = [0, 3.05, -5.72];
+export const RIM_WORLD: readonly [number, number, number] = [0, 3.0400625, -5.72];
 const COURTSIDE_FOV = 32;
 const COURTSIDE_ASPECT = 16 / 9;
 const NARROW_VIEW_MAX_WIDTH = 820;

@@ -18,7 +18,7 @@ export async function closeMatchupPanel(page: Page): Promise<void> {
   if ((await toggle.getAttribute("aria-expanded")) === "true") await toggle.click({ force: true });
 }
 
-async function setTraitLevel(
+export async function setTraitLevel(
   page: Page,
   trait: ComparedTraitKey,
   side: "attacker" | "defender",
@@ -66,5 +66,17 @@ export async function setMatchupLevelsFromMatchup(page: Page, matchup: Matchup):
     const hand = matchup.strong_hand.p1 ?? "right";
     if (activeHand !== hand) await page.locator(`[data-strong-hand='${hand}']`).click();
   }
+  await closeMatchupPanel(page);
+}
+
+export async function setTraitSidesLevels(
+  page: Page,
+  trait: ComparedTraitKey,
+  attacker: number,
+  defender: number,
+): Promise<void> {
+  await openMatchupPanel(page);
+  await setTraitLevel(page, trait, "attacker", attacker);
+  await setTraitLevel(page, trait, "defender", defender);
   await closeMatchupPanel(page);
 }
