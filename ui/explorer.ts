@@ -18,7 +18,12 @@ import { roleProportions, type BodyProportions } from "../render/proportions.ts"
 import type { PlaybackSpeed } from "../render/clock.ts";
 import type { RenderFrame } from "../render/frame.ts";
 import type { JointName } from "../render/frame.ts";
-import { RendererScene, RIM_WORLD, type CameraMode } from "../render/scene.ts";
+import {
+  RendererScene,
+  LEFT_CORNER_LAMP_HEAD_WORLD,
+  RIM_WORLD,
+  type CameraMode,
+} from "../render/scene.ts";
 import {
   createExplorerSession,
   type ExplorerMoveChoice,
@@ -826,6 +831,7 @@ if (e2eMode)
         }
       }
       labeled.push({ id: "rim", point: RIM_WORLD });
+      labeled.push({ id: "left-corner-lamp-head", point: LEFT_CORNER_LAMP_HEAD_WORLD });
       const projected = scene.projectClient(labeled.map((entry) => entry.point));
       return {
         points: projected.map((point, index) => ({

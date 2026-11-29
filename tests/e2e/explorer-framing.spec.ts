@@ -1,4 +1,12 @@
+import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+
+const LAMP_EVIDENCE = "evidence/step5";
+const desktopViewports = [
+  { name: "1280x720", width: 1280, height: 720 },
+  { name: "1440x900", width: 1440, height: 900 },
+] as const;
+const obstructedHeaderStyle = "@media (min-width:821px){.explorer-header{top:22px!important}}";
 
 const explorerUrl = "/?e2e=1";
 const viewports = [
@@ -92,6 +100,10 @@ async function assertClearance(page: Page, label: string) {
     landmarks.some((point) => point.id === "rim"),
     `${label}: rim landmark`,
   ).toBe(true);
+  expect(
+    landmarks.some((point) => point.id === "left-corner-lamp-head"),
+    `${label}: left-corner lamp head landmark`,
+  ).toBe(true);
 
   for (const point of landmarks) {
     expect(point.inFront, `${label}: ${point.id} in front of camera`).toBe(true);
@@ -106,6 +118,44 @@ async function assertClearance(page: Page, label: string) {
       ).toBe(false);
     }
   }
+}
+
+test("left-corner lamp head detects pre-fix title obstruction at desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page);
+  await page.evaluate((rules) => {
+    document.head.insertAdjacentHTML(
+      "beforeend",
+      `<style id="lamp-obstruct-probe">${rules}</style>`,
+    );
+  }, obstructedHeaderStyle);
+  const landmarks = (await page.evaluate(() => window.__bce!.landmarks())).points as Landmark[];
+  const overlays = await overlayRects(page);
+  const lamp = landmarks.find((point) => point.id === "left-corner-lamp-head");
+  const brand = overlays.find((overlay) => overlay.name === "brand");
+  expect(lamp, "left-corner lamp head landmark").toBeDefined();
+  expect(brand, "brand overlay").toBeDefined();
+  expect(
+    pointInRect(lamp!, brand!),
+    `lamp head at (${lamp!.x.toFixed(1)}, ${lamp!.y.toFixed(1)}) under brand`,
+  ).toBe(true);
+});
+
+for (const viewport of desktopViewports) {
+  test(`captures left-corner lamp evidence at ${viewport.name}`, async ({ page }) => {
+    mkdirSync(LAMP_EVIDENCE, { recursive: true });
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await ready(page);
+    await page.evaluate((rules) => {
+      document.head.insertAdjacentHTML(
+        "beforeend",
+        `<style id="lamp-obstruct-shot">${rules}</style>`,
+      );
+    }, obstructedHeaderStyle);
+    await page.screenshot({ path: `${LAMP_EVIDENCE}/lamp-corner-before__${viewport.name}.png` });
+    await page.evaluate(() => document.getElementById("lamp-obstruct-shot")?.remove());
+    await page.screenshot({ path: `${LAMP_EVIDENCE}/lamp-corner-after__${viewport.name}.png` });
+  });
 }
 
 for (const viewport of viewports) {

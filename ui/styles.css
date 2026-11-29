@@ -435,6 +435,12 @@ button {
   pointer-events: none;
 }
 
+@media (min-width: 821px) {
+  .explorer-header {
+    top: 74px;
+  }
+}
+
 .explorer-mark {
   display: flex;
   flex: 0 0 auto;
