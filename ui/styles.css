@@ -421,6 +421,7 @@ button {
 
 .explorer {
   --dock-height: 228px;
+  --name-bars-top: 76px;
 }
 
 .explorer-header {
@@ -430,7 +431,8 @@ button {
   right: 34px;
   left: 34px;
   display: flex;
-  gap: 30px;
+  flex-wrap: wrap;
+  gap: 8px 30px;
   align-items: flex-start;
   pointer-events: none;
 }
@@ -444,6 +446,37 @@ button {
   text-decoration: none;
   text-transform: uppercase;
   pointer-events: auto;
+}
+
+@media (min-width: 821px) {
+  .explorer {
+    --name-bars-top: 118px;
+  }
+
+  .explorer-mark {
+    margin-left: var(--lamp-clearance-left, 192px);
+  }
+
+  .breadcrumbs {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    margin-right: 0;
+    padding-right: min(300px, 36vw);
+  }
+}
+
+@media (min-width: 821px) and (max-height: 799px) {
+  .breadcrumbs {
+    flex: 1 1 100%;
+    margin-left: var(--lamp-clearance-left, 192px);
+  }
+}
+
+@media (min-width: 821px) and (max-width: 900px) {
+  .breadcrumbs {
+    flex: 1 1 100%;
+    margin-left: var(--lamp-clearance-left, 192px);
+  }
 }
 
 .explorer-mark span,
@@ -476,6 +509,12 @@ button {
   overflow-x: auto;
   pointer-events: auto;
   scrollbar-width: none;
+}
+
+@media (min-width: 821px) {
+  .breadcrumbs {
+    margin-right: 0;
+  }
 }
 
 .breadcrumbs::-webkit-scrollbar {
@@ -558,7 +597,7 @@ button {
 .name-bars {
   position: absolute;
   z-index: 3;
-  top: 76px;
+  top: var(--name-bars-top);
   left: 50%;
   display: flex;
   gap: 1px;

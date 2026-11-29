@@ -75,6 +75,7 @@ test("records the same possession clip after smoother pose playback", async ({ b
     "d-beat-to-spot-early.contained",
   ].join(",");
   await page.goto(`/?state=${startState}&path=${path}&speed=0.25`);
+  await page.locator("#app[data-ready='true']").waitFor();
   await expect(page.locator("[data-testid='scene-canvas']")).toBeVisible();
   await page.evaluate(() => window.__RENDER_LAB__?.setCamera("courtside"));
   await page.waitForFunction(

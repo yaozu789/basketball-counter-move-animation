@@ -63,6 +63,12 @@ test("matchup change restores trimmed history state and renderer frame", async (
   expect(await page.evaluate(() => window.__bce!.current())).not.toEqual({ state: midState });
   expect(await page.locator("[data-breadcrumb-index]").count()).toBe(prefix.length + 2);
 
+  await page.locator("#app[data-ready='true']").waitFor();
+  await page.waitForFunction(
+    () => document.querySelector("#app")?.getAttribute("data-animation-state") === "idle",
+    undefined,
+    { timeout: 10_000 },
+  );
   await setMatchupLevelsFromMatchup(page, trimmedMatchup);
 
   const current = await page.evaluate(() => window.__bce!.current());

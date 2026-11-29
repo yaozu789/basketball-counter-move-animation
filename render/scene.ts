@@ -19,6 +19,13 @@ export interface RendererSnapshot {
 }
 
 const COURT_OFFSET_Z = -5.72;
+export {
+  LEFT_CORNER_LAMP_HEAD_WORLD,
+  LEFT_CORNER_LAMP_PANEL_CORNERS,
+  LEFT_CORNER_LAMP_PANEL_WORLD,
+  LEFT_CORNER_LAMP_POST_SAMPLES,
+  LEFT_CORNER_LAMP_UPPER_POST_WORLD,
+} from "./court.ts";
 export const RIM_WORLD: readonly [number, number, number] = [0, 3.0400625, -5.72];
 const COURTSIDE_FOV = 32;
 const COURTSIDE_ASPECT = 16 / 9;
@@ -80,6 +87,7 @@ export class RendererScene {
     paused: false,
     complete: false,
   };
+  private onViewportChange: (() => void) | undefined;
 
   constructor(
     host: HTMLElement,
@@ -122,6 +130,11 @@ export class RendererScene {
   setCamera(mode: CameraMode): void {
     this.cameraMode = mode;
     this.renderFrame(this.clock.sample());
+    this.onViewportChange?.();
+  }
+
+  setViewportChangeHandler(handler: () => void): void {
+    this.onViewportChange = handler;
   }
 
   setTimeline(segments: readonly Segment[], autoplay: boolean): void {
@@ -232,6 +245,7 @@ export class RendererScene {
     this.courtCamera.updateProjectionMatrix();
     this.planCamera.updateProjectionMatrix();
     this.renderFrame(this.clock.sample());
+    this.onViewportChange?.();
   };
 
   private readonly renderFrame = (sample: ClockSample): void => {
