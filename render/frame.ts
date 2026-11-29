@@ -2,6 +2,7 @@ import type { Segment } from "../engine/timeline.ts";
 import { VOCABULARY } from "../poses/vocabulary.ts";
 import type { Foot, PoseDef, Vec3Tuple } from "../poses/types.ts";
 import { mapPlayers } from "./spot-map.ts";
+import { neutralProportions, type BodyProportions } from "./proportions.ts";
 
 type PoseKey = Segment["tracks"][string][number];
 type Anchor = Segment["anchors"]["start"][string];
@@ -75,8 +76,8 @@ export interface RenderFrame {
   readonly camera: CameraInputs;
 }
 
-const ARM_LENGTHS: readonly [number, number] = [0.35, 0.35];
-const LEG_LENGTHS: readonly [number, number] = [0.48, 0.48];
+const BASE_ARM_LENGTHS: readonly [number, number] = [0.35, 0.35];
+const BASE_LEG_LENGTHS: readonly [number, number] = [0.48, 0.48];
 const ZERO: Vec3Tuple = [0, 0, 0];
 const DRIBBLE_RELEASE_FRACTION = 0.24;
 
@@ -101,6 +102,11 @@ const mixVec = (a: Vec3Tuple, b: Vec3Tuple, amount: number): Vec3Tuple => [
 ];
 const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
 const smooth = (value: number): number => value * value * (3 - 2 * value);
+const smoother = (value: number): number => {
+  const clamped = clamp01(value);
+  return clamped * clamped * clamped * (clamped * (clamped * 6 - 15) + 10);
+};
+export const segmentTravel = (progress: number): number => smoother(clamp01(progress));
 const angleMix = (a: number, b: number, amount: number): number => {
   const delta = Math.atan2(Math.sin(b - a), Math.cos(b - a));
   return a + delta * amount;
@@ -165,9 +171,13 @@ const posePair = (
   const from = keys[nextIndex - 1]!;
   const to = keys[nextIndex]!;
   const raw = clamp01((t - from.t) / Math.max(1, to.t - from.t));
+  const smoothed = smoother(raw);
   const dynamic = /first_step|dribble_drive|sprint|takeoff|jumper/.test(to.pose);
-  const anticipation =
-    dynamic && raw < 0.16 ? raw * 0.35 : dynamic ? 0.056 + ((raw - 0.16) / 0.84) * 0.944 : raw;
+  const anticipation = dynamic
+    ? raw < 0.12
+      ? smoother(raw / 0.12) * 0.1
+      : 0.1 + smoother((raw - 0.12) / 0.88) * 0.9
+    : smoothed;
   return {
     from: poseDef(from.pose),
     to: poseDef(to.pose),
@@ -290,17 +300,35 @@ const jointFrame = (
   root: Vec3Tuple,
   yaw: number,
   locked: Readonly<Partial<Record<Foot, Vec3Tuple>>>,
+  proportions: BodyProportions = neutralProportions(),
 ): Readonly<Record<JointName, Vec3Tuple>> => {
   const bodyYaw = pose.pelvisYaw ?? 0;
-  const bodyPoint = (point: Vec3Tuple): Vec3Tuple => add(root, rotate(rotate(point, bodyYaw), yaw));
-  const limbPoint = (point: Vec3Tuple): Vec3Tuple => add(root, rotate(point, yaw));
+  const heightScale = proportions.height;
+  const shoulderHalf = 0.25 * proportions.shoulder;
+  const hipHalf = 0.16 * proportions.shoulder;
+  const armLengths: readonly [number, number] = [
+    BASE_ARM_LENGTHS[0] * proportions.arm,
+    BASE_ARM_LENGTHS[1] * proportions.arm,
+  ];
+  const legLengths: readonly [number, number] = [
+    BASE_LEG_LENGTHS[0] * heightScale,
+    BASE_LEG_LENGTHS[1] * heightScale,
+  ];
+  const scalePose = (point: Vec3Tuple): Vec3Tuple => [
+    point[0] * proportions.shoulder,
+    point[1] * heightScale,
+    point[2] * proportions.shoulder,
+  ];
+  const bodyPoint = (point: Vec3Tuple): Vec3Tuple =>
+    add(root, rotate(rotate(scalePose(point), bodyYaw), yaw));
+  const limbPoint = (point: Vec3Tuple): Vec3Tuple => add(root, rotate(scalePose(point), yaw));
   const pelvis = bodyPoint(pose.pelvis);
   const chest = bodyPoint(pose.chest);
   const head = bodyPoint(pose.head);
-  const leftHip = bodyPoint(add(pose.pelvis, [-0.16, 0, 0]));
-  const rightHip = bodyPoint(add(pose.pelvis, [0.16, 0, 0]));
-  const leftShoulder = bodyPoint(add(pose.chest, [-0.25, 0, 0]));
-  const rightShoulder = bodyPoint(add(pose.chest, [0.25, 0, 0]));
+  const leftHip = bodyPoint(add(pose.pelvis, [-hipHalf / heightScale, 0, 0]));
+  const rightHip = bodyPoint(add(pose.pelvis, [hipHalf / heightScale, 0, 0]));
+  const leftShoulder = bodyPoint(add(pose.chest, [-shoulderHalf / heightScale, 0, 0]));
+  const rightShoulder = bodyPoint(add(pose.chest, [shoulderHalf / heightScale, 0, 0]));
   const leftWrist = bodyPoint(pose.hands[0]);
   const rightWrist = bodyPoint(pose.hands[1]);
   const leftAnkle = locked.left ?? limbPoint(pose.feet[0]);
@@ -317,16 +345,16 @@ const jointFrame = (
     leftShoulder,
     leftWrist,
     bodyPoint(pose.elbowHints[0]),
-    ARM_LENGTHS,
+    armLengths,
   );
   const rightElbow = solveTwoBone(
     rightShoulder,
     rightWrist,
     bodyPoint(pose.elbowHints[1]),
-    ARM_LENGTHS,
+    armLengths,
   );
-  const leftKnee = solveTwoBone(leftHip, leftAnkle, limbPoint(pose.kneeHints[0]), LEG_LENGTHS);
-  const rightKnee = solveTwoBone(rightHip, rightAnkle, limbPoint(pose.kneeHints[1]), LEG_LENGTHS);
+  const leftKnee = solveTwoBone(leftHip, leftAnkle, limbPoint(pose.kneeHints[0]), legLengths);
+  const rightKnee = solveTwoBone(rightHip, rightAnkle, limbPoint(pose.kneeHints[1]), legLengths);
   return {
     pelvis,
     chest,
@@ -499,12 +527,16 @@ const segmentAt = (
   return { segment: segments[bounded]!, index: bounded };
 };
 
-export const frame = (segments: readonly Segment[], t: number): RenderFrame => {
+export const frame = (
+  segments: readonly Segment[],
+  t: number,
+  proportions: Readonly<Record<string, BodyProportions>> = {},
+): RenderFrame => {
   const selected = segmentAt(segments, t);
   const segment = selected.segment;
   const time = Math.max(segment.t0, Math.min(segment.t1, t));
   const progress = clamp01((time - segment.t0) / Math.max(1, segment.t1 - segment.t0));
-  const travel = smooth(progress);
+  const travel = segmentTravel(progress);
   const startMap = mapPlayers(segment.anchors.start);
   const endMap = mapPlayers(segment.anchors.end);
   const players: Record<string, PlayerFrame> = {};
@@ -536,12 +568,15 @@ export const frame = (segments: readonly Segment[], t: number): RenderFrame => {
       const index = foot === "left" ? 0 : 1;
       locked[foot] = add([start.x, 0, start.z], rotate(pair.from.feet[index], start.yaw));
     }
+    const playerRole =
+      (segment.anchors.start[id]! as unknown as { readonly role?: string }).role ?? id;
+    const body = proportions[playerRole] ?? neutralProportions();
     players[id] = {
       root,
       yaw,
       pelvisYaw: pose.pelvisYaw ?? 0,
       pose: pair.id,
-      joints: jointFrame(pose, root, yaw, locked),
+      joints: jointFrame(pose, root, yaw, locked, body),
       plantedFeet,
     };
   }

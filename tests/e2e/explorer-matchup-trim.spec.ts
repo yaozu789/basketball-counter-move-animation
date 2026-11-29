@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import type { Matchup } from "../../schema/index.ts";
+import { setMatchupLevelsFromMatchup } from "./matchup-ui.ts";
 
 const explorerUrl = "/?e2e=1";
 const defaultMatchup: Matchup = {
@@ -20,27 +21,10 @@ const prefix = [
 ] as const;
 const invalidated = { move: "d-chest-to-chest", outcome: "contained" } as const;
 const midState = "w-drive-weak";
-const matchupTraits = [
-  "quickness",
-  "size_length",
-  "strength",
-  "strong_hand_handle",
-  "weak_hand_handle",
-  "shooting_threat",
-] as const;
-
-async function setMatchup(page: Page, matchup: Matchup) {
-  await page.locator("[data-panel-toggle='matchup']").click({ force: true });
-  for (const key of matchupTraits) {
-    const field = page.locator(`[data-matchup-trait='${key}']`);
-    const activeValue = await field.locator(".is-active").getAttribute("data-trait-value");
-    const value = matchup[key];
-    if (activeValue !== value) await field.locator(`[data-trait-value='${value}']`).click();
-  }
-  await page.locator("[data-panel-toggle='matchup']").click({ force: true });
-}
-
-async function play(page: Page, edge: { readonly move: string; readonly outcome: string }) {
+async function play(
+  page: import("@playwright/test").Page,
+  edge: { readonly move: string; readonly outcome: string },
+) {
   await page.evaluate((key) => window.__bce!.forceNext(key), edge.outcome);
   const playing = page.waitForFunction(
     () => document.querySelector("#app")?.getAttribute("data-animation-state") === "playing",
@@ -68,7 +52,7 @@ test("matchup change restores trimmed history state and renderer frame", async (
   await page.locator("#app[data-ready='true']").waitFor();
   await page.waitForFunction(() => window.__bce !== undefined, undefined, { timeout: 5000 });
   await page.evaluate(() => window.__bce!.clock.manual());
-  await setMatchup(page, defaultMatchup);
+  await setMatchupLevelsFromMatchup(page, defaultMatchup);
 
   for (const edge of prefix) await play(page, edge);
   expect(await page.evaluate(() => window.__bce!.current())).toEqual({ state: midState });
@@ -79,7 +63,7 @@ test("matchup change restores trimmed history state and renderer frame", async (
   expect(await page.evaluate(() => window.__bce!.current())).not.toEqual({ state: midState });
   expect(await page.locator("[data-breadcrumb-index]").count()).toBe(prefix.length + 2);
 
-  await setMatchup(page, trimmedMatchup);
+  await setMatchupLevelsFromMatchup(page, trimmedMatchup);
 
   const current = await page.evaluate(() => window.__bce!.current());
   const crumbState = await page

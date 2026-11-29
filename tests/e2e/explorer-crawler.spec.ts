@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { setMatchupLevelsFromMatchup } from "./matchup-ui.ts";
 import { load } from "../../engine/load.ts";
 import { offered, resolveTier } from "../../engine/rules.ts";
 import { step } from "../../engine/step.ts";
@@ -196,22 +197,6 @@ const errorsOn = (page: Page): string[] => {
   return errors;
 };
 
-async function setMatchup(page: Page, matchup: Matchup) {
-  await page.locator("[data-panel-toggle='matchup']").click({ force: true });
-  for (const key of matchupTraits) {
-    const field = page.locator(`[data-matchup-trait='${key}']`);
-    const activeValue = await field.locator(".is-active").getAttribute("data-trait-value");
-    const value = matchup[key];
-    if (activeValue !== value) await field.locator(`[data-trait-value='${value}']`).click();
-  }
-  const activeScouting = await page
-    .locator("[data-scouting].is-active")
-    .getAttribute("data-scouting");
-  if (activeScouting !== matchup.scouted_strong_hand)
-    await page.locator(`[data-scouting='${matchup.scouted_strong_hand}']`).click();
-  await page.locator("[data-panel-toggle='matchup']").click({ force: true });
-}
-
 async function play(page: Page, edge: Edge) {
   await page.evaluate((key) => window.__bce!.forceNext(key), edge.outcome);
   const playing = page.waitForFunction(
@@ -254,7 +239,7 @@ async function runGroup(page: Page, group: Group, jobs = group.jobs) {
   await page.locator("#app[data-ready='true']").waitFor();
   await page.waitForFunction(() => window.__bce !== undefined, undefined, { timeout: 5000 });
   await page.evaluate(() => window.__bce!.clock.manual());
-  await setMatchup(page, group.matchup);
+  await setMatchupLevelsFromMatchup(page, group.matchup);
   let currentPath: Edge[] = [];
   const results = [];
   for (const job of jobs) {
@@ -318,13 +303,13 @@ async function verifyTraitFlips(page: Page) {
     await page.locator("#app[data-ready='true']").waitFor();
     await page.waitForFunction(() => window.__bce !== undefined, undefined, { timeout: 5000 });
     await page.evaluate(() => window.__bce!.clock.manual());
-    await setMatchup(page, flip.before);
+    await setMatchupLevelsFromMatchup(page, flip.before);
     let current: Edge[] = [];
     current = await moveToPath(page, current, flip.path);
     expect(await page.evaluate(() => window.__bce!.current())).toEqual({ state: flip.state });
     const before = await domSignature(page);
     expect(JSON.parse(before)).toEqual(JSON.parse(flip.beforeSignature));
-    await setMatchup(page, flip.after);
+    await setMatchupLevelsFromMatchup(page, flip.after);
     const after = await domSignature(page);
     expect(JSON.parse(after)).toEqual(JSON.parse(flip.afterSignature));
     rows.push({
@@ -373,7 +358,7 @@ test("records a representative forced-outcome browser video", async ({ browser }
   await page.locator("#app[data-ready='true']").waitFor();
   await page.waitForFunction(() => window.__bce !== undefined, undefined, { timeout: 5000 });
   await page.evaluate(() => window.__bce!.clock.manual());
-  await setMatchup(page, group.matchup);
+  await setMatchupLevelsFromMatchup(page, group.matchup);
   await moveToPath(page, [], group.jobs[0]!.path);
   const job = group.jobs[0]!;
   expect(await page.evaluate(() => window.__bce!.current())).toEqual({ state: job.state });
