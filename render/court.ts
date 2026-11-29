@@ -18,13 +18,21 @@ const BACKBOARD_Y = BACKBOARD_BOTTOM_Y + BACKBOARD_H / 2;
 const BACKBOARD_FRONT_Z = BACKBOARD_Z - 0.001;
 const LINE_Y = 0.023;
 const LEFT_CORNER_LAMP: readonly [number, number, number] = [-8.45, 0.5, 0.71];
-const LAMP_HEAD_OFFSET: readonly [number, number, number] = [0.58, 6.62, 0];
-const lampHeadWorld = (x: number, z: number, height: number): readonly [number, number, number] => [
-  x + LAMP_HEAD_OFFSET[0],
-  LAMP_HEAD_OFFSET[1] * height,
-  z,
-];
-export const LEFT_CORNER_LAMP_HEAD_WORLD = lampHeadWorld(...LEFT_CORNER_LAMP);
+const LAMP_HOUSING_OFFSET: readonly [number, number, number] = [0.58, 6.62, 0];
+const LAMP_PANEL_OFFSET: readonly [number, number, number] = [0.58, 6.505, 0];
+const LAMP_UPPER_POST_OFFSET: readonly [number, number, number] = [0, 5.8, 0];
+const lampPartWorld = (
+  x: number,
+  z: number,
+  height: number,
+  offset: readonly [number, number, number],
+): readonly [number, number, number] => [x + offset[0], offset[1] * height, z + offset[2]];
+export const LEFT_CORNER_LAMP_PANEL_WORLD = lampPartWorld(...LEFT_CORNER_LAMP, LAMP_PANEL_OFFSET);
+export const LEFT_CORNER_LAMP_UPPER_POST_WORLD = lampPartWorld(
+  ...LEFT_CORNER_LAMP,
+  LAMP_UPPER_POST_OFFSET,
+);
+export const LEFT_CORNER_LAMP_HEAD_WORLD = LEFT_CORNER_LAMP_PANEL_WORLD;
 
 const addStripe = (
   group: THREE.Group,
@@ -213,7 +221,7 @@ const createLamp = (x = -7.2, z = 2.7, height = 1): THREE.Group => {
   group.add(arm);
 
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.2, 0.5), poleMaterial);
-  head.position.set(...LAMP_HEAD_OFFSET);
+  head.position.set(...LAMP_HOUSING_OFFSET);
   head.rotation.z = -0.08;
   head.castShadow = true;
   group.add(head);
@@ -226,7 +234,7 @@ const createLamp = (x = -7.2, z = 2.7, height = 1): THREE.Group => {
       toneMapped: false,
     }),
   );
-  panel.position.set(0.58, 6.505, 0);
+  panel.position.set(...LAMP_PANEL_OFFSET);
   panel.rotation.x = Math.PI / 2;
   group.add(panel);
 
@@ -459,7 +467,7 @@ export const populateCourt = (scene: THREE.Scene): void => {
   scene.add(rimLamp, rimLamp.target);
 
   const cornerLamp = new THREE.SpotLight(0xffc48a, 920, 16, 0.52, 0.75, 2);
-  cornerLamp.position.set(...lampHeadWorld(...LEFT_CORNER_LAMP));
+  cornerLamp.position.set(...LEFT_CORNER_LAMP_PANEL_WORLD);
   cornerLamp.target.position.set(-2.4, 0.16, -1.8);
   cornerLamp.castShadow = true;
   cornerLamp.shadow.mapSize.set(512, 512);

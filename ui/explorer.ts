@@ -21,6 +21,7 @@ import type { JointName } from "../render/frame.ts";
 import {
   RendererScene,
   LEFT_CORNER_LAMP_HEAD_WORLD,
+  LEFT_CORNER_LAMP_UPPER_POST_WORLD,
   RIM_WORLD,
   type CameraMode,
 } from "../render/scene.ts";
@@ -832,6 +833,7 @@ if (e2eMode)
       }
       labeled.push({ id: "rim", point: RIM_WORLD });
       labeled.push({ id: "left-corner-lamp-head", point: LEFT_CORNER_LAMP_HEAD_WORLD });
+      labeled.push({ id: "left-corner-lamp-upper-post", point: LEFT_CORNER_LAMP_UPPER_POST_WORLD });
       const projected = scene.projectClient(labeled.map((entry) => entry.point));
       return {
         points: projected.map((point, index) => ({

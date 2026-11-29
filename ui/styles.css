@@ -437,7 +437,13 @@ button {
 
 @media (min-width: 821px) {
   .explorer-header {
-    top: 74px;
+    top: 96px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .explorer-header {
+    top: 108px;
   }
 }
 
