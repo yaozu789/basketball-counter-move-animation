@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { JointName, PlayerFrame } from "./frame.ts";
+import { neutralProportions, type BodyProportions } from "./proportions.ts";
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -78,7 +79,14 @@ export class StickFigure {
     this.group.add(this.ring);
   }
 
-  applyFrame(player: PlayerFrame, courtOffsetZ: number): void {
+  applyFrame(
+    player: PlayerFrame,
+    courtOffsetZ: number,
+    proportions: BodyProportions = neutralProportions(),
+  ): void {
+    const head = this.joints.get("head")!;
+    const headScale = 0.82 + proportions.height * 0.18;
+    head.scale.set(headScale, headScale, headScale);
     const positions = Object.fromEntries(
       Object.entries(player.joints).map(([name, position]) => [
         name,
