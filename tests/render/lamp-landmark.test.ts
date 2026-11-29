@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import {
   LEFT_CORNER_LAMP_HEAD_WORLD,
+  LEFT_CORNER_LAMP_PANEL_CORNERS,
   LEFT_CORNER_LAMP_PANEL_WORLD,
   LEFT_CORNER_LAMP_POST_SAMPLES,
   LEFT_CORNER_LAMP_UPPER_POST_WORLD,
@@ -52,6 +53,14 @@ describe("left-corner lamp landmarks", () => {
     expect(LEFT_CORNER_LAMP_UPPER_POST_WORLD[0]).toBeCloseTo(-8.45);
     expect(LEFT_CORNER_LAMP_UPPER_POST_WORLD[1]).toBeCloseTo(4.118);
     expect(LEFT_CORNER_LAMP_UPPER_POST_WORLD[2]).toBe(0.5);
+  });
+
+  it("projects the emitting panel corners from mesh geometry", () => {
+    expect(LEFT_CORNER_LAMP_PANEL_CORNERS).toHaveLength(4);
+    const rightTip = LEFT_CORNER_LAMP_PANEL_CORNERS[0]!;
+    expect(rightTip[0]).toBeCloseTo(-7.545);
+    expect(rightTip[1]).toBeCloseTo(4.61855);
+    expect(rightTip[2]).toBeCloseTo(0.67);
   });
 
   it("samples the visible pole segment from base to head", () => {

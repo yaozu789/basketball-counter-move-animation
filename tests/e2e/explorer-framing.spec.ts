@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 const LAMP_EVIDENCE = "evidence/step5";
 const LAMP_OVERLAY_MARGIN = 4;
 const PRIOR_REVISION = "4a2fc71";
+const PRIOR_EMITTER_REVISION = "3d10fdc";
 const desktopViewports = [
   { name: "1280x720", width: 1280, height: 720 },
   { name: "1440x900", width: 1440, height: 900 },
@@ -16,6 +17,14 @@ const priorRevisionLayout = `
   @media (min-width:1400px){
     .explorer-header{top:108px!important}
     .explorer-mark{margin-left:0!important}
+  }
+`;
+const priorEmitterLayout = `
+  @media (min-width:821px){
+    .explorer-mark{margin-left:156px!important}
+  }
+  @media (min-width:1400px){
+    .explorer-mark{margin-left:122px!important}
   }
 `;
 
@@ -116,6 +125,10 @@ function postSamples(landmarks: readonly Landmark[]): Landmark[] {
   return landmarks.filter((point) => point.id.startsWith("left-corner-lamp-post."));
 }
 
+function emitterSamples(landmarks: readonly Landmark[]): Landmark[] {
+  return landmarks.filter((point) => point.id.startsWith("left-corner-lamp-emitter."));
+}
+
 async function assertClearance(page: Page, label: string) {
   const viewport = page.viewportSize();
   expect(viewport, label).not.toBeNull();
@@ -130,6 +143,7 @@ async function assertClearance(page: Page, label: string) {
     `${label}: left-corner lamp landmarks`,
   ).toBeGreaterThanOrEqual(3);
   expect(postSamples(landmarks).length, `${label}: lamp post segment samples`).toBeGreaterThan(10);
+  expect(emitterSamples(landmarks).length, `${label}: lamp emitter corners`).toBe(4);
 
   for (const point of landmarks) {
     const margin = isLampLandmark(point.id) ? LAMP_OVERLAY_MARGIN : 0;
@@ -152,6 +166,27 @@ async function injectProbeStyle(page: Page, rules: string) {
     document.getElementById("lamp-obstruct-probe")?.remove();
     document.head.insertAdjacentHTML("beforeend", `<style id="lamp-obstruct-probe">${css}</style>`);
   }, rules);
+}
+
+for (const viewport of desktopViewports) {
+  test(`lamp emitter bounds detect ${PRIOR_EMITTER_REVISION} title overlap at ${viewport.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await ready(page);
+    await injectProbeStyle(page, priorEmitterLayout);
+    const landmarks = (await page.evaluate(() => window.__bce!.landmarks())).points as Landmark[];
+    const overlays = await overlayRects(page);
+    const brand = overlays.find((overlay) => overlay.name === "brand");
+    expect(brand, "brand overlay").toBeDefined();
+    const blocked = emitterSamples(landmarks).filter((point) =>
+      pointInRect(point, brand!, LAMP_OVERLAY_MARGIN),
+    );
+    expect(
+      blocked.length,
+      `${PRIOR_EMITTER_REVISION} layout should cross the emitter at ${viewport.name}`,
+    ).toBeGreaterThan(0);
+  });
 }
 
 for (const viewport of desktopViewports) {

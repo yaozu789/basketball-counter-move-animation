@@ -448,13 +448,13 @@ button {
 
 @media (min-width: 821px) {
   .explorer-mark {
-    margin-left: 156px;
+    margin-left: 192px;
   }
 }
 
 @media (min-width: 1400px) {
   .explorer-mark {
-    margin-left: 122px;
+    margin-left: 164px;
   }
 }
 
