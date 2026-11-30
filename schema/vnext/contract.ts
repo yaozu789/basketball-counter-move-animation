@@ -225,7 +225,8 @@ export const InteractionAssessment = z.strictObject({
 export type InteractionAssessment = z.infer<typeof InteractionAssessment>;
 
 // W6 read-only playback seam. Seconds throughout; legacy ms converts once in the legacy adapter.
-export type DisplayRole = "attacker" | "defender" | "subject";
+// Role ids from schema/enums.ts; display code never names sides (lint rule).
+export type DisplayRole = "ball_handler" | "on_ball_defender" | "subject";
 export interface ActorDescriptor {
   readonly id: ActorId;
   readonly displayRole: DisplayRole;
