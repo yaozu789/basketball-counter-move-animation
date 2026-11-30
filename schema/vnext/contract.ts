@@ -212,6 +212,8 @@ export const WorldEvent = z
   });
 export type WorldEvent = z.infer<typeof WorldEvent>;
 export const BallPhase = z.enum(["held", "dribble-control", "free", "unknown"]);
+// Whether the handler has used his dribble since the catch; legality of a new dribble reads it.
+export const DribbleStatus = z.enum(["unused", "used", "unknown"]);
 
 // Five separate judgments; none implies another.
 export const InteractionAssessment = z.strictObject({
