@@ -117,17 +117,27 @@ export function applyEvents(snapshot: WorldSnapshot, events: readonly WorldEvent
   ];
   for (const event of realized) {
     const pivotSide = snapshot.actors[event.actorId]!.pivot.side;
+    const bothFeetOffAtTie =
+      pivotSide === "either" &&
+      (["left", "right"] as const).every((foot) =>
+        allRealized.some(
+          (other) =>
+            other.actorId === event.actorId &&
+            other.t === event.t &&
+            other.kind === "foot-contact-off" &&
+            other.foot === foot,
+        ),
+      );
+    const tiedPivotLoss = (other: WorldEvent) =>
+      (other.kind === "pivot-lift" && (other.foot === pivotSide || pivotSide === "either")) ||
+      (other.kind === "foot-contact-off" && (other.foot === pivotSide || bothFeetOffAtTie));
     const tied = allRealized.some(
       (other) =>
         other.id !== event.id &&
         other.t === event.t &&
         other.actorId === event.actorId &&
-        ((event.kind === "ball-release" &&
-          (other.kind === "pivot-lift" || other.kind === "foot-contact-off") &&
-          other.foot === pivotSide) ||
-          (other.kind === "ball-release" &&
-            (event.kind === "pivot-lift" || event.kind === "foot-contact-off") &&
-            event.foot === pivotSide) ||
+        ((event.kind === "ball-release" && tiedPivotLoss(other)) ||
+          (other.kind === "ball-release" && tiedPivotLoss(event)) ||
           ((event.kind === "shot-release" || event.kind === "pass-release") &&
             other.kind === "foot-contact-on" &&
             other.foot === pivotSide) ||

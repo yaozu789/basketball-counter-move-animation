@@ -81,6 +81,57 @@ describe("vNext world", () => {
     expect(result.assessment.legality).toBe("uncertain");
   });
 
+  it("keeps explicit pivot lift tied with release uncertain when either foot was eligible", () => {
+    const both: WorldActor = {
+      ...attacker,
+      pivot: { side: "either", liftedAt: null, returnedAt: null },
+    };
+    const world = createWorld([both, defender], start().ball);
+    const result = applyEvents(world, [
+      event("release", 0.1, "ball-release"),
+      event("lift", 0.1, "pivot-lift", "offense", "left"),
+    ]);
+    expect(result.assessment.legality).toBe("uncertain");
+  });
+
+  it("keeps a two-foot loss tied with release uncertain across batches", () => {
+    const both: WorldActor = {
+      ...attacker,
+      pivot: { side: "either", liftedAt: null, returnedAt: null },
+    };
+    const world = createWorld([both, defender], start().ball);
+    const released = applyEvents(world, [event("release", 0.1, "ball-release")]).next;
+    const result = applyEvents(released, [
+      event("left-off", 0.1, "foot-contact-off", "offense", "left"),
+      event("right-off", 0.1, "foot-contact-off", "offense", "right"),
+    ]);
+    expect(result.assessment.legality).toBe("uncertain");
+  });
+
+  it("allows one free-foot lift tied with release when either foot was eligible", () => {
+    const both: WorldActor = {
+      ...attacker,
+      pivot: { side: "either", liftedAt: null, returnedAt: null },
+    };
+    const result = applyEvents(createWorld([both, defender], start().ball), [
+      event("release", 0.1, "ball-release"),
+      event("left-off", 0.1, "foot-contact-off", "offense", "left"),
+    ]);
+    expect(result.assessment.legality).toBe("legal");
+  });
+
+  it("keeps same-time contact loss and release uncertain without pivot history", () => {
+    const unset: WorldActor = {
+      ...attacker,
+      pivot: { side: "unknown", liftedAt: null, returnedAt: null },
+    };
+    const result = applyEvents(createWorld([unset, defender], start().ball), [
+      event("release", 0.1, "ball-release"),
+      event("left-off", 0.1, "foot-contact-off", "offense", "left"),
+    ]);
+    expect(result.assessment.legality).toBe("uncertain");
+  });
+
   it("establishes either pivot from two planted feet and the planted foot from one", () => {
     const unset: WorldActor = {
       ...attacker,
