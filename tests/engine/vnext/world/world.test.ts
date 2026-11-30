@@ -6,13 +6,13 @@ const planted = { state: "planted", source: "annotated" } as const;
 const unknown = { state: "unknown", source: "unknown" } as const;
 const attacker: WorldActor = {
   id: "offense",
-  role: "attacker",
+  role: "ball_handler",
   feet: { left: planted, right: planted },
   pivot: { side: "left", liftedAt: null, returnedAt: null },
 };
 const defender: WorldActor = {
   id: "defense",
-  role: "defender",
+  role: "on_ball_defender",
   feet: { left: planted, right: planted },
   pivot: { side: "none", liftedAt: null, returnedAt: null },
 };
