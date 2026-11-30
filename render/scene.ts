@@ -5,7 +5,11 @@ import { populateCourt } from "./court.ts";
 import { StickFigure } from "./figure.ts";
 import { type RenderFrame } from "./frame.ts";
 import { neutralProportions, type BodyProportions } from "./proportions.ts";
-import { LegacySegmentsProvider, providerFrameToRenderFrame } from "./provider.ts";
+import {
+  LegacySegmentsProvider,
+  providerFrameToRenderFrame,
+  renderFrameToProviderFrame,
+} from "./provider.ts";
 import type { PlaybackProvider, ProviderFrame } from "./provider-types.ts";
 
 export type CameraMode = "courtside" | "topdown" | "front" | "side";
@@ -157,7 +161,7 @@ export class RendererScene {
     }
     for (const actor of provider.actors) {
       if (this.figures.has(actor.id)) continue;
-      const color = actor.displayRole === "counterparty" ? 0x3a8dff : 0xff6b20;
+      const color = actor.displayRole === "on_ball_defender" ? 0x3a8dff : 0xff6b20;
       const figure = new StickFigure(color);
       this.figures.set(actor.id, figure);
       this.scene.add(figure.group);
@@ -170,7 +174,7 @@ export class RendererScene {
   setTimeline(segments: readonly Segment[], autoplay: boolean): void {
     if (segments.length === 0) throw new Error("A render timeline cannot be empty");
     this.segments = segments;
-    this.setProvider(new LegacySegmentsProvider(segments, this.proportions), autoplay);
+    this.setProvider(new LegacySegmentsProvider(segments, () => this.proportions), autoplay);
   }
 
   getProviderFrame(): ProviderFrame | null {
@@ -289,11 +293,16 @@ export class RendererScene {
   private readonly renderFrame = (sample: ClockSample): void => {
     const timeMs = Math.min(this.durationMs, sample.seconds * 1000);
     const tSeconds = timeMs / 1000;
-    const providerFrame = this.provider.sample(tSeconds);
+    let providerFrame: ProviderFrame;
+    let value: RenderFrame;
+    if (this.legacyProvider) {
+      value = this.legacyProvider.legacyRenderFrame(tSeconds);
+      providerFrame = renderFrameToProviderFrame(value);
+    } else {
+      providerFrame = this.provider.sample(tSeconds);
+      value = providerFrameToRenderFrame(providerFrame, 0, true);
+    }
     this.lastProviderFrame = providerFrame;
-    const value =
-      this.legacyProvider?.legacyRenderFrame(tSeconds) ??
-      providerFrameToRenderFrame(providerFrame, 0, true);
     for (const [id, player] of Object.entries(value.players)) {
       const anchor = this.segments[0]?.anchors.start[id] as { readonly role?: string } | undefined;
       const role = anchor?.role ?? id;

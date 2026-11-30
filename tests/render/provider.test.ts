@@ -5,9 +5,10 @@ import { step } from "../../engine/step.ts";
 import type { Matchup } from "../../schema/index.ts";
 import syntheticClip from "../fixtures/vnext/clip-synthetic-held-stance.json" with { type: "json" };
 import { frame } from "../../render/frame.ts";
-import { ClipPlaybackProvider } from "../../render/provider-clip.ts";
+import { ClipPlaybackProvider, headingFromHips } from "../../render/provider-clip.ts";
+import { proportionsForSizeLevel } from "../../render/proportions.ts";
 import { LegacySegmentsProvider, providerFrameToRenderFrame } from "../../render/provider.ts";
-import type { MotionClipData, Vec3 } from "../../render/provider-types.ts";
+import type { Joints, MotionClipData, Vec3 } from "../../render/provider-types.ts";
 
 const hashText = (text: string): string => {
   let hash = 5381;
@@ -48,6 +49,24 @@ describe("PlaybackProvider", () => {
       const adapted = legacyProvider.legacyRenderFrame(ms / 1000);
       expect(adapted).toEqual(direct);
     }
+  });
+
+  it("picks up proportion changes after the timeline is set", () => {
+    let proportions: Readonly<Record<string, ReturnType<typeof proportionsForSizeLevel>>> = {};
+    const provider = new LegacySegmentsProvider(legacy.segments, () => proportions);
+    const ms = 500;
+    expect(provider.legacyRenderFrame(ms / 1000)).toEqual(frame(legacy.segments, ms, proportions));
+    proportions = { ball_handler: proportionsForSizeLevel(5) };
+    const sized = frame(legacy.segments, ms, proportions);
+    expect(provider.legacyRenderFrame(ms / 1000)).toEqual(sized);
+    expect(provider.legacyRenderFrame(ms / 1000)).not.toEqual(frame(legacy.segments, ms, {}));
+  });
+
+  it("derives heading from the hip line like frame.ts rotate", () => {
+    const hipJoints = (left: Vec3, right: Vec3): Joints =>
+      ({ leftHip: left, rightHip: right }) as Joints;
+    expect(headingFromHips(hipJoints([0, 0, 0], [1, 0, 0]))).toBeCloseTo(0);
+    expect(headingFromHips(hipJoints([0, 0, 0], [0, 0, -1]))).toBeCloseTo(Math.PI / 2);
   });
 
   it("keeps legacy seek hashes identical before and after wrapping", () => {

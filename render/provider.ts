@@ -56,6 +56,7 @@ export const providerFrameToRenderFrame = (
   segmentIndex = 0,
   useNeutralProportions = false,
 ): RenderFrame => {
+  // pose, ball mode/at are display placeholders only — never feed rules or the world.
   const players: Record<string, PlayerFrame> = {};
   for (const [id, player] of Object.entries(value.players)) {
     const plantedFeet: Foot[] = [];
@@ -87,8 +88,8 @@ export const providerFrameToRenderFrame = (
 
 const roleForAnchor = (anchor: unknown): DisplayRole => {
   const role = (anchor as { readonly role?: string }).role;
-  if (role === "ball_handler") return "primary";
-  if (role === "on_ball_defender") return "counterparty";
+  if (role === "ball_handler") return "ball_handler";
+  if (role === "on_ball_defender") return "on_ball_defender";
   return "subject";
 };
 
@@ -99,15 +100,15 @@ export class LegacySegmentsProvider implements PlaybackProvider {
   readonly durationSeconds: number;
   readonly actors: readonly ActorDescriptor[];
   private readonly segments: readonly Segment[];
-  private readonly proportions: Readonly<Record<string, BodyProportions>>;
+  private readonly getProportions: () => Readonly<Record<string, BodyProportions>>;
 
   constructor(
     segments: readonly Segment[],
-    proportions: Readonly<Record<string, BodyProportions>> = {},
+    getProportions: () => Readonly<Record<string, BodyProportions>> = () => ({}),
   ) {
     if (segments.length === 0) throw new Error("A render timeline cannot be empty");
     this.segments = segments;
-    this.proportions = proportions;
+    this.getProportions = getProportions;
     this.durationSeconds = segments.at(-1)!.t1 / 1000;
     this.id = `legacy:${segments[0]!.move}`;
     const start = segments[0]!.anchors.start;
@@ -120,7 +121,7 @@ export class LegacySegmentsProvider implements PlaybackProvider {
 
   legacyRenderFrame(tSeconds: number): RenderFrame {
     const timeMs = Math.max(0, Math.min(this.durationSeconds, tSeconds)) * 1000;
-    return frame(this.segments, timeMs, this.proportions);
+    return frame(this.segments, timeMs, this.getProportions());
   }
 
   sample(tSeconds: number): ProviderFrame {

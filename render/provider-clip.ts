@@ -61,12 +61,13 @@ const floorReferenceY = (frames: readonly ClipFrameData[]): number => {
   return minY;
 };
 
-const headingFromHips = (joints: Joints): number | null => {
+/** Hip-line heading; matches render/frame.ts rotate (yaw 0 faces -z, right at +x). */
+export const headingFromHips = (joints: Joints): number | null => {
   const deltaX = joints.rightHip[0] - joints.leftHip[0];
   const deltaZ = joints.rightHip[2] - joints.leftHip[2];
   const span = Math.hypot(deltaX, deltaZ);
   if (span < 0.02) return null;
-  return Math.atan2(deltaX, -deltaZ);
+  return Math.atan2(-deltaZ, deltaX);
 };
 
 const interpolateJoints = (a: Joints, b: Joints, amount: number): Joints => {

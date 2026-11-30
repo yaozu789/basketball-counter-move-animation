@@ -85,6 +85,24 @@ export default tseslint.config(
     },
   },
   {
+    files: ["render/provider-types.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/knowledge/**", "**/tools/**", "yaml", "zod"],
+              message:
+                "render/ reads timelines only; schema/vnext/contract.ts is the W6 playback seam.",
+            },
+            { group: ["three/examples/jsm/loaders/*"], message: "No external 3D assets in v0." },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["engine/**"],
     rules: {
       "no-restricted-imports": [

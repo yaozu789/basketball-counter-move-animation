@@ -1,51 +1,28 @@
 import type { JointName } from "./frame.ts";
+import type {
+  ActorDescriptor,
+  DisplayRole,
+  Joints,
+  PlaybackProvider as ContractPlaybackProvider,
+  ProviderFrame as ContractProviderFrame,
+  ProviderPlayerFrame,
+  Vec3,
+} from "../schema/vnext/contract.ts";
 
-export type Vec3 = readonly [number, number, number];
-export type Joints = Readonly<Record<JointName, Vec3>>;
+export type { ActorDescriptor, DisplayRole, Joints, ProviderPlayerFrame, Vec3 };
 
-export type DisplayRole = "primary" | "counterparty" | "subject";
-export type ContactLabel = "planted" | "airborne" | "unknown";
-export type ContactSource = "source-label" | "annotated" | "inferred" | "unknown";
-
-export interface ActorDescriptor {
-  readonly id: string;
-  readonly displayRole: DisplayRole;
-  readonly label: string;
-}
-
-export interface FootContact {
-  readonly state: ContactLabel;
-  readonly source: ContactSource;
-}
-
-export type BallOwner =
-  | { readonly kind: "unknown" }
-  | { readonly kind: "none"; readonly source: ContactSource }
-  | { readonly kind: "actor"; readonly actorId: string; readonly source: ContactSource };
-
-export interface ProviderPlayerFrame {
-  readonly joints: Joints;
-  readonly groundAnchor: Vec3;
-  readonly heading: number | null;
-  readonly feet: { readonly left: FootContact; readonly right: FootContact };
-}
-
-export interface ProviderFrame {
-  readonly t: number;
-  readonly players: Readonly<Record<string, ProviderPlayerFrame>>;
-  readonly ball: { readonly position: Vec3 | null; readonly owner: BallOwner };
-  readonly interpolated: boolean;
-  readonly sampleIndex: number;
-}
+export type FootContact = ProviderPlayerFrame["feet"]["left"];
+export type BallOwner = ContractProviderFrame["ball"]["owner"];
+export type ContactLabel = FootContact["state"];
+export type ContactSource = FootContact["source"];
 
 export type ProviderStatus = "legacy" | "ingestion-fixture" | "synthetic" | "world-replay";
 
-export interface PlaybackProvider {
-  readonly id: string;
-  readonly contractVersion: string;
-  readonly status: ProviderStatus;
-  readonly durationSeconds: number;
-  readonly actors: readonly ActorDescriptor[];
+export interface ProviderFrame extends ContractProviderFrame {
+  readonly sampleIndex: number;
+}
+
+export interface PlaybackProvider extends Omit<ContractPlaybackProvider, "sample"> {
   sample(tSeconds: number): ProviderFrame;
 }
 
@@ -72,3 +49,5 @@ export interface MotionClipData {
   readonly actors: readonly string[];
   readonly frames: readonly ClipFrameData[];
 }
+
+export type { JointName };
