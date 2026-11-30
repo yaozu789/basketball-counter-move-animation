@@ -76,7 +76,7 @@ IDs follow the contract's `TechniqueId` pattern (`^t-[a-z0-9-]+$`).
 
 - **Aliases (labels only):** jab step; drive fake (WABC); 试探步 and 刺探步 (Opus-A:m0102-term-zh, GPT-B:m0102-zh). "Cross jab" and "crossover jab step" name other techniques (Opus-A:m0102-term-cross-jab-meanings).
 - **Role and ball phase:** O; held, dribble unused, before and after.
-- **Initial support and pivot:** pivot established, or a stationary two-foot catch where the first free-foot lift fixes the other foot as pivot. Not available after a no-pivot second-step landing: lifting either foot there without releasing the ball is a travel.
+- **Initial support and pivot:** pivot established, or a stationary two-foot catch where the first free-foot lift fixes the other foot as pivot. Not available after a no-pivot second-step landing (legal frame): a jab there would put a lifted foot back down with the ball still held, which is a travel. The lift itself is not: one or both feet may leave the floor for a shot or a pass if the ball is released before either foot returns (NBA Rule 10 XIII(b)(5), as recorded in src 07 §8, which also rules out a held-ball jab from this stop).
 - **Goal:** threaten the J lane enough to get information from D's response while keeping the next options open.
 - **Variants:**
   - `short` (light): a small step; mass stays over the base, and the free foot stays light enough to step again, retract or shoot. This is the legacy `o-jab` ("short, hard jab").
@@ -180,7 +180,7 @@ IDs follow the contract's `TechniqueId` pattern (`^t-[a-z0-9-]+$`).
   - `continuation`: after a deep jab, release the ball while P is still down and let P follow, rather than re-stepping the loaded foot (src 09 §5, "Long jab; T2 direct").
   - `renewed`: the rocker's third phase.
   - Line: straight at D's J-side shoulder or hip, not wide, so D cannot recover laterally (Opus-A:m0102-jab-go-straight).
-- **Foot and ball sequence:** F `foot-contact-off` (unless F is already planted forward) → F `foot-contact-on` toward J → `ball-release` (first dribble) → `pivot-lift` → `ball-bounce`. `ball-release` before `pivot-lift` is strict. The dribble hand is usually the one on the drive side, with the off arm protecting (`rc-first-step` names the off arm; no read claim names the hand: inference).
+- **Foot and ball sequence:** F `foot-contact-off` → F `foot-contact-on` toward J, unless F is already planted forward (`continuation`). Separately, `ball-release` (first dribble) → `pivot-lift`, with `ball-bounce` after the release. `ball-release` before `pivot-lift` is the one strict invariant (the dribble-start rule). F's landing relative to the release is variant-specific: in `continuation` F is down before the release (src 09 §5, "Long jab; T2 direct"); in `from-base`, `after-short` and `renewed` the order is unknown, and either order is legal because the rule constrains only P. Where `ball-bounce` falls relative to F's landing and `pivot-lift` is unknown too. The dribble hand is usually the one on the drive side, with the off arm protecting (`rc-first-step` names the off arm; no read claim names the hand: inference).
 - **Legal preconditions:** the dribble-start rule (`rc-nba-gather-two-steps`; F-18). After the release, O may not charge into a D who has legal guarding position (`rc-nba-dribbler-contact`, `rc-legal-guarding-position`).
 - **Cues D can see:** F extending with the chest following; the ball pushed out; P's heel rising (not itself a lift).
 - **Conditional tactical use:** the J lane is not sealed: D held while a quicker O is close, D stepped in or re-closed toward O, or D's weight went back or sideways (Opus-A:m0102-resp-none-go, m0102-resp-balance-drive; src 19 §8.3).
@@ -202,7 +202,7 @@ IDs follow the contract's `TechniqueId` pattern (`^t-[a-z0-9-]+$`).
 - **Initial support:** legal pivot; F unloaded or able to unload. After a deep jab F must unload first, so the cross is slower; it is never an instant reversal (src 09 C5 and the Codex review §5).
 - **Goal:** attack the X lane after D has moved toward, or committed to, J.
 - **Variants:** from a base, after a short jab, after a deep jab (slower). Ball path low, below the knee, or higher when the low route is covered; a below-knee transfer is not compulsory (src 09 §5 T4).
-- **Foot and ball sequence:** F `foot-contact-off` → F crosses in front of the body toward X → F `foot-contact-on` past D's X-side foot. The body turns about the fixed pivot while the held ball moves across to the side away from D. `ball-release` with the far hand (Opus-A:m0102-term-crossover-step) → `pivot-lift`. `ball-release` before `pivot-lift` is strict.
+- **Foot and ball sequence:** F `foot-contact-off` → F crosses in front of the body toward X → F `foot-contact-on` past D's X-side foot. The body turns about the fixed pivot while the held ball moves across to the side away from D. Separately, `ball-release` with the far hand (Opus-A:m0102-term-crossover-step) → `pivot-lift`. `ball-release` before `pivot-lift` is the one strict invariant (the dribble-start rule). F's landing relative to the release is unknown in every variant: none of the cited sources fixes it, and the rule constrains only P.
 - **Legal preconditions:** the dribble-start rule. Moving the ball across in the hands is neither a dribble nor a crossover. Clearing D's arm with an elbow or a push is illegal (src 20 C03; Sol:D20 limit). After the release, `rc-nba-dribbler-contact` applies.
 - **Cues D can see:** F unloading and crossing, the ball swinging across, a shoulder dip.
 - **Conditional tactical use:** D slid, leaned or overcommitted toward J (`rc-cross-vs-overplay`; Opus-A:m0102-resp-lateral-cross, m0102-jab-cross-mech). The opposite drive helps only while D's return is slower than O's legal cross (GPT-B:m0102-slide, inference).
@@ -214,7 +214,7 @@ IDs follow the contract's `TechniqueId` pattern (`^t-[a-z0-9-]+$`).
 - **Motion reference:** none. Legacy pose `bh_crossover` is authored (ball low, right foot planted).
 - **Claims:** `rc-cross-vs-overplay`, `rc-jab-series`, `rc-first-step`, `rc-nba-gather-two-steps`; Opus-A:m0102-term-crossover-step, m0102-jab-cross-mech, m0102-resp-lateral-cross, m0102-term-jab-and-cross, m0102-term-cross-jab-live, m0102-epf-krause; GPT-B:m0102-slide, m0102-cross-gloss; Sol:D20.
 - **Evidence status:** mechanics multi-source coaching; naming conflicting; legality rule-text; tactical use multi-source coaching; no measured outcome.
-- **Unknowns:** how far D must commit before the cross gains anything; choice of ball path against D's hands.
+- **Unknowns:** how far D must commit before the cross gains anything; choice of ball path against D's hands; F's landing relative to the release.
 
 ### `t-shot-held`: held-ball shot from a grounded base
 
