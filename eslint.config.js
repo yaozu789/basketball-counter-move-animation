@@ -92,9 +92,17 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ["**/knowledge/**", "**/tools/**", "yaml", "zod"],
-              message:
-                "render/ reads timelines only; schema/vnext/contract.ts is the W6 playback seam.",
+              group: [
+                "**/knowledge/**",
+                "../schema/*",
+                "!../schema/vnext",
+                "../schema/vnext/*",
+                "!**/schema/vnext/contract.ts",
+                "**/tools/**",
+                "yaml",
+                "zod",
+              ],
+              message: "render/ reads timelines only, except the vNext contract types.",
             },
             { group: ["three/examples/jsm/loaders/*"], message: "No external 3D assets in v0." },
           ],

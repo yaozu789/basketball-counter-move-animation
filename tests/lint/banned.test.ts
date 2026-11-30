@@ -38,6 +38,19 @@ const cases: { name: string; code: string; banned: string; allowed?: string; rul
     rule: "no-restricted-imports",
   },
   {
+    name: "provider-types schema index",
+    code: 'import "../schema/index.ts";\n',
+    banned: "render/provider-types.ts",
+    rule: "no-restricted-imports",
+  },
+  {
+    name: "provider-types vnext contract",
+    code: 'import type { ProviderFrame } from "../schema/vnext/contract.ts";\nexport type P = ProviderFrame;\n',
+    banned: "render/scene.ts",
+    allowed: "render/provider-types.ts",
+    rule: "no-restricted-imports",
+  },
+  {
     name: "engine reads ui",
     code: 'import "../ui/main.ts";\n',
     banned: "engine/a.ts",
