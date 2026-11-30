@@ -25,6 +25,8 @@ export interface RendererSnapshot {
 }
 
 const COURT_OFFSET_Z = -5.72;
+const CLIP_PROFILE_DISTANCE = 11;
+const CLIP_PROFILE_LIFT = 1.45;
 export {
   LEFT_CORNER_LAMP_HEAD_WORLD,
   LEFT_CORNER_LAMP_PANEL_CORNERS,
@@ -237,14 +239,23 @@ export class RendererScene {
       this.planCamera.lookAt(target[0], target[1], target[2] + COURT_OFFSET_Z);
       return this.planCamera;
     }
-    if (this.cameraMode === "front") {
-      this.courtCamera.position.set(0, 1.45, 11 + COURT_OFFSET_Z);
-      this.courtCamera.lookAt(0, 1.05, COURT_OFFSET_Z);
-      return this.courtCamera;
-    }
-    if (this.cameraMode === "side") {
-      this.courtCamera.position.set(11, 1.45, COURT_OFFSET_Z);
-      this.courtCamera.lookAt(0, 1.05, COURT_OFFSET_Z);
+    if (this.cameraMode === "front" || this.cameraMode === "side") {
+      const actor = this.clipPlayback ? Object.values(value.players)[0] : undefined;
+      const ax = actor?.root[0] ?? 0;
+      const ay = actor?.root[1] ?? 0;
+      const az = actor?.root[2] ?? 0;
+      const targetZ = az + COURT_OFFSET_Z;
+      if (this.cameraMode === "front") {
+        this.courtCamera.position.set(
+          ax,
+          ay + CLIP_PROFILE_LIFT,
+          az + CLIP_PROFILE_DISTANCE + COURT_OFFSET_Z,
+        );
+        this.courtCamera.lookAt(ax, ay, targetZ);
+      } else {
+        this.courtCamera.position.set(ax + CLIP_PROFILE_DISTANCE, ay + CLIP_PROFILE_LIFT, targetZ);
+        this.courtCamera.lookAt(ax, ay, targetZ);
+      }
       return this.courtCamera;
     }
     const desktopCourtside = this.host.clientWidth > NARROW_VIEW_MAX_WIDTH;

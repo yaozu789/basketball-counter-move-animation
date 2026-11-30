@@ -99,16 +99,17 @@ app.innerHTML = `
 
     <div class="camera-switch" role="group" aria-label="Camera">
       <span>View</span>
-      <button class="is-active" type="button" data-camera="courtside">Courtside</button>
-      <button type="button" data-camera="topdown">Top down</button>
-      <button type="button" data-camera="front">Front</button>
-      <button type="button" data-camera="side">Side</button>
+      <button class="is-active" type="button" data-camera="courtside" aria-pressed="true">Courtside</button>
+      <button type="button" data-camera="topdown" aria-pressed="false">Top down</button>
+      <button type="button" data-camera="front" aria-pressed="false">Front</button>
+      <button type="button" data-camera="side" aria-pressed="false">Side</button>
     </div>
 
     <aside class="reads clip-reads" data-testid="state-caption">
       <p class="reads__overline">Ingestion fixture / read-only provider</p>
       <p class="reads__role" data-clip-label>Loading clip</p>
       <p class="reads__line" data-ingestion-status>synthetic</p>
+      <p class="reads__line" data-display-placement>display placement: start pelvis -&gt; top spot</p>
       <p class="reads__line" data-foot-status>feet —</p>
     </aside>
 
@@ -155,7 +156,7 @@ app.innerHTML = `
             .join("")}
         </div>
         <button type="button" data-diagnostics>Diagnostics</button>
-        <p data-frame-time>Frame — ms</p>
+        <p data-frame-time hidden></p>
       </div>
     </section>
 
@@ -236,10 +237,13 @@ const scene = new RendererScene(host, [placeholderSegment], (snapshot, value) =>
   const ratio = snapshot.durationMs === 0 ? 0 : snapshot.timeMs / snapshot.durationMs;
   time.textContent = `${(snapshot.timeMs / 1000).toFixed(2)} / ${(snapshot.durationMs / 1000).toFixed(2)}`;
   progress.style.transform = `scaleX(${ratio})`;
-  frameTime.textContent =
-    snapshot.averageFrameMs > 0
-      ? `Frame ${snapshot.averageFrameMs.toFixed(1)} ms · p95 ${snapshot.p95FrameMs.toFixed(1)}`
-      : "Frame — ms";
+  if (snapshot.averageFrameMs > 0) {
+    frameTime.hidden = false;
+    frameTime.textContent = `Frame ${snapshot.averageFrameMs.toFixed(1)} ms · p95 ${snapshot.p95FrameMs.toFixed(1)}`;
+  } else {
+    frameTime.hidden = true;
+    frameTime.textContent = "";
+  }
   if (clipProvider !== null && latestProviderFrame !== null) {
     sampleReadout.textContent = `t ${latestProviderFrame.t.toFixed(3)} · frame ${latestProviderFrame.sampleIndex}${latestProviderFrame.interpolated ? " · interpolated" : ""}`;
     const actor = Object.values(latestProviderFrame.players)[0];
@@ -256,7 +260,9 @@ applyClip(syntheticClip as unknown as MotionClipData, null);
 const chooseCamera = (mode: CameraMode): void => {
   scene.setCamera(mode);
   cameraButtons.forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.camera === mode);
+    const active = button.dataset.camera === mode;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
   });
 };
 

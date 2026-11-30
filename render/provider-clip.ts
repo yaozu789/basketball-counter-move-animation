@@ -1,4 +1,5 @@
 import type { JointName } from "./frame.ts";
+import { TOP_SPOT } from "./spot-map.ts";
 import type {
   ActorDescriptor,
   ClipFrameData,
@@ -93,6 +94,12 @@ const bracket = (
   return { i0, i1: bounded, alpha };
 };
 
+export const defaultClipPlacement = (clip: MotionClipData): ClipPlacement => {
+  const pelvis = clip.frames[0]!.joints.pelvis;
+  const [targetX, targetZ] = TOP_SPOT;
+  return { offsetX: targetX - pelvis[0], offsetZ: targetZ - pelvis[2], yaw: 0 };
+};
+
 const clipPlayerFrame = (
   joints: Joints,
   floorY: number,
@@ -123,9 +130,9 @@ export class ClipPlaybackProvider implements PlaybackProvider {
   private readonly clip: MotionClipData;
   private readonly placement: ClipPlacement;
 
-  constructor(clip: MotionClipData, placement: ClipPlacement = { offsetX: 0, offsetZ: 0, yaw: 0 }) {
+  constructor(clip: MotionClipData, placement?: ClipPlacement) {
     this.clip = clip;
-    this.placement = placement;
+    this.placement = placement ?? defaultClipPlacement(clip);
     if (clip.frames.length < 2) throw new Error("ClipPlaybackProvider needs at least two frames");
     this.id = clip.id;
     this.durationSeconds = clip.frames.at(-1)!.t;

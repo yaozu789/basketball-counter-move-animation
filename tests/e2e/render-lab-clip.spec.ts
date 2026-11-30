@@ -27,6 +27,36 @@ const openClipLab = async (page: Page): Promise<void> => {
   await expect(page.locator("[data-testid='scene-canvas']")).toBeVisible();
 };
 
+const assertClipChromeSeparation = async (page: Page, label: string): Promise<void> => {
+  const hits = await page.evaluate(() => {
+    const brand = document.querySelector<HTMLElement>(".brand");
+    const reads = document.querySelector<HTMLElement>(".clip-reads");
+    if (brand === null || reads === null) return ["missing chrome"];
+    const overlaps = (
+      a: {
+        readonly left: number;
+        readonly top: number;
+        readonly right: number;
+        readonly bottom: number;
+      },
+      b: {
+        readonly left: number;
+        readonly top: number;
+        readonly right: number;
+        readonly bottom: number;
+      },
+    ) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+    const a = brand.getBoundingClientRect();
+    const b = reads.getBoundingClientRect();
+    return overlaps(a, b)
+      ? [
+          `brand×reads (${a.left.toFixed(0)},${a.top.toFixed(0)}-${a.right.toFixed(0)},${a.bottom.toFixed(0)})`,
+        ]
+      : [];
+  });
+  expect(hits, `${label}: title and provenance panel overlap`).toEqual([]);
+};
+
 test.describe("render lab clip mode", () => {
   test("loads the synthetic fixture with exact duration and seek determinism", async ({ page }) => {
     const errors = watchErrors(page);
@@ -41,6 +71,28 @@ test.describe("render lab clip mode", () => {
     expect(first).toBe(second);
     expect(errors).toEqual([]);
   });
+
+  test("keeps exactly one camera button active after rapid switches", async ({ page }) => {
+    await openClipLab(page);
+    for (const mode of ["front", "side", "courtside", "topdown", "front", "side"] as const) {
+      await page.evaluate((camera) => window.__RENDER_LAB__.setCamera(camera), mode);
+      const activeCount = await page.locator("[data-camera].is-active").count();
+      const pressedCount = await page.locator("[data-camera][aria-pressed='true']").count();
+      expect(activeCount, `is-active count after ${mode}`).toBe(1);
+      expect(pressedCount, `aria-pressed count after ${mode}`).toBe(1);
+    }
+  });
+
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 },
+  ] as const) {
+    test(`keeps title clear of provenance panel at ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await openClipLab(page);
+      await assertClipChromeSeparation(page, `${viewport.width}px`);
+    });
+  }
 
   test("keeps the legacy render lab route unchanged", async ({ page }) => {
     const errors = watchErrors(page);

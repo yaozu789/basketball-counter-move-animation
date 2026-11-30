@@ -5,7 +5,12 @@ import { step } from "../../engine/step.ts";
 import type { Matchup } from "../../schema/index.ts";
 import syntheticClip from "../fixtures/vnext/clip-synthetic-held-stance.json" with { type: "json" };
 import { frame } from "../../render/frame.ts";
-import { ClipPlaybackProvider, headingFromHips } from "../../render/provider-clip.ts";
+import {
+  ClipPlaybackProvider,
+  defaultClipPlacement,
+  headingFromHips,
+} from "../../render/provider-clip.ts";
+import { TOP_SPOT } from "../../render/spot-map.ts";
 import { proportionsForSizeLevel } from "../../render/proportions.ts";
 import { LegacySegmentsProvider, providerFrameToRenderFrame } from "../../render/provider.ts";
 import type { Joints, MotionClipData, Vec3 } from "../../render/provider-types.ts";
@@ -40,6 +45,7 @@ const legacyProvider = new LegacySegmentsProvider(legacy.segments);
 
 const clip = syntheticClip as unknown as MotionClipData;
 const clipProvider = new ClipPlaybackProvider(clip);
+const identityProvider = new ClipPlaybackProvider(clip, { offsetX: 0, offsetZ: 0, yaw: 0 });
 const placedProvider = new ClipPlaybackProvider(clip, { offsetX: 0.4, offsetZ: -0.25, yaw: 0.18 });
 
 describe("PlaybackProvider", () => {
@@ -102,8 +108,16 @@ describe("PlaybackProvider", () => {
     expect(pelvis[0]).toBeLessThan(clip.frames[5]!.joints.pelvis[0]);
   });
 
+  it("anchors default placement at the top spot on frame zero", () => {
+    const pelvis = clipProvider.sample(0).players.subject!.joints.pelvis;
+    expect(pelvis[0]).toBeCloseTo(TOP_SPOT[0]);
+    expect(pelvis[2]).toBeCloseTo(TOP_SPOT[1]);
+    const expected = defaultClipPlacement(clip);
+    expect(expected.yaw).toBe(0);
+  });
+
   it("preserves pairwise joint distances under placement", () => {
-    const source = clipProvider.sample(0.5).players.subject!.joints;
+    const source = identityProvider.sample(0.5).players.subject!.joints;
     const placed = placedProvider.sample(0.5).players.subject!.joints;
     const pairs: Array<[keyof typeof source, keyof typeof source]> = [
       ["pelvis", "leftKnee"],
@@ -121,7 +135,7 @@ describe("PlaybackProvider", () => {
   it("applies placement to the ball and joints from the same source frame", () => {
     const t = clip.frames[10]!.t;
     const raw = clip.frames[10]!;
-    const neutral = clipProvider.sample(t);
+    const neutral = identityProvider.sample(t);
     const placed = placedProvider.sample(t);
     expect(neutral.ball.position).toEqual(raw.ball);
     expect(neutral.players.subject!.joints.pelvis).toEqual(raw.joints.pelvis);
