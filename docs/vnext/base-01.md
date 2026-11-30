@@ -57,7 +57,6 @@ None touches the paths vNext adds.
 The supplied extractor (`sha256 bbe2d792...b495fc`, unchanged) ran locally in a private folder outside any repo:
 
 - `self-test`: PASS.
-- `pass --fetch` (PhysHOI `6095c60`, blob `4986a37`): 36 frames, 1.4 s, root = pelvis exactly, left thigh 0.3828 m constant to 0.1 mm, hand-ball contact 1 to 0 at frame 20.
-- `shot --fetch` (SkillMimic `75e9646`, blob `c0f18f9`): 104 frames, 1.7167 s, root vs pelvis 2-23 mm, left thigh 0.4619 m, contact 1 to 0 at frame 59.
+- `pass --fetch` (PhysHOI `6095c60`) and `shot --fetch` (SkillMimic `75e9646`): both pinned blobs downloaded, hash-verified and decoded; frame shapes match the D0 report. Measurements derived from these `private-eval` files stay in the private workspace (V-3), not in this repo.
 
 Rights read at the pinned commits: PhysHOI `LICENSE.txt` is the NVIDIA License (use "non-commercially", defined as research or evaluation); SkillMimic `LICENSE` is Apache-2.0. Both allow private local evaluation. Neither raw files nor derived JSON enter this repo; see `docs/vnext/contract-01.md` rights rule.
