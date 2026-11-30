@@ -44,10 +44,22 @@ const cases: { name: string; code: string; banned: string; allowed?: string; rul
     rule: "no-restricted-imports",
   },
   {
-    name: "provider-types vnext contract",
+    name: "provider-types vnext contract type",
     code: 'import type { ProviderFrame } from "../schema/vnext/contract.ts";\nexport type P = ProviderFrame;\n',
     banned: "render/scene.ts",
     allowed: "render/provider-types.ts",
+    rule: "no-restricted-imports",
+  },
+  {
+    name: "provider-types vnext contract value import",
+    code: 'import { MotionClip } from "../schema/vnext/contract.ts";\nexport const m = MotionClip;\n',
+    banned: "render/provider-types.ts",
+    rule: "no-restricted-imports",
+  },
+  {
+    name: "provider-types vnext contract value re-export",
+    code: 'export { MotionClip } from "../schema/vnext/contract.ts";\n',
+    banned: "render/provider-types.ts",
     rule: "no-restricted-imports",
   },
   {
