@@ -23,10 +23,10 @@ Anatomical side, movement direction, support foot, ball hand and intended shade 
 
 | Record | Owner | Meaning |
 | --- | --- | --- |
-| `Measured` | W1 | a value with units and provenance (`measured`, `fitted`, `illustrative`), or `{ unknown: reason }`. Unknown is never zero |
-| `CharacterProfile` | W1 | stable geometry (independent bilateral segment lengths, wingspan, reach, mass stored only), per-direction launch/brake/speed capacity, jump, per-hand handling, preferred hand. No dynamic state |
-| `MotionClip` | W2 | one actor, source timestamps kept, 17 joints, source root kept apart from pelvis, ball center or null, raw hand-ball contact label, per-foot contact `{planted, airborne, unknown}` with its source, ball owner `unknown`/`none`/`actor` with its source, rights status |
-| `WorldEvent`, `BallPhase` | W4 | the event kinds rules read (contact on/off, pivot established/lift, ball release/bounce/gather, shot and pass release), planned vs realized |
+| `Length`, `Mass`, `Acceleration`, `Speed` | W1 | a value whose unit is fixed per field (`m`, `kg`, `m/s^2`, `m/s`) with provenance (`measured`, `fitted`, `illustrative`), or `{ unknown: reason }`. Other units are converted before entry. Unknown is never zero |
+| `CharacterProfile` | W1 | stable geometry (independent bilateral segment lengths, wingspan, reach, mass stored only), per-direction launch/brake/speed capacity, jump, per-hand handling as a qualitative level with provenance (no numeric rating), preferred hand. No dynamic state |
+| `MotionClip` | W2 | one actor, source timestamps kept, 17 joints, source root kept apart from pelvis, ball center or null, raw hand-ball contact label, per-foot contact `{planted, airborne, unknown}` with its source, ball owner `unknown`/`none`/`actor` (must be one of the clip's actors) with its source, rights status. Repo fixtures may only be `synthetic` or `cleared-public` (the conformance test enforces it) |
+| `WorldEvent`, `BallPhase` | W4 | the event kinds rules read (contact on/off, pivot established/lift, ball release/bounce/gather, shot and pass release), planned vs realized. Foot events must carry `left`, `right` or `unknown`; other events carry none |
 | `InteractionAssessment` | W4 (W5 supplies meaning) | feasibility, legality, suitability, execution and outcome as five separate fields; the outcome says whether it is authored or realized |
 | `PlaybackProvider` | W6 | read-only: duration in seconds, actor descriptors, `sample(t)` returning joints, a display ground anchor, heading or null, per-foot contact and ball. `interpolated` marks frames between source samples |
 

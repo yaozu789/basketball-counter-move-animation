@@ -8,6 +8,7 @@ import {
   MotionClip,
   type JointName,
   VNEXT_CONTRACT_VERSION,
+  WorldEvent,
 } from "../../schema/vnext/contract.ts";
 
 const FIXTURES = join(import.meta.dirname, "../../tests/fixtures/vnext");
@@ -23,14 +24,50 @@ describe("vNext contract fixtures", () => {
     expect(JOINT_NAMES).toHaveLength(17);
   });
 
-  it("parses every clip fixture", () => {
+  it("parses every clip fixture and admits no private-eval clip into the repo", () => {
     const clips = files.filter((name) => name.startsWith("clip-"));
     expect(clips.length).toBeGreaterThan(0);
     for (const name of clips) {
       const clip = MotionClip.parse(load(name));
       expect(clip.contractVersion).toBe(VNEXT_CONTRACT_VERSION);
       expect(clip.id).toBe(name.replace(/\.json$/, ""));
+      expect(["synthetic", "cleared-public"], name).toContain(clip.rights.status);
+      if (clip.kind === "synthetic") expect(clip.rights.status, name).toBe("synthetic");
     }
+  });
+
+  it("rejects a ball owner that is not one of the clip's actors", () => {
+    const clip = load("clip-synthetic-held-stance.json") as {
+      frames: { ballOwner: { kind: string; actorId?: string } }[];
+    };
+    const stray = structuredClone(clip);
+    stray.frames[3]!.ballOwner = {
+      kind: "actor",
+      actorId: "someone-else",
+      source: "annotated",
+    } as never;
+    expect(MotionClip.safeParse(stray).success).toBe(false);
+  });
+
+  it("requires a foot on foot events and only on them", () => {
+    const base = {
+      id: "e1",
+      t: 0.5,
+      actorId: "attacker",
+      status: "realized",
+      provenance: "fixture",
+    };
+    expect(WorldEvent.safeParse({ ...base, kind: "pivot-lift" }).success).toBe(false);
+    expect(WorldEvent.safeParse({ ...base, kind: "pivot-lift", foot: "unknown" }).success).toBe(
+      true,
+    );
+    expect(WorldEvent.safeParse({ ...base, kind: "foot-contact-off", foot: "left" }).success).toBe(
+      true,
+    );
+    expect(WorldEvent.safeParse({ ...base, kind: "ball-release", foot: "left" }).success).toBe(
+      false,
+    );
+    expect(WorldEvent.safeParse({ ...base, kind: "ball-release" }).success).toBe(true);
   });
 
   it("parses every profile fixture and keeps them fictional", () => {
@@ -69,5 +106,14 @@ describe("vNext contract fixtures", () => {
     const bare = structuredClone(profile);
     bare.geometry.stature = { value: 1.85, units: "m" };
     expect(CharacterProfile.safeParse(bare).success).toBe(false);
+  });
+
+  it("rejects a profile number in the wrong dimension", () => {
+    const profile = load("profile-fixture-balanced.json") as {
+      geometry: { stature: { units: string } };
+    };
+    const kg = structuredClone(profile);
+    kg.geometry.stature.units = "kg";
+    expect(CharacterProfile.safeParse(kg).success).toBe(false);
   });
 });

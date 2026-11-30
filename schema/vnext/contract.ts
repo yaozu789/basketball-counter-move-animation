@@ -59,34 +59,45 @@ const Provenance = z.discriminatedUnion("kind", [
   }),
   z.strictObject({ kind: z.literal("illustrative"), assumptionId: z.string().min(1) }),
 ]);
-export const Measured = z.union([
-  z.strictObject({ value: z.number().finite(), units: z.string().min(1), provenance: Provenance }),
-  z.strictObject({ unknown: z.string().min(1) }),
+export const Unknown = z.strictObject({ unknown: z.string().min(1) });
+// Each dimensioned field fixes its SI unit; values in other units are converted before they enter.
+const measuredIn = <U extends string>(units: U) =>
+  z.union([
+    z.strictObject({ value: z.number().finite(), units: z.literal(units), provenance: Provenance }),
+    Unknown,
+  ]);
+export const Length = measuredIn("m");
+export const Mass = measuredIn("kg");
+export const Acceleration = measuredIn("m/s^2");
+export const Speed = measuredIn("m/s");
+export type Measured = z.infer<typeof Length>;
+const QualitativeSkill = z.union([
+  z.strictObject({ level: z.enum(["weak", "average", "strong"]), provenance: Provenance }),
+  Unknown,
 ]);
-export type Measured = z.infer<typeof Measured>;
 
 // W1. Stable capacity only; dynamic state (contacts, load, fatigue) belongs to W4.
 export const SegmentGeometry = z.strictObject({
-  stature: Measured,
-  pelvisHeight: Measured,
-  torso: Measured,
-  neckHead: Measured,
-  shoulderWidth: Measured,
-  hipWidth: Measured,
-  upperArm: z.strictObject({ left: Measured, right: Measured }),
-  forearm: z.strictObject({ left: Measured, right: Measured }),
-  thigh: z.strictObject({ left: Measured, right: Measured }),
-  shank: z.strictObject({ left: Measured, right: Measured }),
-  foot: z.strictObject({ left: Measured, right: Measured }),
-  wingspan: Measured,
-  standingReach: Measured,
-  mass: Measured,
+  stature: Length,
+  pelvisHeight: Length,
+  torso: Length,
+  neckHead: Length,
+  shoulderWidth: Length,
+  hipWidth: Length,
+  upperArm: z.strictObject({ left: Length, right: Length }),
+  forearm: z.strictObject({ left: Length, right: Length }),
+  thigh: z.strictObject({ left: Length, right: Length }),
+  shank: z.strictObject({ left: Length, right: Length }),
+  foot: z.strictObject({ left: Length, right: Length }),
+  wingspan: Length,
+  standingReach: Length,
+  mass: Mass,
 });
 export const Direction = z.enum(["forward", "backward", "left", "right"]);
 export const DirectionalCapacity = z.strictObject({
-  launchAccel: Measured,
-  brakeDecel: Measured,
-  speedCap: Measured,
+  launchAccel: Acceleration,
+  brakeDecel: Acceleration,
+  speedCap: Speed,
 });
 export const CharacterProfile = z.strictObject({
   contractVersion: z.literal(VNEXT_CONTRACT_VERSION),
@@ -96,8 +107,8 @@ export const CharacterProfile = z.strictObject({
   fictional: z.boolean(),
   geometry: SegmentGeometry,
   stance: z.record(Direction, DirectionalCapacity),
-  jump: z.strictObject({ quickTakeoffSpeed: Measured, preparedTakeoffSpeed: Measured }),
-  handling: z.strictObject({ left: Measured, right: Measured }),
+  jump: z.strictObject({ quickTakeoffSpeed: Speed, preparedTakeoffSpeed: Speed }),
+  handling: z.strictObject({ left: QualitativeSkill, right: QualitativeSkill }),
   preferredHand: z.enum(["left", "right", "unknown"]),
   notes: z.string().optional(),
 });
@@ -145,9 +156,15 @@ export const MotionClip = z
     frames: z.array(ClipFrame).min(2),
   })
   .superRefine((clip, ctx) => {
-    for (let i = 1; i < clip.frames.length; i += 1) {
-      if (clip.frames[i]!.t <= clip.frames[i - 1]!.t)
+    for (const [i, frame] of clip.frames.entries()) {
+      if (i > 0 && frame.t <= clip.frames[i - 1]!.t)
         ctx.addIssue({ code: "custom", path: ["frames", i, "t"], message: "times must increase" });
+      if (frame.ballOwner.kind === "actor" && !clip.actors.includes(frame.ballOwner.actorId))
+        ctx.addIssue({
+          code: "custom",
+          path: ["frames", i, "ballOwner", "actorId"],
+          message: "ball owner must be one of the clip's actors",
+        });
     }
   });
 export type MotionClip = z.infer<typeof MotionClip>;
@@ -166,15 +183,33 @@ export const EventKind = z.enum([
   "shot-release",
   "pass-release",
 ]);
-export const WorldEvent = z.strictObject({
-  id: z.string().min(1),
-  t: z.number().nonnegative(),
-  actorId: ActorId,
-  kind: EventKind,
-  foot: z.enum(["left", "right"]).optional(),
-  status: z.enum(["planned", "realized"]),
-  provenance: z.string().min(1),
-});
+const SIDED_EVENTS: ReadonlySet<string> = new Set([
+  "foot-contact-on",
+  "foot-contact-off",
+  "pivot-established",
+  "pivot-lift",
+]);
+// Foot events must name a side; "unknown" keeps an unknown side apart from a known one.
+export const WorldEvent = z
+  .strictObject({
+    id: z.string().min(1),
+    t: z.number().nonnegative(),
+    actorId: ActorId,
+    kind: EventKind,
+    foot: z.enum(["left", "right", "unknown"]).optional(),
+    status: z.enum(["planned", "realized"]),
+    provenance: z.string().min(1),
+  })
+  .superRefine((event, ctx) => {
+    if (SIDED_EVENTS.has(event.kind) !== (event.foot !== undefined))
+      ctx.addIssue({
+        code: "custom",
+        path: ["foot"],
+        message: SIDED_EVENTS.has(event.kind)
+          ? "foot events need a foot (left, right or unknown)"
+          : "only foot events carry a foot",
+      });
+  });
 export type WorldEvent = z.infer<typeof WorldEvent>;
 export const BallPhase = z.enum(["held", "dribble-control", "free", "unknown"]);
 
