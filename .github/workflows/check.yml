@@ -8,6 +8,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Refuse history that carried private-eval measurements
+        run: sh ops/history-guard.sh
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
