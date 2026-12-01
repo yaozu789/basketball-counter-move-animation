@@ -85,7 +85,9 @@ let clipProvider: ClipPlaybackProvider | null = null;
 let latestRenderFrame: RenderFrame | null = null;
 let latestProviderFrame: ProviderFrame | null = null;
 let diagnosticsEnabled = false;
-let pairPreview: ReturnType<typeof installPairPreview> | undefined;
+const pairPreviewRef: { current: ReturnType<typeof installPairPreview> | undefined } = {
+  current: undefined,
+};
 let restoreCurrentClip: () => void;
 
 const app = document.getElementById("app");
@@ -210,8 +212,8 @@ const refreshDiagnostics = (): void => {
     return;
   }
   diagnosticsPanel.hidden = false;
-  if (pairPreview?.active()) {
-    pairPreview.refresh(latestProviderFrame);
+  if (pairPreviewRef.current?.active()) {
+    pairPreviewRef.current.refresh(latestProviderFrame);
     return;
   }
   const actor = Object.values(latestProviderFrame.players)[0];
@@ -229,7 +231,7 @@ const refreshDiagnostics = (): void => {
 };
 
 const applyClip = (clip: MotionClipData, error: string | null): void => {
-  pairPreview?.deactivate();
+  pairPreviewRef.current?.deactivate();
   restoreCurrentClip = () => applyClip(clip, error);
   clipProvider = new ClipPlaybackProvider(clip);
   scene.setProvider(clipProvider, false);
@@ -266,13 +268,13 @@ const scene = new RendererScene(host, [placeholderSegment], (snapshot, value) =>
       footStatus.textContent = `left ${actor.feet.left.state} · right ${actor.feet.right.state}`;
   }
   app.classList.toggle("is-complete", snapshot.complete);
-  if (latestProviderFrame !== null) pairPreview?.refresh(latestProviderFrame);
+  if (latestProviderFrame !== null) pairPreviewRef.current?.refresh(latestProviderFrame);
   refreshDiagnostics();
 });
 sceneHolder.current = scene;
 
 applyClip(syntheticClip as unknown as MotionClipData, null);
-pairPreview = installPairPreview(app, scene, () => restoreCurrentClip());
+pairPreviewRef.current = installPairPreview(app, scene, () => restoreCurrentClip());
 
 const chooseCamera = (mode: CameraMode): void => {
   scene.setCamera(mode);
@@ -338,8 +340,8 @@ window.__RENDER_LAB__ = {
     drawCalls: scene.getSnapshot().drawCalls,
   }),
   getSelection: () => ({
-    state: pairPreview?.active() ? "pair-lab" : "clip-lab",
-    move: pairPreview?.selectionId() ?? clipProvider?.id ?? null,
+    state: pairPreviewRef.current?.active() ? "pair-lab" : "clip-lab",
+    move: pairPreviewRef.current?.selectionId() ?? clipProvider?.id ?? null,
     outcome: null,
   }),
   loadClip: (json) => {
@@ -350,7 +352,7 @@ window.__RENDER_LAB__ = {
   getClipMetrics: () => {
     const provider = clipProvider;
     const frame = latestProviderFrame;
-    if (pairPreview?.active() || provider === null || frame === null)
+    if (pairPreviewRef.current?.active() || provider === null || frame === null)
       return { durationSeconds: 0, frameCount: 0, t: 0, sampleIndex: 0, interpolated: false };
     return {
       durationSeconds: provider.durationSeconds,

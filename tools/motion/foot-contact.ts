@@ -196,8 +196,7 @@ function edge(
   if (p === null || q === null) return { boundary: "missing", speed: null };
   const ankle = dist(p.ankle, q.ankle);
   const toe = dist(p.toe, q.toe);
-  if (Math.max(ankle, toe) / dt > c.maxMarkerSpeed)
-    return { boundary: "jump", speed: null };
+  if (Math.max(ankle, toe) / dt > c.maxMarkerSpeed) return { boundary: "jump", speed: null };
   return {
     boundary: "continuous",
     speed: {
@@ -264,9 +263,7 @@ function inferSide(
 ): Working[] {
   const ps = samples.map((s) => points(s, side));
   const edges: Edge[] = samples.map((s, i) =>
-    i === 0
-      ? { boundary: "start", speed: null }
-      : edge(samples[i - 1]!, s, ps[i - 1]!, ps[i]!, c),
+    i === 0 ? { boundary: "start", speed: null } : edge(samples[i - 1]!, s, ps[i - 1]!, ps[i]!, c),
   );
   const ev = samples.map((s, i) => {
     const speeds = [edges[i]?.speed, edges[i + 1]?.speed].filter(
@@ -306,7 +303,7 @@ function inferSide(
     }
     return e.state;
   });
-  for (let i = 0; i < ev.length; ) {
+  for (let i = 0; i < ev.length;) {
     const state = candidate[i]!;
     if (state === "unknown") {
       i++;
@@ -350,7 +347,7 @@ function inferSide(
     };
   });
   // Whole-pose lock evidence is separate; check both markers over the entire planted run.
-  for (let i = 0; i < out.length; ) {
+  for (let i = 0; i < out.length;) {
     if (out[i]!.label.state !== "planted") {
       i++;
       continue;

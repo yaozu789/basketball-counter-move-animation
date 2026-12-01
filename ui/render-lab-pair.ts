@@ -69,15 +69,30 @@ export function installPairPreview(
   };
   const activate = (): void => {
     const choice = selection.value;
-    const admission = choice === "mock" ? null : admitPairedJab(fixtures[choice], diagnostic.checked);
-    const profile = admission?.status === "eligible" && size.value !== "original"
-      ? profilePairPreview(fixtures[choice], illustrativeProfileForSizeLevel(size.value === "5" ? 5 : 3), illustrativeProfileForSizeLevel(3)) : null;
-    const next = profile ? profile.provider : admission === null ? createSyntheticPair() : admission.provider;
-    admissionLabel.textContent = admission === null ? "Original synthetic plumbing demo" :
-      `${admission.status}: ${admission.reason}${"projection" in admission ? ` | ${admission.projection.original.length} original / ${admission.projection.projected.length} projected | release ${admission.cutoff} s; tail display-only` : ""}`;
-    if (profile) admissionLabel.textContent += ` | ${profile.status}: ${profile.reason}${"metrics" in profile ? ` | proxies ${JSON.stringify(profile.metrics)}` : ""}`;
+    const admission =
+      choice === "mock" ? null : admitPairedJab(fixtures[choice], diagnostic.checked);
+    const profile =
+      admission?.status === "eligible" && size.value !== "original"
+        ? profilePairPreview(
+            fixtures[choice],
+            illustrativeProfileForSizeLevel(size.value === "5" ? 5 : 3),
+            illustrativeProfileForSizeLevel(3),
+          )
+        : null;
+    const next = profile
+      ? profile.provider
+      : admission === null
+        ? createSyntheticPair()
+        : admission.provider;
+    admissionLabel.textContent =
+      admission === null
+        ? "Original synthetic plumbing demo"
+        : `${admission.status}: ${admission.reason}${"projection" in admission ? ` | ${admission.projection.original.length} original / ${admission.projection.projected.length} projected | release ${admission.cutoff} s; tail display-only` : ""}`;
+    if (profile)
+      admissionLabel.textContent += ` | ${profile.status}: ${profile.reason}${"metrics" in profile ? ` | proxies ${JSON.stringify(profile.metrics)}` : ""}`;
     if (!next) {
-      admissionLabel.textContent += " | Selection blocked; showing original plumbing preview instead";
+      admissionLabel.textContent +=
+        " | Selection blocked; showing original plumbing preview instead";
     }
     provider = next ?? createSyntheticPair();
     controls.hidden = false;
@@ -116,10 +131,16 @@ export function installPairPreview(
     controls.dataset.interpolated = String(frame.interpolated);
     scrub.value = String(frame.t * 1000);
     const owner = frame.ball.owner;
-    const ownerLabel = owner.kind === "actor" ? `${owner.actorId} (${owner.source})` : owner.kind === "none" ? `none (${owner.source})` : "unknown";
+    const ownerLabel =
+      owner.kind === "actor"
+        ? `${owner.actorId} (${owner.source})`
+        : owner.kind === "none"
+          ? `none (${owner.source})`
+          : "unknown";
     const actorLines = provider.actors.map(({ id }) => {
       const actor = frame.players[id]!;
-      const foot = (side: "left" | "right") => `${actor.feet[side].state} (${actor.feet[side].source})`;
+      const foot = (side: "left" | "right") =>
+        `${actor.feet[side].state} (${actor.feet[side].source})`;
       const heading = actor.heading === null ? "unknown" : `${actor.heading.toFixed(2)} rad`;
       return `${id}: L ${foot("left")} / R ${foot("right")} / heading ${heading}`;
     });
@@ -130,18 +151,28 @@ export function installPairPreview(
       if (at === undefined || provider === null) return "—";
       const labels = provider.markers
         .filter((marker) => marker.t === at)
-        .map((marker) => `${marker.actorId} ${marker.status ?? "annotation"} ${marker.kind}${marker.foot ? ` ${marker.foot}` : ""}`);
+        .map(
+          (marker) =>
+            `${marker.actorId} ${marker.status ?? "annotation"} ${marker.kind}${marker.foot ? ` ${marker.foot}` : ""}`,
+        );
       return `${at.toFixed(3)} s: ${labels.join(" + ")}`;
     };
     const metadata = `Ball owner: ${ownerLabel} · ${frame.interpolated ? "interpolated" : "exact sample"}`;
     status.textContent = `${metadata} | ${actorLines.join(" | ")} | Last marker(s): ${groupLabel(last?.t)} | Next: ${groupLabel(next?.t)}`;
-    query("[data-foot-status]").textContent = provider.actors.map(({ id }) => {
-      const { feet } = frame.players[id]!;
-      return `${id}: L ${feet.left.state}, R ${feet.right.state}`;
-    }).join(" · ");
+    query("[data-foot-status]").textContent = provider.actors
+      .map(({ id }) => {
+        const { feet } = frame.players[id]!;
+        return `${id}: L ${feet.left.state}, R ${feet.right.state}`;
+      })
+      .join(" · ");
     query("[data-diag-status]").textContent = "synthetic diagnostic / supplied annotations";
     query("[data-diag-ball]").textContent = metadata;
-    query("[data-diag-root]").textContent = provider.actors.map(({ id }) => `${id} root ${frame.players[id]!.groundAnchor.map((v) => v.toFixed(3)).join(",")}`).join(" · ");
+    query("[data-diag-root]").textContent = provider.actors
+      .map(
+        ({ id }) =>
+          `${id} root ${frame.players[id]!.groundAnchor.map((v) => v.toFixed(3)).join(",")}`,
+      )
+      .join(" · ");
     query("[data-diag-feet]").textContent = actorLines.join(" · ");
   };
   selection.addEventListener("change", activate);

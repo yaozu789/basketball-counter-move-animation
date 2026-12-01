@@ -8,7 +8,9 @@ const openPair = async (page: Page): Promise<void> => {
 
 const seek = (page: Page, ms: number) => page.evaluate((t) => window.__RENDER_LAB__.seek(t), ms);
 
-test("pair shares the scene clock, displays unknowns and seeks supplied markers", async ({ page }) => {
+test("pair shares the scene clock, displays unknowns and seeks supplied markers", async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await openPair(page);
@@ -34,13 +36,18 @@ test("pair shares the scene clock, displays unknowns and seeks supplied markers"
   await expect(controls).toHaveAttribute("data-time-seconds", "0");
   const ball = JSON.parse((await controls.getAttribute("data-ball-world"))!) as number[];
   expect(ball[2]).toBeCloseTo(6.35 - 5.72, 10);
-  const pelvis = JSON.parse((await controls.getAttribute("data-pelvis-world"))!) as Record<string, number[]>;
+  const pelvis = JSON.parse((await controls.getAttribute("data-pelvis-world"))!) as Record<
+    string,
+    number[]
+  >;
   expect(pelvis["pair-a"]![2]).toBeCloseTo(6.75 - 5.72, 10);
   expect(pelvis["pair-b"]![2]).toBeCloseTo(5.1 - 5.72, 10);
   expect(errors).toEqual([]);
 });
 
-test("switches clip, pair and legacy without stale actors or camera/transport changes", async ({ page }) => {
+test("switches clip, pair and legacy without stale actors or camera/transport changes", async ({
+  page,
+}) => {
   await openPair(page);
   const controls = page.locator("[data-pair-controls]");
   for (const mode of ["front", "side", "courtside", "topdown"] as const) {
@@ -50,7 +57,9 @@ test("switches clip, pair and legacy without stale actors or camera/transport ch
   }
   await page.locator("[data-speed='0.25']").click();
   await page.locator("[data-play]").click();
-  await expect.poll(async () => (await page.evaluate(() => window.__RENDER_LAB__.getMetrics())).timeMs).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await page.evaluate(() => window.__RENDER_LAB__.getMetrics())).timeMs)
+    .toBeGreaterThan(0);
   await page.locator("[data-pause]").click();
   await seek(page, 500);
   await expect(controls).toHaveAttribute("data-time-seconds", "0.5");
@@ -64,11 +73,16 @@ test("switches clip, pair and legacy without stale actors or camera/transport ch
   await page.locator("[data-mode='legacy']").click();
   await page.locator("#app[data-ready='true']").waitFor();
   await expect(page).toHaveURL(/\/render-lab/);
-  expect((await page.evaluate(() => window.__RENDER_LAB__.getClipMetrics())).durationSeconds).toBe(0);
+  expect((await page.evaluate(() => window.__RENDER_LAB__.getClipMetrics())).durationSeconds).toBe(
+    0,
+  );
   await page.locator("[data-open-clip]").click();
   await page.locator("#app[data-ready='true']").waitFor();
   await page.locator("[data-mode='pair']").click();
-  await expect(page.locator("[data-pair-controls]")).toHaveAttribute("data-actor-ids", "pair-a,pair-b");
+  await expect(page.locator("[data-pair-controls]")).toHaveAttribute(
+    "data-actor-ids",
+    "pair-a,pair-b",
+  );
   await expect(page.locator("[data-testid='scene-canvas']")).toHaveCount(1);
 });
 

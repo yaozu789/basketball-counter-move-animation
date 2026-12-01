@@ -9,7 +9,7 @@ const legacyFactors = {
   5: { height: 1.14, arm: 1.13, shoulder: 1.09 },
 } as const;
 type Length = CharacterProfile["geometry"]["stature"];
-const bilateral = ["upperArm", "forearm", "thigh", "shank", "foot"] as const;
+type Bilateral = "upperArm" | "forearm" | "thigh" | "shank" | "foot";
 
 function isIllustrativeTree(value: unknown): boolean {
   if (value === null || typeof value !== "object") return true;
@@ -36,7 +36,7 @@ export function scaleIllustrativeSize(base: CharacterProfile, level: TraitLevel)
           provenance: { kind: "illustrative", assumptionId: `legacy-size-level-${level}` },
         };
   const g = baseProfile.geometry;
-  const pair = (segment: (typeof bilateral)[number], factor: number) => ({
+  const pair = (segment: Bilateral, factor: number) => ({
     left: scale(g[segment].left, factor),
     right: scale(g[segment].right, factor),
   });

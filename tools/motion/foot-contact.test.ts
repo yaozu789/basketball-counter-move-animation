@@ -62,7 +62,12 @@ describe("foot contact inference", () => {
     const one = run(series(() => pose(-0.2, 0.15)));
     all(one, "left", "airborne");
     all(one, "right", "planted");
-    const both = run(series((t) => pose(-0.2 + t, 0.2), (t) => pose(0.2 + t, 0.2)));
+    const both = run(
+      series(
+        (t) => pose(-0.2 + t, 0.2),
+        (t) => pose(0.2 + t, 0.2),
+      ),
+    );
     all(both, "left", "airborne");
     all(both, "right", "airborne");
     assert.ok(both.frames.every((f) => f.diagnostics.left.lock === "not-applicable"));
@@ -110,7 +115,11 @@ describe("foot contact inference", () => {
   });
 
   it("uses real dt and handles one-sided endpoint velocities", () => {
-    const result = inferFootContacts(series((t) => pose(t * 0.4)), floor, { positionNoise: 0 });
+    const result = inferFootContacts(
+      series((t) => pose(t * 0.4)),
+      floor,
+      { positionNoise: 0 },
+    );
     for (const frame of result.frames) {
       assert.ok(Math.abs(frame.diagnostics.left.markers.toe.speed! - 0.4) < 1e-12);
       assert.equal(frame.feet.left.state, "unknown");
@@ -118,7 +127,10 @@ describe("foot contact inference", () => {
   });
 
   it("is invariant under swapping anatomical feet and reflecting x", () => {
-    const a = series((t) => pose(-0.2 + t * 0.7), () => pose(0.2, 0.1));
+    const a = series(
+      (t) => pose(-0.2 + t * 0.7),
+      () => pose(0.2, 0.1),
+    );
     const flip = (v: Vec3): Vec3 => [-v[0], v[1], v[2]];
     const b = a.map((f) => ({
       t: f.t,
@@ -163,15 +175,13 @@ describe("foot contact inference", () => {
   });
 
   it("preserves authoritative labels, even explicit unknown, and flags conflicts", () => {
-    const a = series().map(
-      (s): ContactSample => ({
-        ...s,
-        feet: {
-          left: { state: "airborne", source: "source-label" },
-          right: { state: "unknown", source: "annotated" },
-        },
-      }),
-    );
+    const a = series().map((s): ContactSample => ({
+      ...s,
+      feet: {
+        left: { state: "airborne", source: "source-label" },
+        right: { state: "unknown", source: "annotated" },
+      },
+    }));
     const result = run(a);
     assert.ok(result.frames.every((f) => f.diagnostics.left.conflict));
     for (const [i, f] of result.frames.entries()) assert.deepEqual(f.feet, a[i]!.feet);
@@ -180,9 +190,10 @@ describe("foot contact inference", () => {
   });
 
   it("does not convert a source-labelled sliding contact into a lock", () => {
-    const a = series((t) => pose(-0.2 + t)).map(
-      (s): ContactSample => ({ ...s, feet: { left: { state: "planted", source: "annotated" } } }),
-    );
+    const a = series((t) => pose(-0.2 + t)).map((s): ContactSample => ({
+      ...s,
+      feet: { left: { state: "planted", source: "annotated" } },
+    }));
     const result = run(a);
     all(result, "left", "planted");
     assert.ok(result.frames.every((f) => f.diagnostics.left.lock === "moving"));
@@ -215,7 +226,7 @@ describe("foot contact inference", () => {
     const jump = run(series((_t, i) => pose(i < 4 ? -0.2 : 50, i < 4 ? 0 : 0.15)));
     assert.equal(jump.frames[4]!.diagnostics.left.boundaryBefore, "jump");
     assert.deepEqual(jump.transitions, []);
-    const bad = series().map((s, i) => i === 4 ? { ...s, t: 0.06 } : s);
+    const bad = series().map((s, i) => (i === 4 ? { ...s, t: 0.06 } : s));
     all(run(bad), "left", "unknown");
     const missing = series((_t, i) => pose(-0.2, i < 4 ? 0 : 0.15)).map((s, i) =>
       i === 4 ? { ...s, t: null } : s,
@@ -233,7 +244,10 @@ describe("foot contact inference", () => {
       ),
     }));
     const result = inferFootContacts(shifted, { ...floor, y: 2 });
-    assert.deepEqual(result.frames.map((f) => f.feet), run(a).frames.map((f) => f.feet));
+    assert.deepEqual(
+      result.frames.map((f) => f.feet),
+      run(a).frames.map((f) => f.feet),
+    );
     all(inferFootContacts(a, null), "left", "unknown");
   });
 
@@ -285,7 +299,8 @@ describe("foot contact inference", () => {
       Object.freeze(f);
     }
     Object.freeze(a);
-    const x = run(a), y = run(a);
+    const x = run(a),
+      y = run(a);
     assert.deepEqual(x, y);
     assert.deepEqual(a, before);
     assert.notEqual(x.floor, floor);

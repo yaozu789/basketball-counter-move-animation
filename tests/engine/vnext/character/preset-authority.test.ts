@@ -14,8 +14,12 @@ describe("illustrative preset boundary", () => {
       const p = illustrativeProfileForSizeLevel(level);
       expect(p).toEqual(scaleIllustrativeSize(base, level));
       const f = proportionsForSizeLevel(level);
-      expect(p.geometry.hipWidth).toMatchObject({ value: balanced.geometry.hipWidth.value * f.shoulder });
-      expect(p.geometry.wingspan).toMatchObject({ value: balanced.geometry.wingspan.value * f.arm });
+      expect(p.geometry.hipWidth).toMatchObject({
+        value: balanced.geometry.hipWidth.value * f.shoulder,
+      });
+      expect(p.geometry.wingspan).toMatchObject({
+        value: balanced.geometry.wingspan.value * f.arm,
+      });
       expect(p.geometry.mass).toEqual(base.geometry.mass);
       expect(p.geometry.standingReach).toEqual(base.geometry.standingReach);
       expect(p.stance).toEqual(base.stance);

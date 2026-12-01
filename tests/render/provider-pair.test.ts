@@ -19,7 +19,10 @@ describe("synthetic pair provider", () => {
   it("uses a common time, stable actors and a single ball", () => {
     const f = pair.sample(0.125);
     assert.equal(f.t, 0.125);
-    assert.deepEqual(Object.keys(f.players), pair.actors.map(({ id }) => id));
+    assert.deepEqual(
+      Object.keys(f.players),
+      pair.actors.map(({ id }) => id),
+    );
     assert.equal(new Set(pair.actors.map(({ displayRole }) => displayRole)).size, 2);
     assert.notDeepEqual(f.players["pair-a"]!.joints, f.players["pair-b"]!.joints);
     assert.deepEqual(f.ball.position, [0, 1.12, 6.35]);
@@ -60,8 +63,14 @@ describe("synthetic pair provider", () => {
   });
 
   it("sorts supplied markers by seconds and preserves tied input order", () => {
-    assert.deepEqual(pair.markers.map(({ t }) => t), [0, 0.125, 0.375, 0.375, 0.5, 1]);
-    assert.deepEqual(pair.markers.filter(({ t }) => t === 0.375).map(({ id }) => id), ["b-start", "b-off"]);
+    assert.deepEqual(
+      pair.markers.map(({ t }) => t),
+      [0, 0.125, 0.375, 0.375, 0.5, 1],
+    );
+    assert.deepEqual(
+      pair.markers.filter(({ t }) => t === 0.375).map(({ id }) => id),
+      ["b-start", "b-off"],
+    );
     assert.equal(pair.sample(0.125).players["pair-a"]!.feet.right.state, "unknown");
     assert.equal(pair.markers[1]!.kind, "foot-contact-off");
     assert.equal(pair.markers[1]!.provenance, "synthetic fixture annotation");
@@ -87,9 +96,19 @@ describe("synthetic pair provider", () => {
     assert.throws(() => new PairPlaybackProvider(pair.actors, frames.slice(0, 1), []));
     assert.throws(() => new PairPlaybackProvider(pair.actors, [frames[0]!, frames[0]!], []));
     assert.throws(() => new PairPlaybackProvider([pair.actors[0]!, pair.actors[0]!], frames, []));
-    assert.throws(() => new PairPlaybackProvider(pair.actors, frames, [{ ...pair.markers[0]!, t: 2 }]));
-    assert.throws(() => new PairPlaybackProvider(pair.actors, frames, [pair.markers[0]!, pair.markers[0]!]));
-    const bad = { ...frames[0]!, ball: { ...frames[0]!.ball, owner: { kind: "actor", actorId: "missing", source: "annotated" } as const } };
+    assert.throws(
+      () => new PairPlaybackProvider(pair.actors, frames, [{ ...pair.markers[0]!, t: 2 }]),
+    );
+    assert.throws(
+      () => new PairPlaybackProvider(pair.actors, frames, [pair.markers[0]!, pair.markers[0]!]),
+    );
+    const bad = {
+      ...frames[0]!,
+      ball: {
+        ...frames[0]!.ball,
+        owner: { kind: "actor", actorId: "missing", source: "annotated" } as const,
+      },
+    };
     assert.throws(() => new PairPlaybackProvider(pair.actors, [bad, frames[1]!], []));
   });
 

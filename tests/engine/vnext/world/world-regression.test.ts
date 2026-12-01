@@ -17,7 +17,12 @@ const start = (actor = holder) =>
     owner: { kind: "actor", actorId: "p1", source: "annotated" },
     hand: "right",
   });
-const e = (id: string, t: number, kind: WorldEvent["kind"], foot?: WorldEvent["foot"]): WorldEvent => ({
+const e = (
+  id: string,
+  t: number,
+  kind: WorldEvent["kind"],
+  foot?: WorldEvent["foot"],
+): WorldEvent => ({
   id,
   t,
   kind,
@@ -36,16 +41,19 @@ const either: WorldActor = { ...holder, pivot: { ...holder.pivot, side: "either"
 const unset: WorldActor = { ...holder, pivot: { ...holder.pivot, side: "unknown" } };
 
 describe("W4-S02R held support and pivot history", () => {
-  it.each(["shot-release", "pass-release"] as const)("detects free foot first before %s", (kind) => {
-    const result = applyEvents(start(), [leftOff, rightOff, rightOn, e("exit", 0.75, kind)]);
-    expect(result.assessment.legality).toBe("violation");
-    expect(result.next.actors.p1!.pivot.side).toBe("left");
-    expect(result.next.actors.p1!.pivot.returnedAt).toBe(null);
-    expect(result.next.actors.p1!.pivot.heldSupport?.flightStartedAt).toBe(0.25);
-    expect(result.next.actors.p1!.pivot.heldSupport?.flightReturnedAt).toBe(0.5);
-    expect(result.next.ball.owner.kind).toBe("none");
-    expect(result.violations).toHaveLength(1);
-  });
+  it.each(["shot-release", "pass-release"] as const)(
+    "detects free foot first before %s",
+    (kind) => {
+      const result = applyEvents(start(), [leftOff, rightOff, rightOn, e("exit", 0.75, kind)]);
+      expect(result.assessment.legality).toBe("violation");
+      expect(result.next.actors.p1!.pivot.side).toBe("left");
+      expect(result.next.actors.p1!.pivot.returnedAt).toBe(null);
+      expect(result.next.actors.p1!.pivot.heldSupport?.flightStartedAt).toBe(0.25);
+      expect(result.next.actors.p1!.pivot.heldSupport?.flightReturnedAt).toBe(0.5);
+      expect(result.next.ball.owner.kind).toBe("none");
+      expect(result.violations).toHaveLength(1);
+    },
+  );
   it.each(["shot-release", "pass-release"] as const)("detects pivot first before %s", (kind) => {
     const result = applyEvents(start(), [leftOff, rightOff, leftOn, e("exit", 0.75, kind)]);
     expect(result.assessment.legality).toBe("violation");
@@ -77,7 +85,13 @@ describe("W4-S02R held support and pivot history", () => {
     expect(result.violations).toHaveLength(1);
   });
   it("retains flight history after the first return and another lift", () => {
-    const result = applyEvents(start(), [leftOff, rightOff, rightOn, e("again", 0.6, "foot-contact-off", "right"), shot]);
+    const result = applyEvents(start(), [
+      leftOff,
+      rightOff,
+      rightOn,
+      e("again", 0.6, "foot-contact-off", "right"),
+      shot,
+    ]);
     expect(result.assessment.legality).toBe("violation");
     expect(result.next.actors.p1!.pivot.heldSupport?.flightReturnedAt).toBe(0.5);
   });
@@ -86,7 +100,10 @@ describe("W4-S02R held support and pivot history", () => {
     const tiedShot = { ...shot, t: 0.5 };
     const batch = applyEvents(flight, [rightOn, tiedShot]);
     expect(batch.assessment.legality).toBe("uncertain");
-    for (const [a, b] of [[rightOn, tiedShot], [tiedShot, rightOn]] as const) {
+    for (const [a, b] of [
+      [rightOn, tiedShot],
+      [tiedShot, rightOn],
+    ] as const) {
       const incremental = applyEvents(applyEvents(flight, [a]).next, [b]);
       expect(incremental.next).toEqual(batch.next);
       expect(incremental.assessment).toEqual(batch.assessment);
@@ -104,13 +121,20 @@ describe("W4-S02R held support and pivot history", () => {
     expect(result.next.actors.p1!.pivot.heldSupport?.flightStartedAt).toBe(null);
   });
   it("does not infer an earlier flight from initially unknown support", () => {
-    const result = applyEvents(start({ ...holder, feet: { left: planted, right: unknown } }), [leftOff, rightOn, shot]);
+    const result = applyEvents(start({ ...holder, feet: { left: planted, right: unknown } }), [
+      leftOff,
+      rightOn,
+      shot,
+    ]);
     expect(result.assessment.legality).toBe("uncertain");
     expect(result.violations).toHaveLength(0);
     expect(result.next.actors.p1!.pivot.heldSupport?.flightStartedAt).toBe(null);
   });
   it("does not infer held takeoff from an initially airborne snapshot", () => {
-    const result = applyEvents(start({ ...holder, feet: { left: airborne, right: airborne } }), [rightOn, shot]);
+    const result = applyEvents(start({ ...holder, feet: { left: airborne, right: airborne } }), [
+      rightOn,
+      shot,
+    ]);
     expect(result.assessment.legality).toBe("uncertain");
     expect(result.violations).toHaveLength(0);
   });
@@ -119,31 +143,47 @@ describe("W4-S02R held support and pivot history", () => {
     expect(result.assessment.legality).toBe("uncertain");
     expect(result.next.actors.p1!.pivot.heldSupport?.flightReturnedAt).toBe(null);
   });
-  it.each(["left", "right", "unknown"] as const)("preserves history through %s reset attempt", (foot) => {
-    const lifted = applyEvents(start(), [leftOff, leftOn]).next;
-    const reset = e("reset", 0.6, "pivot-established", foot);
-    const result = applyEvents(lifted, [reset, release]);
-    expect(result.assessment.legality).toBe("violation");
-    expect(result.next.actors.p1!.pivot.side).toBe("left");
-    expect(result.next.actors.p1!.pivot.liftedAt).toBe(0.25);
-    expect(result.next.actors.p1!.pivot.returnedAt).toBe(0.5);
-    expect(result.next.uncertainties.length > 0).toBe(true);
-    expect(lifted.events).toHaveLength(2);
-  });
+  it.each(["left", "right", "unknown"] as const)(
+    "preserves history through %s reset attempt",
+    (foot) => {
+      const lifted = applyEvents(start(), [leftOff, leftOn]).next;
+      const reset = e("reset", 0.6, "pivot-established", foot);
+      const result = applyEvents(lifted, [reset, release]);
+      expect(result.assessment.legality).toBe("violation");
+      expect(result.next.actors.p1!.pivot.side).toBe("left");
+      expect(result.next.actors.p1!.pivot.liftedAt).toBe(0.25);
+      expect(result.next.actors.p1!.pivot.returnedAt).toBe(0.5);
+      expect(result.next.uncertainties.length > 0).toBe(true);
+      expect(lifted.events).toHaveLength(2);
+    },
+  );
   it("redundant initial establishment is harmless; conflicting initial side is not adopted", () => {
     const result = applyEvents(start(), [e("repeat", 0, "pivot-established", "left"), release]);
     expect(result.assessment.legality).toBe("legal");
-    const conflict = applyEvents(start(), [e("conflict", 0, "pivot-established", "right"), release]);
+    const conflict = applyEvents(start(), [
+      e("conflict", 0, "pivot-established", "right"),
+      release,
+    ]);
     expect(conflict.assessment.legality).toBe("uncertain");
     expect(conflict.next.actors.p1!.pivot.side).toBe("left");
   });
   it("establishes either on a known stationary base then fixes the opposite side", () => {
-    const result = applyEvents(start(unset), [e("establish", 0, "pivot-established", "unknown"), rightOff, rightOn, release]);
+    const result = applyEvents(start(unset), [
+      e("establish", 0, "pivot-established", "unknown"),
+      rightOff,
+      rightOn,
+      release,
+    ]);
     expect(result.assessment.legality).toBe("legal");
     expect(result.next.actors.p1!.pivot.side).toBe("left");
   });
   it("does not reset unknown history after prior loss", () => {
-    const result = applyEvents(start(unset), [rightOff, rightOn, e("late", 0.6, "pivot-established", "left"), release]);
+    const result = applyEvents(start(unset), [
+      rightOff,
+      rightOn,
+      e("late", 0.6, "pivot-established", "left"),
+      release,
+    ]);
     expect(result.assessment.legality).toBe("uncertain");
     expect(result.next.actors.p1!.pivot.side).toBe("unknown");
   });
@@ -152,7 +192,9 @@ describe("W4-S02R held support and pivot history", () => {
     const result = applyEvents(start(either), events);
     expect(result.assessment.legality).toBe("uncertain");
     expect(result.next.actors.p1!.pivot.side).toBe("left");
-    expect(result.next).toEqual(applyEvents(applyEvents(start(either), [rightOff, release]).next, [events[1]!]).next);
+    expect(result.next).toEqual(
+      applyEvents(applyEvents(start(either), [rightOff, release]).next, [events[1]!]).next,
+    );
   });
   it("does not invent a pivot side on simultaneous two-foot departure", () => {
     const result = applyEvents(start(either), [rightOff, leftOff, rightOn, shot]);
@@ -167,7 +209,9 @@ describe("W4-S02R held support and pivot history", () => {
     expect(result.violations).toHaveLength(0);
   });
   it("does not count planned lift, return or re-establishment as realized", () => {
-    const events = [leftOff, leftOn, e("reset", 0.6, "pivot-established", "right")].map((event) => ({ ...event, status: "planned" as const }));
+    const events = [leftOff, leftOn, e("reset", 0.6, "pivot-established", "right")].map(
+      (event) => ({ ...event, status: "planned" as const }),
+    );
     const result = applyEvents(start(), [...events, release]);
     expect(result.assessment.legality).toBe("legal");
     expect(result.next.actors.p1!.pivot.liftedAt).toBe(null);
@@ -176,7 +220,11 @@ describe("W4-S02R held support and pivot history", () => {
   it("rejects repeated event IDs, including across planned and realized batches", () => {
     const before = applyEvents(start(), [{ ...leftOff, status: "planned" }]).next;
     let rejected = false;
-    try { applyEvents(before, [leftOff]); } catch { rejected = true; }
+    try {
+      applyEvents(before, [leftOff]);
+    } catch {
+      rejected = true;
+    }
     expect(rejected).toBe(true);
     expect(before.ball.phase).toBe("held");
     expect(before.events).toHaveLength(1);
@@ -187,7 +235,11 @@ describe("W4-S02R held support and pivot history", () => {
     expect(result.next.actors.p1!.feet.left).toEqual(planted);
   });
   it("keeps a later known lift from replacing earlier lift history", () => {
-    const result = applyEvents(start(), [leftOff, e("description", 0.3, "pivot-lift", "left"), release]);
+    const result = applyEvents(start(), [
+      leftOff,
+      e("description", 0.3, "pivot-lift", "left"),
+      release,
+    ]);
     expect(result.assessment.legality).toBe("violation");
     expect(result.next.actors.p1!.pivot.liftedAt).toBe(0.25);
   });
@@ -198,12 +250,20 @@ describe("W4-S02R held support and pivot history", () => {
     expect(result.assessment.legality).toBe("uncertain");
   });
   it("keeps establishment tied with the first release uncertain", () => {
-    const result = applyEvents(start(unset), [e("establish", 0.75, "pivot-established", "left"), release]);
+    const result = applyEvents(start(unset), [
+      e("establish", 0.75, "pivot-established", "left"),
+      release,
+    ]);
     expect(result.assessment.legality).toBe("uncertain");
     expect(result.next.actors.p1!.pivot.side).toBe("unknown");
   });
   it("does not select an arbitrary pivot following ambiguous contact history", () => {
-    const result = applyEvents(start(either), [leftOff, { ...leftOn, t: 0.25 }, { ...rightOff, t: 0.5 }, release]);
+    const result = applyEvents(start(either), [
+      leftOff,
+      { ...leftOn, t: 0.25 },
+      { ...rightOff, t: 0.5 },
+      release,
+    ]);
     expect(result.next.actors.p1!.pivot.side).toBe("either");
     expect(result.assessment.legality).toBe("uncertain");
     expect(result.violations).toHaveLength(0);
@@ -213,7 +273,11 @@ describe("W4-S02R held support and pivot history", () => {
     const old = { ...result.next };
     delete (old as { openBoundary?: unknown }).openBoundary;
     let rejected = false;
-    try { applyEvents(old, [{ ...leftOff, t: release.t }]); } catch { rejected = true; }
+    try {
+      applyEvents(old, [{ ...leftOff, t: release.t }]);
+    } catch {
+      rejected = true;
+    }
     expect(rejected).toBe(true);
   });
   it("does not retroactively grade a return after shot release as travel", () => {
@@ -236,19 +300,20 @@ describe("W4-S02R held support and pivot history", () => {
     const events = [leftOff, rightOff, { ...release, t: 0.25 }];
     const expected = applyEvents(start(either), events);
     expect(expected.assessment.legality).toBe("uncertain");
-    for (const first of events) for (const second of events) {
-      if (first.id === second.id) continue;
-      const third = events.find((event) => event.id !== first.id && event.id !== second.id)!;
-      const initial = start(either);
-      const partial = applyEvents(initial, [first]).next;
-      const serialized = JSON.stringify(partial);
-      const middle = applyEvents(partial, [second]).next;
-      const actual = applyEvents(middle, [third]);
-      expect(actual.next).toEqual(expected.next);
-      expect(actual.assessment).toEqual(expected.assessment);
-      expect(JSON.stringify(partial)).toBe(serialized);
-      expect(initial.events).toHaveLength(0);
-      expect(Object.isFrozen(actual.next.openBoundary)).toBe(true);
-    }
+    for (const first of events)
+      for (const second of events) {
+        if (first.id === second.id) continue;
+        const third = events.find((event) => event.id !== first.id && event.id !== second.id)!;
+        const initial = start(either);
+        const partial = applyEvents(initial, [first]).next;
+        const serialized = JSON.stringify(partial);
+        const middle = applyEvents(partial, [second]).next;
+        const actual = applyEvents(middle, [third]);
+        expect(actual.next).toEqual(expected.next);
+        expect(actual.assessment).toEqual(expected.assessment);
+        expect(JSON.stringify(partial)).toBe(serialized);
+        expect(initial.events).toHaveLength(0);
+        expect(Object.isFrozen(actual.next.openBoundary)).toBe(true);
+      }
   });
 });

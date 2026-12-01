@@ -34,10 +34,15 @@ describe("reviewed paired exchange admission", () => {
       }
     });
   }
-  for (const [variant, legality] of [["hold-early", "violation"], ["hold-tie", "uncertain"], ["hold-unknown", "uncertain"]] as const) {
+  for (const [variant, legality] of [
+    ["hold-early", "violation"],
+    ["hold-tie", "uncertain"],
+    ["hold-unknown", "uncertain"],
+  ] as const) {
     it(`requires explicit rule diagnostic for ${variant}`, () => {
       const fixture = fixtures[`paired-jab-${variant}`];
-      const denied = admitPairedJab(fixture), allowed = admitPairedJab(fixture, true);
+      const denied = admitPairedJab(fixture),
+        allowed = admitPairedJab(fixture, true);
       assert.equal(denied.status, "rule-diagnostic");
       assert.equal(denied.provider, null);
       assert.equal(allowed.status, "rule-diagnostic");
@@ -59,14 +64,29 @@ describe("reviewed paired exchange admission", () => {
   }
   it("preserves planned markers as planned without committing them", () => {
     const fixture = structuredClone(fixtures["paired-jab-hold"]) as Fixture;
-    fixture.events.push({ id: "planned-pivot", t: 0.7, actorId: "p1", kind: "pivot-lift", foot: "left", status: "planned", provenance: "authored diagnostic plan" });
+    fixture.events.push({
+      id: "planned-pivot",
+      t: 0.7,
+      actorId: "p1",
+      kind: "pivot-lift",
+      foot: "left",
+      status: "planned",
+      provenance: "authored diagnostic plan",
+    });
     fixture.events.sort((a, b) => a.t - b.t);
     const result = admitPairedJab(fixture);
     assert.equal(result.status, "eligible");
-    if (result.status !== "eligible" || result.projection.result.status !== "applied") throw Error(result.reason);
-    assert.ok(result.provider?.markers.some((event) => event.id === "planned-pivot" && event.status === "planned"));
+    if (result.status !== "eligible" || result.projection.result.status !== "applied")
+      throw Error(result.reason);
+    assert.ok(
+      result.provider?.markers.some(
+        (event) => event.id === "planned-pivot" && event.status === "planned",
+      ),
+    );
     assert.ok(result.projection.result.planned.some((event) => event.id === "planned-pivot"));
-    assert.ok(!result.projection.result.applied.next.events.some((event) => event.id === "planned-pivot"));
+    assert.ok(
+      !result.projection.result.applied.next.events.some((event) => event.id === "planned-pivot"),
+    );
   });
   it("rejects conflicting initial pivot evidence even in diagnostic mode", () => {
     const fixture = structuredClone(fixtures["paired-jab-hold"]) as Fixture;
@@ -80,10 +100,17 @@ describe("reviewed paired exchange admission", () => {
     const base = admitPairedJab(f);
     assert.ok(base.provider);
     for (const level of [3, 5] as const) {
-      const result = profilePairPreview(f, illustrativeProfileForSizeLevel(level), illustrativeProfileForSizeLevel(3));
+      const result = profilePairPreview(
+        f,
+        illustrativeProfileForSizeLevel(level),
+        illustrativeProfileForSizeLevel(3),
+      );
       assert.equal(result.status, "profile-diagnostic");
       if (result.status !== "profile-diagnostic") throw Error("profile gate blocked");
-      assert.notDeepEqual(result.provider.sample(0).players.p1!.joints, base.provider.sample(0).players.p1!.joints);
+      assert.notDeepEqual(
+        result.provider.sample(0).players.p1!.joints,
+        base.provider.sample(0).players.p1!.joints,
+      );
       assert.equal(result.cutoff, 1.2);
       assert.ok(result.metrics.bone <= 0.002);
       assert.ok(result.metrics.heldOffset <= 1e-6);

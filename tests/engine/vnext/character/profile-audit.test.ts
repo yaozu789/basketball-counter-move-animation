@@ -150,7 +150,10 @@ describe("W1 profile audit", () => {
       expect.objectContaining({ check: "bilateral", path: "geometry.forearm", status: "unknown" }),
     );
     p.geometry.hipWidth = known(NaN, "m");
-    expect(rigFromProfile(p)).toMatchObject({ status: "unknown", invalidFields: ["geometry.hipWidth"] });
+    expect(rigFromProfile(p)).toMatchObject({
+      status: "unknown",
+      invalidFields: ["geometry.hipWidth"],
+    });
     p.geometry.hipWidth = profile().geometry.hipWidth;
     p.geometry.forearm.left = profile().geometry.forearm.left;
     p.geometry.stature = { unknown: "not measured" };

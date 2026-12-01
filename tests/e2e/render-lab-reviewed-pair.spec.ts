@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("reviewed fixture admission, diagnostic toggle and single court transform", async ({ page }) => {
+test("reviewed fixture admission, diagnostic toggle and single court transform", async ({
+  page,
+}) => {
   await page.goto("/?lab=clip");
   await page.locator("#app[data-ready='true']").waitFor();
   await page.locator("[data-mode='pair']").click();
@@ -17,7 +19,10 @@ test("reviewed fixture admission, diagnostic toggle and single court transform",
   await expect(controls).toHaveAttribute("data-time-seconds", "1.2");
   await expect(controls).toHaveAttribute("data-interpolated", "false");
   await page.evaluate(() => window.__RENDER_LAB__.seek(0));
-  const pelvis = JSON.parse((await controls.getAttribute("data-pelvis-world"))!) as Record<string, number[]>;
+  const pelvis = JSON.parse((await controls.getAttribute("data-pelvis-world"))!) as Record<
+    string,
+    number[]
+  >;
   expect(pelvis.p1![2]).toBeCloseTo(6.75 - 5.72, 10);
   await select.selectOption("paired-jab-hold-early");
   await expect(admission).toContainText("Selection blocked");

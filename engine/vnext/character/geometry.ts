@@ -97,7 +97,13 @@ export function profileDimensions(profile: CharacterProfile): ProfileFinding[] {
       });
     }
   }
-  const spanParts = [g.shoulderWidth, g.upperArm.left, g.forearm.left, g.upperArm.right, g.forearm.right];
+  const spanParts = [
+    g.shoulderWidth,
+    g.upperArm.left,
+    g.forearm.left,
+    g.upperArm.right,
+    g.forearm.right,
+  ];
   const spanFields = [g.wingspan, ...spanParts];
   if (
     !spanFields.every(positive) ||
@@ -176,8 +182,12 @@ export function rigFromProfile(profile: CharacterProfile): RigResult {
     return {
       status: "unknown",
       missing: unavailable.map(([, child]) => child),
-      missingFields: unavailable.filter(([, , field]) => "unknown" in field).map(([, , , path]) => path),
-      invalidFields: unavailable.filter(([, , field]) => "value" in field).map(([, , , path]) => path),
+      missingFields: unavailable
+        .filter(([, , field]) => "unknown" in field)
+        .map(([, , , path]) => path),
+      invalidFields: unavailable
+        .filter(([, , field]) => "value" in field)
+        .map(([, , , path]) => path),
     };
   return {
     status: "known",

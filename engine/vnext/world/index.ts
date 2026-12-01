@@ -143,7 +143,8 @@ function applyFootGroup(
     else if (!redundant && pivot.side !== "unknown" && pivot.side !== "either") {
       note("conflicting established pivot ignored");
     } else if (
-      !redundant && (contacts.length || (pivot.side === "unknown" && group.some(isRelease)))
+      !redundant &&
+      (contacts.length || (pivot.side === "unknown" && group.some(isRelease)))
     ) {
       note("pivot establishment tied with rule-critical event");
       support = { ...support, completeness: "unknown", selectionBlocked: true };
@@ -225,8 +226,7 @@ function applyFootGroup(
     } else if (loss) {
       after[foot] = { state: "airborne", source: "inferred" };
       knownLoss = true;
-      if (held && pivot.side === foot && pivot.liftedAt === null)
-        pivot = { ...pivot, liftedAt: t };
+      if (held && pivot.side === foot && pivot.liftedAt === null) pivot = { ...pivot, liftedAt: t };
     } else if (plant) {
       after[foot] = { state: "planted", source: "inferred" };
       returned.push(foot);
@@ -324,7 +324,7 @@ export function applyEvents(snapshot: WorldSnapshot, events: readonly WorldEvent
   const violations = [...base.violations];
   const uncertainties = [...base.uncertainties];
   let openBoundary = snapshot.openBoundary;
-  for (let i = 0; i < realized.length; ) {
+  for (let i = 0; i < realized.length;) {
     const t = realized[i]!.t;
     let end = i + 1;
     while (end < realized.length && realized[end]!.t === t) end++;
@@ -337,7 +337,8 @@ export function applyEvents(snapshot: WorldSnapshot, events: readonly WorldEvent
       groups.set(event.actorId, items);
     }
     for (const [id, items] of groups) {
-      const held = ball.phase === "held" && ball.owner.kind === "actor" && ball.owner.actorId === id;
+      const held =
+        ball.phase === "held" && ball.owner.kind === "actor" && ball.owner.actorId === id;
       applyFootGroup(actors[id]!, items, held, uncertainties);
     }
     for (const event of group) {
