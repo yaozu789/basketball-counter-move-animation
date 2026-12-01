@@ -1,0 +1,16 @@
+# Open basketball-accuracy questions for Yao (W5-K01)
+
+Questions only; K01 answers none of them. Until Yao answers, each point stays marked unknown or conflicting in the records, and no legacy rule or decision changes. The record each question affects is in brackets.
+
+1. **Which jab foot should the first example show?** The legacy jab goes to O's weak side, so a right-hander's left foot steps and his right foot is the pivot (F-17, pose `bh_jab_weak`). Several coaching sources say right-handers usually pivot on the left foot and jab with the right, and one notes that coaches differ (Opus-A:m0102-term-jab-foot). Keep the weak-side jab, switch, or show both? [`t-jab`; crosswalk `o-jab`]
+2. **Jab ball path.** Keep the ball still in the pocket, or move it outside the stepping leg with the eyes and shoulders? Sources disagree, and the choice changes how exposed the ball is to a tap. [`t-jab`, A16]
+3. **Short and deep jab.** Do the light (`short`) and loaded (`deep`) variants match what you see, and is "weight onto the free foot" the right way to describe the deep one? [`t-jab`]
+4. **Rocker back phase.** Does the free foot draw back, or does the body rock while it stays forward? And where does the ball go: held still, or low toward the other side? [`t-rocker`]
+5. **Pop-back.** When you say a defender "pops back", is that a one-foot step back, a small two-foot hop, or either? Until this is settled it stays a candidate name between `t-def-retreat/micro` and `t-def-hop-back`.
+6. **First answers to the jab.** Should hold, micro-retreat, drop, hop back, lateral commitment and re-close all be taught as separate answers? The records keep all six, none guaranteed. [`t-def-*`, A1–A15]
+7. **Shot from the jab base.** Is a shot straight from the staggered jab base worth teaching next to the retract-then-shoot? The rule allows both. [`t-shot-held`]
+8. **Defender on a shot fake.** Are the three defender states right: grounded with a high hand, rising or starting a jump but still grounded (can still push sideways), and in the air (can move his hands but cannot push again until he lands)? [`t-def-contest-high-hand`, B10–B13]
+9. **"Hands down, man down" (Y23).** Does "hands down" mean passive hands? One coaching source keeps both hands low but active against a holder out of shooting range (Opus-A:m0102-hands-by-range). [`t-def-contest-high-hand`, B9]
+10. **Force-weak foot cue (Q-4).** Read with explicit left and right, US Sports Camps and Basketball For Coaches describe the same stagger: facing a right-hander, D's right foot back and his left foot forward on O's right (src 09 C4). Do you want to re-check Q-4 against an overhead view of `ps-force-weak`? Whether the stagger actually forces the weak hand stays unresolved. [crosswalk `d-force-weak`, C-4]
+11. **Cross-step label.** Does `t-launch-cross-step` read clearly as a held-ball step across to the other lane, and not a live crossover dribble, including after a weak-side jab? USA Basketball calls a cross-body probe a "crossover jab step" (Opus-A:m0102-term-crossover-jab); the records keep that probe out of the jab family under F-17. [`t-launch-cross-step`; crosswalk `o-cross-back`]
+12. **十字进攻 (Y15).** What does the term mean to you? The only lead is a trainer's framework video that has not been read (`rc-shizi-jingong`), so it stays a lead.

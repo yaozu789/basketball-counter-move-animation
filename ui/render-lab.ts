@@ -26,6 +26,16 @@ interface RenderLabApi {
     readonly move: string | null;
     readonly outcome: string | null;
   };
+  loadClip(json: unknown): string | null;
+  getClipMetrics(): {
+    readonly durationSeconds: number;
+    readonly frameCount: number;
+    readonly t: number;
+    readonly sampleIndex: number;
+    readonly interpolated: boolean;
+  };
+  frameHash(): string;
+  setDiagnostics(enabled: boolean): void;
 }
 
 declare global {
@@ -330,6 +340,16 @@ window.__RENDER_LAB__ = {
     drawCalls: scene.getSnapshot().drawCalls,
   }),
   getSelection: () => currentSelection,
+  loadClip: () => "legacy lab does not load clips; open ?lab=clip",
+  getClipMetrics: () => ({
+    durationSeconds: 0,
+    frameCount: 0,
+    t: 0,
+    sampleIndex: 0,
+    interpolated: false,
+  }),
+  frameHash: () => "legacy",
+  setDiagnostics: () => undefined,
 };
 
 const requestedSpeed = Number(params.get("speed") ?? "1");

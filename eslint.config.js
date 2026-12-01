@@ -85,6 +85,38 @@ export default tseslint.config(
     },
   },
   {
+    files: ["render/provider-types.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "**/knowledge/**",
+                "../schema/*",
+                "!../schema/vnext",
+                "../schema/vnext/*",
+                "!../schema/vnext/contract.ts",
+                "**/tools/**",
+                "yaml",
+                "zod",
+              ],
+              message: "render/ reads timelines only, except the vNext contract types.",
+            },
+            {
+              group: ["../schema/vnext/contract.ts", "**/schema/vnext/contract.ts"],
+              allowTypeImports: true,
+              message:
+                "Value imports from the vNext contract are banned; type-only imports allowed.",
+            },
+            { group: ["three/examples/jsm/loaders/*"], message: "No external 3D assets in v0." },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["engine/**"],
     rules: {
       "no-restricted-imports": [

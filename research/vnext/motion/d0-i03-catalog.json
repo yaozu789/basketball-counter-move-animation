@@ -1,0 +1,952 @@
+{
+  "id": "D0-I03-catalog",
+  "accessed": "2026-11-30",
+  "method": "GitHub git trees API, recursive listing of the motions subtree at each pinned commit; metadata only, no file downloads",
+  "note": "Paths and directory names are upstream filenames, not verified technique labels.",
+  "repos": [
+    {
+      "repo": "wyhuai/PhysHOI",
+      "commit": "6095c605e22bd01f78ed356e8b08250edf3c5da6",
+      "motionsPath": "physhoi/data/motions",
+      "motionsTreeSha": "3dda31cfa933a7a46cb90b46c4aaa24db440b577",
+      "command": "gh api repos/wyhuai/PhysHOI/git/trees/3dda31cfa933a7a46cb90b46c4aaa24db440b577?recursive=1",
+      "counts": {
+        "blobs": 8,
+        "pt": 8,
+        "uniquePtBlobs": 8,
+        "maxPtBytes": 176829,
+        "totalPtBytes": 849272
+      },
+      "files": [
+        {
+          "path": "physhoi/data/motions/BallPlay/backdribble.pt",
+          "blobSha1": "5c5a035ca8488bb807461e6eb1e5a5c68ec825f0",
+          "size": 93431
+        },
+        {
+          "path": "physhoi/data/motions/BallPlay/backspin.pt",
+          "blobSha1": "a65f95152f93165c186d8152b0ed6036fc55b4ed",
+          "size": 154301
+        },
+        {
+          "path": "physhoi/data/motions/BallPlay/changeleg.pt",
+          "blobSha1": "19a174f592d908b2c3e8dfd866103884adbf787f",
+          "size": 92093
+        },
+        {
+          "path": "physhoi/data/motions/BallPlay/fingerspin.pt",
+          "blobSha1": "ec94f56d6cd3c1b32f0fba846216da97e6959d98",
+          "size": 106685
+        },
+        {
+          "path": "physhoi/data/motions/BallPlay/pass.pt",
+          "blobSha1": "4986a377958d1a4e2a8fdf51f21c34f45c3ae840",
+          "size": 48354
+        },
+        {
+          "path": "physhoi/data/motions/BallPlay/rebound.pt",
+          "blobSha1": "43fb33bd1ade5315abdcdde9acaabeab28f630c7",
+          "size": 89469
+        },
+        {
+          "path": "physhoi/data/motions/BallPlay/toss.pt",
+          "blobSha1": "a37b20019579eb8f3fd5f55b4c56b396f75b9e48",
+          "size": 176829
+        },
+        {
+          "path": "physhoi/data/motions/BallPlay/walkpick.pt",
+          "blobSha1": "88d771d9dc1b61908c79141634d85668e6adc090",
+          "size": 88110
+        }
+      ]
+    },
+    {
+      "repo": "wyhuai/SkillMimic",
+      "commit": "75e9646d8618308d6d4783734c39a31b16e7650e",
+      "motionsPath": "skillmimic/data/motions",
+      "motionsTreeSha": "bb2ec62a9c2b8ea46f143047345dd1afa760f41d",
+      "command": "gh api repos/wyhuai/SkillMimic/git/trees/bb2ec62a9c2b8ea46f143047345dd1afa760f41d?recursive=1",
+      "counts": {
+        "blobs": 101,
+        "pt": 101,
+        "uniquePtBlobs": 99,
+        "maxPtBytes": 595179,
+        "totalPtBytes": 20058039
+      },
+      "files": [
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/back/041_018pickle_pick2back_7.pt",
+          "blobSha1": "dca26dad94c41b0be4b1e159e1bb4f998668c24d",
+          "size": 332331
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_012.pt",
+          "blobSha1": "874161322c25f31c6a55db08c42263720a98f87c",
+          "size": 162475
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_013.pt",
+          "blobSha1": "1dbb8cdf233639edb9b879a6f1d2c62c60079839",
+          "size": 138219
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_014.pt",
+          "blobSha1": "248fdc312c5968b8a74b501c7c1cd42770aa6ae7",
+          "size": 167851
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_015.pt",
+          "blobSha1": "b371ecd859d90f52f55dbdf7698f76e94fd6ea08",
+          "size": 147627
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_016.pt",
+          "blobSha1": "43a42bb4751a62b37173b167fc350ce6214b4cb8",
+          "size": 158443
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_017.pt",
+          "blobSha1": "6ebf3244d2cdd41ac118724286c55aa908ffa455",
+          "size": 237995
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_018.pt",
+          "blobSha1": "c79fa5bdcf1e33068ce0421a49a5c5d4982835ec",
+          "size": 134187
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_019.pt",
+          "blobSha1": "49359363bf9d5c59d56928181625c229577a5f35",
+          "size": 78891
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_020.pt",
+          "blobSha1": "1c20e9079f528607db5ba815e4502e5a3e1b499d",
+          "size": 146283
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_021.pt",
+          "blobSha1": "a8a8478198e59ff03d7b947829ce83b1031f0454",
+          "size": 165163
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_022.pt",
+          "blobSha1": "bd6c37cee28ae4e23f3d2a49dd6b3d8fb6d125aa",
+          "size": 132843
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/catch/003_008pickle_catch_023.pt",
+          "blobSha1": "1937c5a86131b985d9cead5800dc328d2cc67083",
+          "size": 162475
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/layup/031_015pickle_layup_001_001.pt",
+          "blobSha1": "73e9b388be151e198b957537614195d48a84c328",
+          "size": 217771
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/legturn/043_018pickle_llegturn_35.pt",
+          "blobSha1": "98b5682dadf4b929b80da8b53cf000df847f9640",
+          "size": 143595
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/lleg_style1/044_006pickle_lleg_2.pt",
+          "blobSha1": "be5724121d15bd1efa577f30d3635b1a0e4ac318",
+          "size": 228523
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/lleg_style2/045_017pickle_lleg_008.pt",
+          "blobSha1": "9fc998189d5aa1d002d3a1345d8d7b70e45a449e",
+          "size": 143595
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/lrun/011_018pickle_lrun_1.pt",
+          "blobSha1": "2469fabba78a10772e3aafc974b73cd7404e785d",
+          "size": 150315
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pass/004_016pickle_pass_001.pt",
+          "blobSha1": "24707ce7bb0dd3354f594e0960fc7ade5ea08fcb",
+          "size": 69483
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_000.pt",
+          "blobSha1": "2bc1f56f55e4469c2ef25df9810fcd55cce09009",
+          "size": 379499
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_001.pt",
+          "blobSha1": "3e23143ce33d597c0f8956d8de569401b1c31dc7",
+          "size": 440171
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_002.pt",
+          "blobSha1": "773de4c3fccb4f16005cb33412ee15cf48f4eb05",
+          "size": 473835
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_003.pt",
+          "blobSha1": "245491c4752b398af6a86df7545a4ed59c1da4f1",
+          "size": 460395
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_004.pt",
+          "blobSha1": "cdc0d0fa780d7565f1fedcce0353048a6097dd47",
+          "size": 302699
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_005.pt",
+          "blobSha1": "082507b253bb7944a949cad360eb5c4b671fb1ba",
+          "size": 332331
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_006.pt",
+          "blobSha1": "4ba77a55d35f5d6aeb67af2b964493e116f23139",
+          "size": 386219
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_007.pt",
+          "blobSha1": "7b48d3ade8e422135406bf82dba74d553eca0f8a",
+          "size": 339051
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_008.pt",
+          "blobSha1": "c5ead077319d84b12f00f7af7cb14cf1ce857f82",
+          "size": 258155
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_009.pt",
+          "blobSha1": "d020f519cee9b8e65c37975c08086241440dfa06",
+          "size": 244715
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_010.pt",
+          "blobSha1": "63b9ae337d7778fdd9973c3c13685b4736180d24",
+          "size": 291883
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_011.pt",
+          "blobSha1": "eff188b9d6052cc0940055488121bce6db2f3be0",
+          "size": 312107
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_012.pt",
+          "blobSha1": "d04b05664619a7f788b88d7ca7c6c011d43457b9",
+          "size": 352555
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_013.pt",
+          "blobSha1": "d044107ab4d46b4270bf595f122df942f66fa747",
+          "size": 339051
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_014.pt",
+          "blobSha1": "edd242dbd388779dec6f8e657a978afc8b161206",
+          "size": 312107
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_015.pt",
+          "blobSha1": "f6e6c90bc97cb44669165f8cb69127a9bf0f0aa3",
+          "size": 325611
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_016.pt",
+          "blobSha1": "91b2c0b57c3c53fa3a1cf43c219965a059196579",
+          "size": 258155
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_017.pt",
+          "blobSha1": "803f6dedf7d0e7ceef00250e6f65176fb742d04a",
+          "size": 274347
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_018.pt",
+          "blobSha1": "edc353f22bddbdf0fdcf0f31fbae7b34362075ec",
+          "size": 312107
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_019.pt",
+          "blobSha1": "8b1fdaea3563ed4f1054dd668f2edcdecda83b0a",
+          "size": 419947
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_020.pt",
+          "blobSha1": "9c5456eb3c78f87d86651f141f1e42f62bef25d5",
+          "size": 352555
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_021.pt",
+          "blobSha1": "9d20ad1119081e0c888107cf261a5da5e1e83bcd",
+          "size": 251435
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_000.pt",
+          "blobSha1": "888ea82e01f4049b700c4ff10d1654c9bc5ebdc0",
+          "size": 325611
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_001.pt",
+          "blobSha1": "1b5192feca98fbfc74f86c06ada951fcb7ddca41",
+          "size": 256811
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_002.pt",
+          "blobSha1": "35e47447972daab31b5728922ca2fc7e218a4dd7",
+          "size": 291883
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_003.pt",
+          "blobSha1": "d7f5f178d2a0d38ba4519bafdb505386b5e0553d",
+          "size": 304043
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_004.pt",
+          "blobSha1": "fb557db3f29f7df408206952794600838da53911",
+          "size": 262251
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_005.pt",
+          "blobSha1": "db31ab6ca686797a434a68df735cfbdea8124898",
+          "size": 279723
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_006.pt",
+          "blobSha1": "167887fc301aa58018c4c90a746aa2936c4a71c2",
+          "size": 301291
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_007.pt",
+          "blobSha1": "7a1cdab3603b84b9e1de1dbbd2f746804d173455",
+          "size": 221803
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_008.pt",
+          "blobSha1": "38035cdb81511cbe941a930bf4a947fc92f3f0bc",
+          "size": 231211
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_010.pt",
+          "blobSha1": "bc37a797870cd4585f22c6ca46db5f33e1618a3f",
+          "size": 259563
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_011.pt",
+          "blobSha1": "2abb92f44085c4c2cf05efc05ba9e525919c1e84",
+          "size": 255467
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_009pickle_pick_001.pt",
+          "blobSha1": "2018c0020a482f0ff2238691a4d30b8efa416ba6",
+          "size": 173291
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_009pickle_pick_002.pt",
+          "blobSha1": "02a787932aaa7ff4afea6e51df1322fc09707bb2",
+          "size": 209643
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_009pickle_pick_003.pt",
+          "blobSha1": "6c39984576d17e68ced18bb798b968b05bbcd7d2",
+          "size": 190763
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_009pickle_pick_004.pt",
+          "blobSha1": "4b929f98027cf815657e4c0cd2d896a45ca30146",
+          "size": 196203
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_009pickle_pick_005.pt",
+          "blobSha1": "bd88f760fc3346f8fdc2994c0254728ab371ceab",
+          "size": 188075
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/pick_40/001_022pickle_pick_5.pt",
+          "blobSha1": "fdbc95edc75d1b487e81fc8e995f64ee1a4e4465",
+          "size": 595179
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_015pickle_rebound_002.pt",
+          "blobSha1": "461d3c3c28ef93cc56018ccdb3627a88896f29ba",
+          "size": 143595
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_015pickle_rebound_005.pt",
+          "blobSha1": "6144709bca1df558d99d9795241dc3a0e8d05506",
+          "size": 82923
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_015pickle_rebound_007.pt",
+          "blobSha1": "7da0f812addd3ec6ab533d4f81ede7f17b569f84",
+          "size": 96427
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_015pickle_rebound_009.pt",
+          "blobSha1": "a9008b5d0725ad002f0e1ddb035ebffac264fc1c",
+          "size": 130155
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_015pickle_rebound_012.pt",
+          "blobSha1": "57469ca12f9704c1096e72f2d680b6072b314439",
+          "size": 109931
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_015pickle_rebound_014.pt",
+          "blobSha1": "e6d6ef21b6e5c7c7052fa1af13494a5be41ff513",
+          "size": 69483
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_022pickle_rebound_11.pt",
+          "blobSha1": "a414969298a2c3532ab35ea03331ed7f8c936a65",
+          "size": 80235
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_022pickle_rebound_7.pt",
+          "blobSha1": "492f86cc60acc9b1f8b649bb72ccd6f530d38340",
+          "size": 96427
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_022pickle_rebound_9.pt",
+          "blobSha1": "ddb1efc804b69322297f7f78b6d492845d3ffe79",
+          "size": 69483
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_023pickle_rebound_3.pt",
+          "blobSha1": "8df8de069f2ed73672ba4edc26feca8e6183c600",
+          "size": 107179
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_023pickle_rebound_6.pt",
+          "blobSha1": "569d097f5b217cf4ad8a2aaf35c56156099360e7",
+          "size": 96427
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_1.pt",
+          "blobSha1": "6ffcffb025b3bf9903a77d96bcb3e08a9b369d5c",
+          "size": 139563
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_10.pt",
+          "blobSha1": "7015dd7b2f8d0eedbdddf6f65395931766499e13",
+          "size": 128747
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_11.pt",
+          "blobSha1": "37bffda8e36e0293a2ae77dc59abf51e8c0f6dad",
+          "size": 112619
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_12.pt",
+          "blobSha1": "6120b221dc50fd1ca74e928dc2500c6aa245c8ac",
+          "size": 69483
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_13.pt",
+          "blobSha1": "ddbd29267d7ad3e0d2509a4ccbdb714f59527b70",
+          "size": 65451
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_14.pt",
+          "blobSha1": "8e9906b43e362c5fb89b13aba0098d5833be89c9",
+          "size": 103147
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_15.pt",
+          "blobSha1": "3cd67ab478956b406354c1221451235605ffcd9a",
+          "size": 62699
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_16.pt",
+          "blobSha1": "583350dbef1008545bb8b2771eb2b0b040649eb5",
+          "size": 99115
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_17.pt",
+          "blobSha1": "fa936b917a4be911fd5e0ce2bbc91eeeb12789d4",
+          "size": 122027
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_18.pt",
+          "blobSha1": "7a72b4f3a69a80fc65f2d43576fd23ec80fa6ac3",
+          "size": 88363
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_19.pt",
+          "blobSha1": "8aab20c09759baec8e28d41ae82715633553616e",
+          "size": 76203
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_2.pt",
+          "blobSha1": "86a3f6de7f61ba6665634793b6c5bb39aa35ba3d",
+          "size": 69483
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_20.pt",
+          "blobSha1": "62c6871a88d9b6d0a78b86786cf5ac97712c644e",
+          "size": 103147
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_3.pt",
+          "blobSha1": "df4dab78b1161dcbd0a3cddcd663d1bd78035a26",
+          "size": 92395
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_4.pt",
+          "blobSha1": "c063151f99bcf818a4aaed504faa556bf7e65b6b",
+          "size": 119339
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_5.pt",
+          "blobSha1": "3d7e22c22739342c6339538e2f9559623b1808a1",
+          "size": 76203
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_6.pt",
+          "blobSha1": "6083dcf7621ac40e554281daf0fdcf5d50086699",
+          "size": 99115
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_7.pt",
+          "blobSha1": "be3a835d7fc0939dcce2f69ff3ebe90453f1dc49",
+          "size": 88363
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_8.pt",
+          "blobSha1": "57a58d385e2bb7d4c84a45e8481c88b44da12656",
+          "size": 130155
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rebound/002_025pickle_rebound_9.pt",
+          "blobSha1": "abc209f88b11406630f5c73c72e1776d97fa1f9e",
+          "size": 68139
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rrun/012_018pickle_pick2rrun_2.pt",
+          "blobSha1": "a2e4035b8160cb9adfb78df895cdce8c914027ed",
+          "size": 217771
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/rturn2lhand/040_018pickle_rturnover_30.pt",
+          "blobSha1": "be5d5cad614d9e00dbd4bc7e80d840cd49be176d",
+          "size": 184043
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/run/013_018pickle_pick2run_3.pt",
+          "blobSha1": "3ef11cf7c85b78a43808c14860d5ce0c900c4c11",
+          "size": 177323
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/run/013_018pickle_run2_3.pt",
+          "blobSha1": "8ad54457ad3247ac409f305af184ef9a85fb705a",
+          "size": 109931
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/run/013_018pickle_run_3.pt",
+          "blobSha1": "9a3486512d507041675aaae35b3405612d04b12b",
+          "size": 109931
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/shot_style1/005_014pickle_shot_001.pt",
+          "blobSha1": "c0f18f91c54d2bf096f52de9a28d3c646a241be7",
+          "size": 140907
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/shot_style2/006_014pickle_shot_003.pt",
+          "blobSha1": "4aeb7bf7e2de28fd4721e60eedb4f3ded262f90d",
+          "size": 131499
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/shot_style3/007_014pickle_shot_005.pt",
+          "blobSha1": "d86a3d5095a3478e1bac36830a09bae4affe8838",
+          "size": 135531
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/turn/042_018pickle_rturnover_30.pt",
+          "blobSha1": "be5d5cad614d9e00dbd4bc7e80d840cd49be176d",
+          "size": 184043
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/turnhook/023pickle_layup_7.pt",
+          "blobSha1": "5e02060665f11c799f5954fa8dcf46bf043e33d4",
+          "size": 186731
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/turnlayup/034_015pickle_layup_013_008.pt",
+          "blobSha1": "0985e90763df6ef77f7fbe51a1178640a0fb58ff",
+          "size": 217771
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-M/turnlayup/034_023pickle_layup_007_019.pt",
+          "blobSha1": "5e02060665f11c799f5954fa8dcf46bf043e33d4",
+          "size": 186731
+        }
+      ]
+    },
+    {
+      "repo": "Ingrid789/SkillMimic-V2",
+      "commit": "8e05ad7d1912d2740c6955fd8b2ce502507ea135",
+      "motionsPath": "skillmimic/data/motions",
+      "motionsTreeSha": "50fae6e47961eb52411792f04c149d11b5dcd847",
+      "command": "gh api repos/Ingrid789/SkillMimic-V2/git/trees/50fae6e47961eb52411792f04c149d11b5dcd847?recursive=1",
+      "counts": {
+        "blobs": 45,
+        "pt": 41,
+        "uniquePtBlobs": 36,
+        "maxPtBytes": 595179,
+        "totalPtBytes": 11862490
+      },
+      "files": [
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/1/001_007pickle_pick_000.pt",
+          "blobSha1": "2bc1f56f55e4469c2ef25df9810fcd55cce09009",
+          "size": 379499
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/10/001_007pickle_pick_000.pt",
+          "blobSha1": "2bc1f56f55e4469c2ef25df9810fcd55cce09009",
+          "size": 379499
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/10/001_007pickle_pick_001.pt",
+          "blobSha1": "3e23143ce33d597c0f8956d8de569401b1c31dc7",
+          "size": 440171
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/10/001_007pickle_pick_002.pt",
+          "blobSha1": "773de4c3fccb4f16005cb33412ee15cf48f4eb05",
+          "size": 473835
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/10/001_007pickle_pick_003.pt",
+          "blobSha1": "245491c4752b398af6a86df7545a4ed59c1da4f1",
+          "size": 460395
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/10/001_008pickle_pick_001.pt",
+          "blobSha1": "1b5192feca98fbfc74f86c06ada951fcb7ddca41",
+          "size": 256811
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/10/001_008pickle_pick_007.pt",
+          "blobSha1": "7a1cdab3603b84b9e1de1dbbd2f746804d173455",
+          "size": 221803
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/10/001_008pickle_pick_008.pt",
+          "blobSha1": "38035cdb81511cbe941a930bf4a947fc92f3f0bc",
+          "size": 231211
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/10/001_008pickle_pick_010.pt",
+          "blobSha1": "bc37a797870cd4585f22c6ca46db5f33e1618a3f",
+          "size": 259563
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/10/001_009pickle_pick_001.pt",
+          "blobSha1": "2018c0020a482f0ff2238691a4d30b8efa416ba6",
+          "size": 173291
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/10/001_022pickle_pick_5.pt",
+          "blobSha1": "fdbc95edc75d1b487e81fc8e995f64ee1a4e4465",
+          "size": 595179
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/4/001_007pickle_pick_000_front.pt",
+          "blobSha1": "2bc1f56f55e4469c2ef25df9810fcd55cce09009",
+          "size": 379499
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/4/001_007pickle_pick_001_back.pt",
+          "blobSha1": "3e23143ce33d597c0f8956d8de569401b1c31dc7",
+          "size": 440171
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/4/001_007pickle_pick_002_left.pt",
+          "blobSha1": "773de4c3fccb4f16005cb33412ee15cf48f4eb05",
+          "size": 473835
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay-Pick/4/001_007pickle_pick_003_right.pt",
+          "blobSha1": "245491c4752b398af6a86df7545a4ed59c1da4f1",
+          "size": 460395
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay/layup/031_015pickle_layup_001_006.pt",
+          "blobSha1": "73e9b388be151e198b957537614195d48a84c328",
+          "size": 217771
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay/lrun/011_018pickle_lrun_2.pt",
+          "blobSha1": "2469fabba78a10772e3aafc974b73cd7404e785d",
+          "size": 150315
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay/rrun/012_018pickle_pick2rrun_3.pt",
+          "blobSha1": "a2e4035b8160cb9adfb78df895cdce8c914027ed",
+          "size": 217771
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay/run/013_018pickle_run2_5.pt",
+          "blobSha1": "8ad54457ad3247ac409f305af184ef9a85fb705a",
+          "size": 109931
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay/run/013_018pickle_run_4.pt",
+          "blobSha1": "9a3486512d507041675aaae35b3405612d04b12b",
+          "size": 109931
+        },
+        {
+          "path": "skillmimic/data/motions/BallPlay/shot/009_006pickle_dribble2shot.pt",
+          "blobSha1": "b008051270b04825beff309376a19b7fe8564f17",
+          "size": 271768
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/getup/000_021pickle_getup_1.pt",
+          "blobSha1": "71ecab4f22e9aa1a655d0e14f1cce8b53ad544c1",
+          "size": 271659
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/getup/000_021pickle_getup_10.pt",
+          "blobSha1": "ed420cab186db724213b90508bd7fbed82611b9e",
+          "size": 190763
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/getup/000_021pickle_getup_12.pt",
+          "blobSha1": "52fad4793d1c3018e165b8042ba1a06e30b2e954",
+          "size": 264939
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/getup/000_021pickle_getup_13.pt",
+          "blobSha1": "9466839c6fb62ba2cb82685d28d6f32fa8c55634",
+          "size": 231211
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/getup/000_021pickle_getup_14.pt",
+          "blobSha1": "2360fa09661042031ba0612626328cb7384f0f40",
+          "size": 285163
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/getup/000_021pickle_getup_16.pt",
+          "blobSha1": "9082eaaf2b2212a22f364a60bf17813efe8372a8",
+          "size": 285163
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/getup/000_021pickle_getup_17.pt",
+          "blobSha1": "187e243c01e3a3ab2302483b93bd6adc5cbbd127",
+          "size": 271659
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/getup/000_021pickle_getup_3.pt",
+          "blobSha1": "2cde94640b6bc55bd0f31d3511d445b320a004d0",
+          "size": 339051
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/getup/000_021pickle_getup_5.pt",
+          "blobSha1": "07a561c5033192fdc84d4a81240f0e733a691d87",
+          "size": 285163
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/getup/000_021pickle_getup_8.pt",
+          "blobSha1": "412219405f282e53b31791918f5eaceaa3016ab5",
+          "size": 305387
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/run_no_object/010_008pickle_runOffBall_004.pt",
+          "blobSha1": "d7376ab401439820f6bae620d43aafccbf19814b",
+          "size": 69522
+        },
+        {
+          "path": "skillmimic/data/motions/Locomotion/run_no_object/010_022pickle_runOffBall_002.pt",
+          "blobSha1": "8e19d56aa681a1486abec1dc397c97fba57972fe",
+          "size": 123410
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/drink_cup/001_s6_drink_1860_2040.pt",
+          "blobSha1": "86c9e277b59036ab896c68083a62e2bcf16d1a57",
+          "size": 295226
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/getup_chair/006_s10_getup_chair_1410_1650.pt",
+          "blobSha1": "aab1cf150085437c605163285e32302f428f38ca",
+          "size": 393517
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/place_book/002_s6_place_book_2460_2610.pt",
+          "blobSha1": "20dc1ed81566f559f761593e5b40c0b76cba3ec5",
+          "size": 246247
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/place_kettle/003_s10_place_kettle_2580_2680.pt",
+          "blobSha1": "23b8df15636fbf5f57c918a7d0987eafff93837e",
+          "size": 164464
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/place_pan/004_s7_place_pan_1050_1140.pt",
+          "blobSha1": "f718a9ee15af25d2e6632650795fb7fda6e0fd0d",
+          "size": 148062
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/pour_kettle/005_s10_pour_kettle_180_360.pt",
+          "blobSha1": "9d646f2277c694f65af8cae44b467df9f6ab4fc4",
+          "size": 295335
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/pour_kettle_2/005_s6_pour_kettle_1650_1860.pt",
+          "blobSha1": "521c47af41827b360d506fcab655cb5aeb037948",
+          "size": 344429
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/pour_kettlecup/010_s6_pour_kettlecup_1650_1860.pt",
+          "blobSha1": "ae8d28c0b1768f0ae9c427fd59b47f3e743ce969",
+          "size": 349476
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/pt_data_from_parahome.py",
+          "blobSha1": "26b870f31934c12f52578cf4ffa9de983c14aa1b",
+          "size": 9287
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/rot_data_from_parahome.py",
+          "blobSha1": "de2cb0e0fbf831524bdb5e995e3bf3403d6a7f3f",
+          "size": 13510
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/xml_from_bonevector.py",
+          "blobSha1": "3b924e2700c1b9277212199feba3f2aa41977bce",
+          "size": 3542
+        },
+        {
+          "path": "skillmimic/data/motions/ParaHome/xml_visualize.py",
+          "blobSha1": "e65d168d23e624601e616a83ff6c203232dfb250",
+          "size": 2093
+        }
+      ]
+    }
+  ],
+  "duplicateBlobs": [
+    {
+      "blobSha1": "73e9b388be151e198b957537614195d48a84c328",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/layup/031_015pickle_layup_001_001.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay/layup/031_015pickle_layup_001_006.pt"
+      ]
+    },
+    {
+      "blobSha1": "2469fabba78a10772e3aafc974b73cd7404e785d",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/lrun/011_018pickle_lrun_1.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay/lrun/011_018pickle_lrun_2.pt"
+      ]
+    },
+    {
+      "blobSha1": "2bc1f56f55e4469c2ef25df9810fcd55cce09009",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_000.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/1/001_007pickle_pick_000.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/10/001_007pickle_pick_000.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/4/001_007pickle_pick_000_front.pt"
+      ]
+    },
+    {
+      "blobSha1": "3e23143ce33d597c0f8956d8de569401b1c31dc7",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_001.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/10/001_007pickle_pick_001.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/4/001_007pickle_pick_001_back.pt"
+      ]
+    },
+    {
+      "blobSha1": "773de4c3fccb4f16005cb33412ee15cf48f4eb05",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_002.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/10/001_007pickle_pick_002.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/4/001_007pickle_pick_002_left.pt"
+      ]
+    },
+    {
+      "blobSha1": "245491c4752b398af6a86df7545a4ed59c1da4f1",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/pick_40/001_007pickle_pick_003.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/10/001_007pickle_pick_003.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/4/001_007pickle_pick_003_right.pt"
+      ]
+    },
+    {
+      "blobSha1": "1b5192feca98fbfc74f86c06ada951fcb7ddca41",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_001.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/10/001_008pickle_pick_001.pt"
+      ]
+    },
+    {
+      "blobSha1": "7a1cdab3603b84b9e1de1dbbd2f746804d173455",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_007.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/10/001_008pickle_pick_007.pt"
+      ]
+    },
+    {
+      "blobSha1": "38035cdb81511cbe941a930bf4a947fc92f3f0bc",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_008.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/10/001_008pickle_pick_008.pt"
+      ]
+    },
+    {
+      "blobSha1": "bc37a797870cd4585f22c6ca46db5f33e1618a3f",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/pick_40/001_008pickle_pick_010.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/10/001_008pickle_pick_010.pt"
+      ]
+    },
+    {
+      "blobSha1": "2018c0020a482f0ff2238691a4d30b8efa416ba6",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/pick_40/001_009pickle_pick_001.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/10/001_009pickle_pick_001.pt"
+      ]
+    },
+    {
+      "blobSha1": "fdbc95edc75d1b487e81fc8e995f64ee1a4e4465",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/pick_40/001_022pickle_pick_5.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay-Pick/10/001_022pickle_pick_5.pt"
+      ]
+    },
+    {
+      "blobSha1": "a2e4035b8160cb9adfb78df895cdce8c914027ed",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/rrun/012_018pickle_pick2rrun_2.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay/rrun/012_018pickle_pick2rrun_3.pt"
+      ]
+    },
+    {
+      "blobSha1": "be5d5cad614d9e00dbd4bc7e80d840cd49be176d",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/rturn2lhand/040_018pickle_rturnover_30.pt",
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/turn/042_018pickle_rturnover_30.pt"
+      ]
+    },
+    {
+      "blobSha1": "8ad54457ad3247ac409f305af184ef9a85fb705a",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/run/013_018pickle_run2_3.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay/run/013_018pickle_run2_5.pt"
+      ]
+    },
+    {
+      "blobSha1": "9a3486512d507041675aaae35b3405612d04b12b",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/run/013_018pickle_run_3.pt",
+        "Ingrid789/SkillMimic-V2:skillmimic/data/motions/BallPlay/run/013_018pickle_run_4.pt"
+      ]
+    },
+    {
+      "blobSha1": "5e02060665f11c799f5954fa8dcf46bf043e33d4",
+      "paths": [
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/turnhook/023pickle_layup_7.pt",
+        "wyhuai/SkillMimic:skillmimic/data/motions/BallPlay-M/turnlayup/034_023pickle_layup_007_019.pt"
+      ]
+    }
+  ]
+}
