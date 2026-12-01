@@ -112,19 +112,32 @@ const EDGES: readonly (readonly [string, string])[] = [
   ]),
 ];
 
+// Scalar forms of the original vector code, same operation order (bit-identical results), no allocation.
 export function pointSegment(p: V, a: V, b: V): number {
-  const d = sub(b, a);
-  return dist(p, add(a, mul(d, clamp(dot(sub(p, a), d) / dot(d, d)))));
+  const d0 = b[0]! - a[0]!,
+    d1 = b[1]! - a[1]!,
+    d2 = b[2]! - a[2]!;
+  const u = clamp(
+    (0 + (p[0]! - a[0]!) * d0 + (p[1]! - a[1]!) * d1 + (p[2]! - a[2]!) * d2) /
+      (0 + d0 * d0 + d1 * d1 + d2 * d2),
+  );
+  return Math.hypot(p[0]! - (a[0]! + d0 * u), p[1]! - (a[1]! + d1 * u), p[2]! - (a[2]! + d2 * u));
 }
 export function segmentDistance(a: V, b: V, c: V, d: V): number {
-  const u = sub(b, a),
-    v = sub(d, c),
-    w = sub(a, c),
-    uu = dot(u, u),
-    uv = dot(u, v),
-    vv = dot(v, v),
-    uw = dot(u, w),
-    vw = dot(v, w),
+  const u0 = b[0]! - a[0]!,
+    u1 = b[1]! - a[1]!,
+    u2 = b[2]! - a[2]!,
+    v0 = d[0]! - c[0]!,
+    v1 = d[1]! - c[1]!,
+    v2 = d[2]! - c[2]!,
+    w0 = a[0]! - c[0]!,
+    w1 = a[1]! - c[1]!,
+    w2 = a[2]! - c[2]!,
+    uu = 0 + u0 * u0 + u1 * u1 + u2 * u2,
+    uv = 0 + u0 * v0 + u1 * v1 + u2 * v2,
+    vv = 0 + v0 * v0 + v1 * v1 + v2 * v2,
+    uw = 0 + u0 * w0 + u1 * w1 + u2 * w2,
+    vw = 0 + v0 * w0 + v1 * w1 + v2 * w2,
     den = uu * vv - uv * uv;
   let result = Math.min(
     pointSegment(a, c, d),
@@ -136,7 +149,14 @@ export function segmentDistance(a: V, b: V, c: V, d: V): number {
     const s = (uv * vw - vv * uw) / den,
       t = (uu * vw - uv * uw) / den;
     if (s >= 0 && s <= 1 && t >= 0 && t <= 1)
-      result = Math.min(result, dist(add(a, mul(u, s)), add(c, mul(v, t))));
+      result = Math.min(
+        result,
+        Math.hypot(
+          a[0]! + u0 * s - (c[0]! + v0 * t),
+          a[1]! + u1 * s - (c[1]! + v1 * t),
+          a[2]! + u2 * s - (c[2]! + v2 * t),
+        ),
+      );
   }
   return result;
 }
@@ -201,7 +221,20 @@ export interface PairGeometryReport {
   readonly metrics: PairGeometryMetrics | null;
 }
 
+const reportCache = new Map<string, PairGeometryReport>();
+
+// Fixture data is immutable once loaded; identical content gives an identical report.
 export function verifyPairGeometry(f: PairGeometryInput): PairGeometryReport {
+  const key = JSON.stringify(f);
+  const cached = reportCache.get(key);
+  if (cached) return structuredClone(cached);
+  const report = computePairGeometry(f);
+  if (reportCache.size >= 16) reportCache.delete(reportCache.keys().next().value!);
+  reportCache.set(key, report);
+  return structuredClone(report);
+}
+
+function computePairGeometry(f: PairGeometryInput): PairGeometryReport {
   const failures = new Set<string>();
   const metrics: PairGeometryMetrics = {
     maxBoneError: 0,
