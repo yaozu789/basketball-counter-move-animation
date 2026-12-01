@@ -1,7 +1,6 @@
-import { profilePairPreview } from "./paired-jab-f/profile-preview.ts";
+import { admitPairedJab, profilePairPreview } from "./render-lab-pair-profile.ts";
 import { illustrativeProfileForSizeLevel } from "../engine/vnext/character/profile.js";
-import { admitPairedJab } from "./paired-jab-f/admission.ts";
-import { fixtures } from "./paired-jab-f/registry.ts";
+import { loadPairFixture, pairFixtureIds } from "./render-lab-pair-fixtures.ts";
 import { createSyntheticPair, type PairPlaybackProvider } from "../render/provider-pair.ts";
 import type { ProviderFrame } from "../render/provider-types.ts";
 import type { RendererScene } from "../render/scene.ts";
@@ -37,7 +36,7 @@ export function installPairPreview(
   selection.setAttribute("aria-label", "Synthetic pair fixture");
   selection.dataset.pairFixture = "";
   selection.add(new Option("Original plumbing preview", "mock"));
-  for (const id of Object.keys(fixtures)) selection.add(new Option(id, id));
+  for (const id of pairFixtureIds) selection.add(new Option(id, id));
   const diagnostic = document.createElement("input");
   diagnostic.type = "checkbox";
   diagnostic.dataset.pairDiagnostic = "";
@@ -51,9 +50,21 @@ export function installPairPreview(
   size.add(new Option("Original fixture geometry", "original"));
   size.add(new Option("Profile diagnostic: balanced / balanced", "3"));
   size.add(new Option("Profile diagnostic: larger holder / balanced", "5"));
-  controls.append(selection, diagnosticLabel, size, admissionLabel);
+  const metricsDetails = document.createElement("details");
+  const metricsSummary = document.createElement("summary");
+  metricsSummary.textContent = "Profile proxy metrics";
+  const metricsOutput = document.createElement("output");
+  metricsOutput.dataset.pairMetrics = "";
+  metricsDetails.append(metricsSummary, metricsOutput);
+  metricsDetails.hidden = true;
+  const options = document.createElement("div");
+  options.className = "pair-options";
+  options.append(selection, diagnosticLabel, size);
+  controls.append(options, admissionLabel, metricsDetails);
+  let generation = 0;
 
   const deactivate = (): void => {
+    generation += 1;
     provider = null;
     controls.hidden = true;
     pairButton.classList.remove("is-active");
@@ -68,32 +79,57 @@ export function installPairPreview(
     markerSelect.replaceChildren();
   };
   const activate = (): void => {
+    const ticket = ++generation;
     const choice = selection.value;
+    const pending = choice === "mock" ? Promise.resolve(null) : loadPairFixture(choice);
+    pending.then(
+      (input) => {
+        if (ticket === generation) show(choice, input);
+      },
+      (error: unknown) => {
+        if (ticket === generation) show(choice, null, String(error));
+      },
+    );
+  };
+  const show = (choice: string, input: unknown, loadError?: string): void => {
     const admission =
-      choice === "mock" ? null : admitPairedJab(fixtures[choice], diagnostic.checked);
+      choice === "mock" || loadError !== undefined
+        ? null
+        : admitPairedJab(input, diagnostic.checked);
     const profile =
       admission?.status === "eligible" && size.value !== "original"
         ? profilePairPreview(
-            fixtures[choice],
+            input,
             illustrativeProfileForSizeLevel(size.value === "5" ? 5 : 3),
             illustrativeProfileForSizeLevel(3),
           )
         : null;
-    const next = profile
-      ? profile.provider
-      : admission === null
-        ? createSyntheticPair()
-        : admission.provider;
-    admissionLabel.textContent =
-      admission === null
-        ? "Original synthetic plumbing demo"
-        : `${admission.status}: ${admission.reason}${"projection" in admission ? ` | ${admission.projection.original.length} original / ${admission.projection.projected.length} projected | release ${admission.cutoff} s; tail display-only` : ""}`;
-    if (profile)
-      admissionLabel.textContent += ` | ${profile.status}: ${profile.reason}${"metrics" in profile ? ` | proxies ${JSON.stringify(profile.metrics)}` : ""}`;
-    if (!next) {
-      admissionLabel.textContent +=
-        " | Selection blocked; showing original plumbing preview instead";
+    const next =
+      profile?.provider ?? (admission === null ? createSyntheticPair() : admission.provider);
+    const lines: string[] = [];
+    if (loadError !== undefined) lines.push(`Fixture failed to load: ${loadError}`);
+    else if (admission === null) lines.push("Original synthetic plumbing demo");
+    else {
+      lines.push(`${admission.status}: ${admission.reason}`);
+      if ("projection" in admission)
+        lines.push(
+          `${admission.projection.original.length} original / ${admission.projection.projected.length} projected · release ${admission.cutoff} s · tail display-only`,
+        );
     }
+    if (profile) {
+      lines.push(`${profile.status}: ${profile.reason}`);
+      if (!profile.provider && admission?.provider)
+        lines.push("Profile preview blocked; showing the admitted original fixture geometry");
+    }
+    if (!next) lines.push("Selection blocked; showing original plumbing preview instead");
+    admissionLabel.textContent = lines.join(" · ");
+    metricsDetails.hidden = !(profile && "metrics" in profile);
+    metricsOutput.textContent =
+      profile && "metrics" in profile
+        ? Object.entries(profile.metrics as Record<string, number>)
+            .map(([key, value]) => `${key} ${Number(value).toPrecision(3)}`)
+            .join(" · ")
+        : "";
     provider = next ?? createSyntheticPair();
     controls.hidden = false;
     clipButton.classList.remove("is-active");

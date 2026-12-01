@@ -429,6 +429,19 @@ export interface SyntheticPairStream {
 }
 
 // Projection only; geometry admission belongs to the fixture adapter.
+// Only these exact source labels may enter as committed synthetic events; others keep their own kind.
+const APPROVED_SYNTHETIC_SOURCES: ReadonlySet<string> = new Set(["authored-synthetic-marker"]);
+const EVIDENCE_PREFIXES = ["authored", "annotated", "inferred", "source-label"] as const;
+
+export function evidenceForProvenance(provenance: string): Evidence {
+  if (APPROVED_SYNTHETIC_SOURCES.has(provenance))
+    return { kind: "synthetic-fixture", ref: provenance };
+  const prefix = EVIDENCE_PREFIXES.find((kind) => provenance.startsWith(`${kind}:`));
+  if (prefix === undefined || !nonblank(provenance.slice(prefix.length + 1)))
+    return fail(`unsupported event provenance: ${provenance}`);
+  return { kind: prefix, ref: provenance.slice(prefix.length + 1) };
+}
+
 export function projectSyntheticPair(snapshot: WorldSnapshot, input: SyntheticPairStream) {
   const original = input.events.map((event) => WorldEvent.parse(event));
   const ids = new Set<string>();
@@ -540,12 +553,10 @@ export function projectSyntheticPair(snapshot: WorldSnapshot, input: SyntheticPa
       .filter((event) => event.actorId === span.actorId)
       .map((event) => {
         const { actorId, provenance, ...rest } = event;
+        const source = evidenceForProvenance(provenance);
         return {
           event: rest,
-          evidence: {
-            kind: "synthetic-fixture",
-            ref: `${input.id}:${actorId}:${rest.id}:${provenance}`,
-          },
+          evidence: { kind: source.kind, ref: `${input.id}:${actorId}:${rest.id}:${source.ref}` },
         };
       }),
   }));

@@ -1,30 +1,35 @@
 import {
-  createWorld,
-  type WorldActor,
-  type WorldSnapshot,
-} from "../../engine/vnext/world/index.js";
-import { projectSyntheticPair } from "../../engine/vnext/world/motion-events.js";
-import { PairPlaybackProvider } from "../../render/provider-pair.ts";
-import type { ActorDescriptor, ProviderFrame } from "../../render/provider-types.ts";
-import { WorldEvent, FootContact, BallOwner, Joints, Vec3 } from "../../schema/vnext/contract.ts";
-import { verify } from "./verify.mjs";
+  BallOwner,
+  FootContact,
+  Joints,
+  Vec3,
+  WorldEvent,
+  type ActorDescriptor,
+  type ProviderFrame,
+} from "../../../schema/vnext/contract.js";
+import { verifyPairGeometry, type PairGeometryInput } from "../motion/paired-jab-geometry.js";
+import { createWorld, type WorldActor, type WorldSnapshot } from "./index.js";
+import { projectSyntheticPair } from "./motion-events.js";
 
-export type Fixture = {
+// Admission of a synthetic paired-jab fixture. Legality comes only from W4 event history.
+export type PairFixture = {
   id: string;
   contractVersion: "0.1.0";
   status: string;
   rights: { status: "synthetic"; license: string; notes: string };
   actors: ActorDescriptor[];
-  frames: ProviderFrame[];
+  frames: (ProviderFrame & { sampleIndex: number })[];
   events: WorldEvent[];
   durationSeconds: number;
   diagnosticEndSeconds: number;
   scopeExitSeconds: number;
+  timing: { release: number };
+  contactObservations: PairGeometryInput["contactObservations"];
   initial: { pivot: string; ballPhase: string; releaseHand: string; dribbleStatus: "unused" };
   worldInitial: { actors: WorldActor[]; ball: WorldSnapshot["ball"] };
 };
 
-function validate(f: Fixture) {
+function validate(f: PairFixture): void {
   if (
     f.rights.license !== "project-original" ||
     f.rights.status !== "synthetic" ||
@@ -50,8 +55,7 @@ function validate(f: Fixture) {
       actor.pivot.liftedAt !== null ||
       actor.pivot.returnedAt !== null ||
       actor.pivot.heldSupport !== undefined ||
-      actor.pivot.side !== (actor.id === "p1" ? f.initial.pivot : "none") ||
-      (actor.id === "p1" && actor.pivot.side !== "left")
+      actor.pivot.side !== (actor.id === "p1" ? f.initial.pivot : "none")
     )
       throw Error("invalid initial actor");
     for (const side of ["left", "right"] as const) {
@@ -81,17 +85,18 @@ function validate(f: Fixture) {
   for (const event of f.events) WorldEvent.parse(event);
 }
 
-export function admitPairedJab(input: unknown, diagnostic = false) {
+const DIAGNOSTIC_REJECTIONS = [
+  "ambiguous rule-critical timestamp:",
+  "unknown realized event side:",
+];
+
+export function assessPairedJab(input: unknown, diagnostic = false) {
   try {
-    const f = structuredClone(input) as Fixture;
+    const f = structuredClone(input) as PairFixture;
     validate(f);
-    const report = verify(f);
-    if (report.failures.length)
-      return {
-        status: "invalid-fixture" as const,
-        reason: report.failures.join(", "),
-        provider: null,
-      };
+    const geometry = verifyPairGeometry(f as unknown as PairGeometryInput);
+    if (geometry.failures.length)
+      return { status: "invalid-fixture" as const, reason: geometry.failures.join(", ") };
     const projection = projectSyntheticPair(
       createWorld(f.worldInitial.actors, f.worldInitial.ball),
       {
@@ -113,36 +118,23 @@ export function admitPairedJab(input: unknown, diagnostic = false) {
     );
     const result = projection.result;
     const legality = result.status === "applied" ? result.applied.assessment.legality : "uncertain";
-    const eligible =
-      result.status === "applied" && legality === "legal" && report.legality === "legal";
+    const eligible = result.status === "applied" && legality === "legal";
     const knownDiagnostic =
-      (result.status === "applied" &&
-        legality === "violation" &&
-        report.legality === "violation") ||
+      (result.status === "applied" && legality === "violation") ||
       (result.status === "rejected" &&
-        report.legality === "uncertain" &&
-        (result.reason.startsWith("ambiguous rule-critical timestamp:") ||
-          result.reason.startsWith("unknown realized event side:")));
+        DIAGNOSTIC_REJECTIONS.some((prefix) => result.reason.startsWith(prefix)));
     if (!eligible && !knownDiagnostic)
       return {
         status: "invalid-fixture" as const,
-        reason: result.status === "rejected" ? result.reason : "inconsistent rule assessment",
-        provider: null,
+        reason: result.status === "rejected" ? result.reason : `unsupported legality: ${legality}`,
       };
-    const provider =
-      eligible || (diagnostic && knownDiagnostic)
-        ? new PairPlaybackProvider(f.actors, f.frames, projection.original, f.id)
-        : null;
     return {
       status: eligible ? ("eligible" as const) : ("rule-diagnostic" as const),
       legality,
       projection,
-      report,
-      provider,
-      reason:
-        result.status === "rejected"
-          ? result.reason
-          : `event order: ${legality}; fixture oracle: ${report.legality}`,
+      geometry,
+      playable: eligible || diagnostic,
+      reason: result.status === "rejected" ? result.reason : `event order: ${legality}`,
       cutoff: f.scopeExitSeconds,
       fixture: f,
     };
@@ -150,7 +142,6 @@ export function admitPairedJab(input: unknown, diagnostic = false) {
     return {
       status: "invalid-fixture" as const,
       reason: error instanceof Error ? error.message : String(error),
-      provider: null,
     };
   }
 }

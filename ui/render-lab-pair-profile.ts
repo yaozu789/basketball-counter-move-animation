@@ -1,21 +1,21 @@
-import {
-  contactRetarget,
-  type AcceptedContact,
-} from "../../engine/vnext/motion/contact-retarget.js";
-import { add, sub, mul, norm } from "../../engine/vnext/motion/contact-geometry.js";
-import { rigFromProfile } from "../../engine/vnext/character/geometry.js";
-import { projectSyntheticPair } from "../../engine/vnext/world/motion-events.js";
-import { createWorld } from "../../engine/vnext/world/index.js";
-import { PairPlaybackProvider } from "../../render/provider-pair.ts";
+import { contactRetarget, type AcceptedContact } from "../engine/vnext/motion/contact-retarget.js";
+import { add, sub, mul, norm } from "../engine/vnext/motion/contact-geometry.js";
+import { rigFromProfile } from "../engine/vnext/character/geometry.js";
+import { projectSyntheticPair } from "../engine/vnext/world/motion-events.js";
+import { createWorld } from "../engine/vnext/world/index.js";
+import { PairPlaybackProvider } from "../render/provider-pair.ts";
 import {
   MotionClip,
   CharacterProfile,
   JOINT_NAMES,
   type JointName,
   type Vec3,
-} from "../../schema/vnext/contract.ts";
-import type { ProviderFrame } from "../../render/provider-types.ts";
-import { admitPairedJab, type Fixture } from "./admission.ts";
+} from "../schema/vnext/contract.ts";
+import type { ProviderFrame } from "../render/provider-types.ts";
+import {
+  assessPairedJab,
+  type PairFixture as Fixture,
+} from "../engine/vnext/world/pair-admission.js";
 
 const sides = ["left", "right"] as const;
 const distance = (a: Vec3, b: Vec3) => norm(sub(a, b));
@@ -117,6 +117,17 @@ function anchors(clip: MotionClip, profile: CharacterProfile): AcceptedContact[]
     }
   }
   return records;
+}
+
+// Display wrapper over W4 admission: a provider only for an eligible or opted-in diagnostic fixture.
+export function admitPairedJab(input: unknown, diagnostic = false) {
+  const assessed = assessPairedJab(input, diagnostic);
+  if (assessed.status === "invalid-fixture") return { ...assessed, provider: null };
+  const { fixture: f } = assessed;
+  const provider = assessed.playable
+    ? new PairPlaybackProvider(f.actors, f.frames, assessed.projection.original, f.id)
+    : null;
+  return { ...assessed, provider };
 }
 
 // Only geometric diagnostic admission, never a world or capacity prediction.

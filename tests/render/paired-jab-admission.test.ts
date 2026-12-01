@@ -1,10 +1,20 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { admitPairedJab } from "../../ui/paired-jab-f/admission.ts";
-import { fixtures } from "../../ui/paired-jab-f/registry.ts";
-import { profilePairPreview } from "../../ui/paired-jab-f/profile-preview.ts";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { admitPairedJab, profilePairPreview } from "../../ui/render-lab-pair-profile.ts";
 import { illustrativeProfileForSizeLevel } from "../../engine/vnext/character/profile.js";
-import type { Fixture } from "../../ui/paired-jab-f/admission.ts";
+import type { PairFixture as Fixture } from "../../engine/vnext/world/pair-admission.js";
+
+const DIR = join(import.meta.dirname, "../fixtures/vnext/paired-jab");
+const fixtures: Record<string, unknown> = Object.fromEntries(
+  readdirSync(DIR)
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => [
+      name.replace(/\.json$/, ""),
+      JSON.parse(readFileSync(join(DIR, name), "utf8")),
+    ]),
+);
 
 describe("reviewed paired exchange admission", () => {
   for (const variant of ["hold", "drop"] as const) {
@@ -71,7 +81,7 @@ describe("reviewed paired exchange admission", () => {
       kind: "pivot-lift",
       foot: "left",
       status: "planned",
-      provenance: "authored diagnostic plan",
+      provenance: "authored:diagnostic plan",
     });
     fixture.events.sort((a, b) => a.t - b.t);
     const result = admitPairedJab(fixture);
