@@ -16,6 +16,7 @@ test("captures hoop and lamp evidence at matching camera angles", async ({ page 
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`/?state=${startState}`);
+  await page.locator("#app[data-ready='true']").waitFor();
   await expect(page.locator("[data-testid='scene-canvas']")).toBeVisible();
   await page.evaluate(async () => {
     await document.fonts.ready;
