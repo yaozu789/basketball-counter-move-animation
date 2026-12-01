@@ -48,6 +48,8 @@ test("pair shares the scene clock, displays unknowns and seeks supplied markers"
 test("switches clip, pair and legacy without stale actors or camera/transport changes", async ({
   page,
 }) => {
+  // Three full page loads (clip, legacy, clip); budget scales with parallel WebGL load.
+  test.slow();
   await openPair(page);
   const controls = page.locator("[data-pair-controls]");
   for (const mode of ["front", "side", "courtside", "topdown"] as const) {
@@ -71,12 +73,13 @@ test("switches clip, pair and legacy without stale actors or camera/transport ch
   await expect(controls).toHaveAttribute("data-actor-ids", "pair-a,pair-b");
   await expect(page.locator("[data-camera='topdown']")).toHaveClass("is-active");
   await page.locator("[data-mode='legacy']").click();
-  await page.locator("#app[data-ready='true']").waitFor();
   await expect(page).toHaveURL(/\/render-lab/);
+  await page.locator("#app[data-ready='true']").waitFor();
   expect((await page.evaluate(() => window.__RENDER_LAB__.getClipMetrics())).durationSeconds).toBe(
     0,
   );
   await page.locator("[data-open-clip]").click();
+  await expect(page).toHaveURL(/lab=clip/);
   await page.locator("#app[data-ready='true']").waitFor();
   await page.locator("[data-mode='pair']").click();
   await expect(page.locator("[data-pair-controls]")).toHaveAttribute(
