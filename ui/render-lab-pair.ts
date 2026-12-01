@@ -50,17 +50,14 @@ export function installPairPreview(
   size.add(new Option("Original fixture geometry", "original"));
   size.add(new Option("Profile diagnostic: balanced / balanced", "3"));
   size.add(new Option("Profile diagnostic: larger holder / balanced", "5"));
-  const metricsDetails = document.createElement("details");
-  const metricsSummary = document.createElement("summary");
-  metricsSummary.textContent = "Profile proxy metrics";
   const metricsOutput = document.createElement("output");
   metricsOutput.dataset.pairMetrics = "";
-  metricsDetails.append(metricsSummary, metricsOutput);
-  metricsDetails.hidden = true;
+  metricsOutput.hidden = true;
+  status.closest("details")?.append(metricsOutput);
   const options = document.createElement("div");
   options.className = "pair-options";
   options.append(selection, diagnosticLabel, size);
-  controls.append(options, admissionLabel, metricsDetails);
+  controls.append(options, admissionLabel);
   let generation = 0;
 
   const deactivate = (): void => {
@@ -124,7 +121,7 @@ export function installPairPreview(
     }
     if (!next) lines.push("Selection blocked; showing original plumbing preview instead");
     admissionLabel.textContent = lines.join(" · ");
-    metricsDetails.hidden = !(profile && "metrics" in profile);
+    metricsOutput.hidden = !(profile && "metrics" in profile);
     metricsOutput.textContent =
       profile && "metrics" in profile
         ? Object.entries(profile.metrics as Record<string, number>)
