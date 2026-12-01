@@ -102,6 +102,7 @@ export function installPairPreview(
             input,
             illustrativeProfileForSizeLevel(size.value === "5" ? 5 : 3),
             illustrativeProfileForSizeLevel(3),
+            admission,
           )
         : null;
     const next =

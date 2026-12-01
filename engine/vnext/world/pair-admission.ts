@@ -94,9 +94,6 @@ export function assessPairedJab(input: unknown, diagnostic = false) {
   try {
     const f = structuredClone(input) as PairFixture;
     validate(f);
-    const geometry = verifyPairGeometry(f as unknown as PairGeometryInput);
-    if (geometry.failures.length)
-      return { status: "invalid-fixture" as const, reason: geometry.failures.join(", ") };
     const projection = projectSyntheticPair(
       createWorld(f.worldInitial.actors, f.worldInitial.ball),
       {
@@ -116,6 +113,10 @@ export function assessPairedJab(input: unknown, diagnostic = false) {
         })),
       },
     );
+    // Geometry runs after the cheap event projection; it samples the pair 1301 times.
+    const geometry = verifyPairGeometry(f as unknown as PairGeometryInput);
+    if (geometry.failures.length)
+      return { status: "invalid-fixture" as const, reason: geometry.failures.join(", ") };
     const result = projection.result;
     const legality = result.status === "applied" ? result.applied.assessment.legality : "uncertain";
     const eligible = result.status === "applied" && legality === "legal";

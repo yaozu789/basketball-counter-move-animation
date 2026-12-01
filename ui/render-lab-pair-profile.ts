@@ -135,10 +135,11 @@ export function profilePairPreview(
   input: unknown,
   holder: CharacterProfile,
   responder: CharacterProfile,
+  admitted?: ReturnType<typeof admitPairedJab>,
 ) {
   const reject = (reason: string) => ({ status: "blocked" as const, reason, provider: null });
   try {
-    const base = admitPairedJab(input);
+    const base = admitted ?? admitPairedJab(input);
     if (base.status !== "eligible" || !base.provider)
       return reject("original fixture not eligible");
     const f = base.fixture;
