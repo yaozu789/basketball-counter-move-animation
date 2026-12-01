@@ -79,6 +79,11 @@ export class StickFigure {
     this.group.add(this.ring);
   }
 
+  jointPosition(name: JointName): readonly [number, number, number] {
+    const position = this.joints.get(name)!.position;
+    return [position.x, position.y, position.z];
+  }
+
   applyFrame(
     player: PlayerFrame,
     courtOffsetZ: number,

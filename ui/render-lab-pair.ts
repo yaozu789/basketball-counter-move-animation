@@ -140,7 +140,10 @@ export function installPairPreview(
     modeLabel.textContent = "Pair";
     provenance.textContent = "Synthetic diagnostic / not world replay";
     placement.textContent = "court-local SI / no clip placement";
-    query("[data-clip-id]").textContent = provider.id;
+    query("[data-clip-id]").textContent =
+      choice === "mock" || admission === null
+        ? provider.id
+        : `${choice}${profile?.provider ? ` · size ${size.value} vs 3` : ""}`;
     query("[data-clip-label]").textContent = "A / holder · B / guard";
     query("[data-clip-kind]").textContent = "synthetic pair";
     query("[data-fixture-status]").textContent = "diagnostic";

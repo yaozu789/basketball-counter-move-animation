@@ -196,9 +196,8 @@ export class RendererScene {
     return {
       actorIds: [...this.figures.keys()],
       ballWorld: this.ball.visible ? this.ball.position.toArray() : null,
-      // StickFigure creates the pelvis as its first joint mesh.
       pelvisWorld: Object.fromEntries(
-        [...this.figures].map(([id, figure]) => [id, figure.group.children[0]!.position.toArray()]),
+        [...this.figures].map(([id, figure]) => [id, [...figure.jointPosition("pelvis")]]),
       ),
     };
   }

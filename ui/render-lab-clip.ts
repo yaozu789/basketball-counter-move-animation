@@ -144,11 +144,14 @@ app.innerHTML = `
           <button type="button" data-mode="clip" class="is-active" aria-pressed="true">Clip</button>
           <button type="button" data-mode="pair" aria-pressed="false">Pair</button>
           <button type="button" data-mode="legacy">Legacy</button>
+          <button type="button" data-open-explorer>Explorer</button>
         </div>
-        <div data-pair-controls hidden>
-          <label>Scrub <input type="range" min="0" max="1000" step="1" value="0" data-pair-scrub /></label>
-          <select aria-label="Annotated event markers" data-pair-marker style="max-width: 100%"></select>
-          <details><summary>Pair sample details</summary><output data-pair-status></output></details>
+        <div class="pair-controls" data-pair-controls hidden>
+          <div class="pair-options">
+            <label>Scrub <input type="range" min="0" max="1000" step="1" value="0" data-pair-scrub /></label>
+            <select aria-label="Annotated event markers" data-pair-marker></select>
+            <details><summary>Pair sample details</summary><output data-pair-status></output></details>
+          </div>
         </div>
         <div class="timeline__track"><i data-progress></i></div>
       </div>
@@ -305,6 +308,9 @@ requireElement<HTMLButtonElement>("[data-clip-pick]").addEventListener("click", 
 requireElement<HTMLButtonElement>("[data-diagnostics]").addEventListener("click", () => {
   diagnosticsEnabled = !diagnosticsEnabled;
   refreshDiagnostics();
+});
+requireElement<HTMLButtonElement>("[data-open-explorer]").addEventListener("click", () => {
+  window.location.href = "/";
 });
 requireElement<HTMLButtonElement>("[data-mode='legacy']").addEventListener("click", () => {
   const url = new URL(window.location.href);

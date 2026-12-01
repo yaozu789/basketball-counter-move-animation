@@ -70,4 +70,20 @@ describe("event provenance at the synthetic admission boundary", () => {
     expect(result.status).toBe("invalid-fixture");
     expect(result.reason).toMatch(/untrusted realized marker/);
   });
+
+  it("reports violations across all committed event groups", () => {
+    const early = JSON.parse(
+      readFileSync(
+        join(import.meta.dirname, "../../../fixtures/vnext/paired-jab/paired-jab-hold-early.json"),
+        "utf8",
+      ),
+    ) as PairFixture;
+    const result = assessPairedJab(early, true);
+    expect(result.status).toBe("rule-diagnostic");
+    if (result.status !== "rule-diagnostic" || result.projection.result.status !== "applied")
+      throw Error("expected an applied exchange");
+    const applied = result.projection.result.applied;
+    expect(applied.violations.length).toBeGreaterThan(0);
+    expect(applied.violations).toEqual(applied.next.violations);
+  });
 });

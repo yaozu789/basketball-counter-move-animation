@@ -403,7 +403,10 @@ export function applyMotionExchange(
     }
     return {
       status: "applied",
-      applied: { ...result, violations: result.next.violations.slice(snapshot.violations.length) },
+      applied: {
+        ...result,
+        violations: result.next.violations.filter((v) => !snapshot.violations.includes(v)),
+      },
       planned,
       excluded: realized.slice(consumed),
       brackets,
