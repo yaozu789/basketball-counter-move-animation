@@ -6,6 +6,7 @@ import { RendererScene, type CameraMode } from "../render/scene.ts";
 import type { MotionClipData, ProviderFrame } from "../render/provider-types.ts";
 import type { Segment } from "../engine/timeline.ts";
 import type { RenderFrame } from "../render/frame.ts";
+import { installPairPreview } from "./render-lab-pair.ts";
 
 interface RenderLabApi {
   setCamera(mode: CameraMode): void;
@@ -84,6 +85,8 @@ let clipProvider: ClipPlaybackProvider | null = null;
 let latestRenderFrame: RenderFrame | null = null;
 let latestProviderFrame: ProviderFrame | null = null;
 let diagnosticsEnabled = false;
+let pairPreview: ReturnType<typeof installPairPreview> | undefined;
+let restoreCurrentClip: () => void;
 
 const app = document.getElementById("app");
 if (app === null) throw new Error("Missing app mount");
@@ -94,7 +97,7 @@ app.innerHTML = `
 
     <header class="brand">
       <p class="brand__overline">vNext render lab</p>
-      <h1>Clip playback<br /><span data-clip-id>—</span></h1>
+      <h1><b data-playback-title style="font-weight: inherit">Clip playback</b><br /><span data-clip-id>—</span></h1>
     </header>
 
     <div class="camera-switch" role="group" aria-label="Camera">
@@ -106,7 +109,7 @@ app.innerHTML = `
     </div>
 
     <aside class="reads clip-reads" data-testid="state-caption">
-      <p class="reads__overline">Ingestion fixture / read-only provider</p>
+      <p class="reads__overline" data-playback-provenance>Ingestion fixture / read-only provider</p>
       <p class="reads__role" data-clip-label>Loading clip</p>
       <p class="reads__line" data-ingestion-status>synthetic</p>
       <p class="reads__line" data-display-placement>display placement: start pelvis -&gt; top spot</p>
@@ -116,7 +119,7 @@ app.innerHTML = `
     <section class="playback" aria-label="Timeline playback">
       <div class="pose-readout">
         <div class="pose-readout__role pose-readout__role--orange">
-          <span>Clip</span>
+          <span data-playback-mode-label>Clip</span>
           <strong data-clip-kind>synthetic</strong>
         </div>
         <div class="pose-readout__beat">
@@ -136,8 +139,14 @@ app.innerHTML = `
           <button type="button" data-clip-pick>Load file</button>
         </label>
         <div class="mode-toggle" role="group" aria-label="Lab mode">
-          <button type="button" data-mode="clip" class="is-active">Clip</button>
+          <button type="button" data-mode="clip" class="is-active" aria-pressed="true">Clip</button>
+          <button type="button" data-mode="pair" aria-pressed="false">Pair</button>
           <button type="button" data-mode="legacy">Legacy</button>
+        </div>
+        <div data-pair-controls hidden>
+          <label>Scrub <input type="range" min="0" max="1000" step="1" value="0" data-pair-scrub /></label>
+          <select aria-label="Annotated event markers" data-pair-marker style="max-width: 100%"></select>
+          <details><summary>Pair sample details</summary><output data-pair-status></output></details>
         </div>
         <div class="timeline__track"><i data-progress></i></div>
       </div>
@@ -201,6 +210,10 @@ const refreshDiagnostics = (): void => {
     return;
   }
   diagnosticsPanel.hidden = false;
+  if (pairPreview?.active()) {
+    pairPreview.refresh(latestProviderFrame);
+    return;
+  }
   const actor = Object.values(latestProviderFrame.players)[0];
   diagStatus.textContent = clipProvider?.status ?? "unknown";
   diagBall.textContent =
@@ -216,6 +229,8 @@ const refreshDiagnostics = (): void => {
 };
 
 const applyClip = (clip: MotionClipData, error: string | null): void => {
+  pairPreview?.deactivate();
+  restoreCurrentClip = () => applyClip(clip, error);
   clipProvider = new ClipPlaybackProvider(clip);
   scene.setProvider(clipProvider, false);
   clipId.textContent = clip.id;
@@ -251,11 +266,13 @@ const scene = new RendererScene(host, [placeholderSegment], (snapshot, value) =>
       footStatus.textContent = `left ${actor.feet.left.state} · right ${actor.feet.right.state}`;
   }
   app.classList.toggle("is-complete", snapshot.complete);
+  if (latestProviderFrame !== null) pairPreview?.refresh(latestProviderFrame);
   refreshDiagnostics();
 });
 sceneHolder.current = scene;
 
 applyClip(syntheticClip as unknown as MotionClipData, null);
+pairPreview = installPairPreview(app, scene, () => restoreCurrentClip());
 
 const chooseCamera = (mode: CameraMode): void => {
   scene.setCamera(mode);
@@ -289,6 +306,7 @@ requireElement<HTMLButtonElement>("[data-diagnostics]").addEventListener("click"
 });
 requireElement<HTMLButtonElement>("[data-mode='legacy']").addEventListener("click", () => {
   const url = new URL(window.location.href);
+  url.pathname = "/render-lab";
   url.searchParams.delete("lab");
   window.location.href = url.toString();
 });
@@ -319,7 +337,11 @@ window.__RENDER_LAB__ = {
     p95FrameMs: scene.getSnapshot().p95FrameMs,
     drawCalls: scene.getSnapshot().drawCalls,
   }),
-  getSelection: () => ({ state: "clip-lab", move: clipProvider?.id ?? null, outcome: null }),
+  getSelection: () => ({
+    state: pairPreview?.active() ? "pair-lab" : "clip-lab",
+    move: pairPreview?.selectionId() ?? clipProvider?.id ?? null,
+    outcome: null,
+  }),
   loadClip: (json) => {
     const parsed = parseClip(json);
     applyClip(parsed.clip, parsed.error);
@@ -328,7 +350,7 @@ window.__RENDER_LAB__ = {
   getClipMetrics: () => {
     const provider = clipProvider;
     const frame = latestProviderFrame;
-    if (provider === null || frame === null)
+    if (pairPreview?.active() || provider === null || frame === null)
       return { durationSeconds: 0, frameCount: 0, t: 0, sampleIndex: 0, interpolated: false };
     return {
       durationSeconds: provider.durationSeconds,

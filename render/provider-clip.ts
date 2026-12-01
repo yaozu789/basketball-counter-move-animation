@@ -87,6 +87,7 @@ const bracket = (
   if (clamped >= frames[last]!.t) return { i0: last, i1: last, alpha: 0 };
   const i1 = frames.findIndex((frame) => frame.t >= clamped);
   const bounded = i1 <= 0 ? 1 : i1;
+  if (frames[bounded]!.t === clamped) return { i0: bounded, i1: bounded, alpha: 0 };
   const i0 = bounded - 1;
   const f0 = frames[i0]!;
   const f1 = frames[bounded]!;

@@ -243,6 +243,9 @@ app.innerHTML = `
       </div>
 
       <div class="timeline">
+        <div class="mode-toggle" role="group" aria-label="Lab mode">
+          <button type="button" data-open-clip>Clip / pair lab</button>
+        </div>
         <div class="timeline__track"><i data-progress></i></div>
       </div>
 
@@ -314,6 +317,9 @@ speedButtons.forEach((button) => {
       candidate.classList.toggle("is-active", candidate === button),
     );
   });
+});
+requireElement<HTMLButtonElement>("[data-open-clip]").addEventListener("click", () => {
+  window.location.href = "/?lab=clip";
 });
 requireElement<HTMLButtonElement>("[data-play]").addEventListener("click", () => scene.play());
 requireElement<HTMLButtonElement>("[data-pause]").addEventListener("click", () => scene.pause());

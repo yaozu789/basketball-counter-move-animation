@@ -6,6 +6,7 @@ import {
   type MotionClip,
   type Vec3,
 } from "../../../schema/vnext/contract.js";
+import { rigFromProfile } from "../character/geometry.js";
 
 type Side = "left" | "right";
 type Bone = { parent: JointName; child: JointName; length: number };
@@ -31,25 +32,8 @@ const value = (field: { value: number } | { unknown: string }) =>
   "value" in field ? field.value : null;
 
 export function targetBones(profile: CharacterProfile): Bone[] | null {
-  const g = profile.geometry;
-  const specs: [JointName, JointName, number | null][] = [
-    ["pelvis", "chest", value(g.torso)],
-    ["chest", "head", value(g.neckHead)],
-    ["leftShoulder", "rightShoulder", value(g.shoulderWidth)],
-    ["leftHip", "rightHip", value(g.hipWidth)],
-  ];
-  for (const side of ["left", "right"] as const) {
-    specs.push(
-      [`${side}Shoulder`, `${side}Elbow`, value(g.upperArm[side])],
-      [`${side}Elbow`, `${side}Wrist`, value(g.forearm[side])],
-      [`${side}Hip`, `${side}Knee`, value(g.thigh[side])],
-      [`${side}Knee`, `${side}Ankle`, value(g.shank[side])],
-      [`${side}Ankle`, `${side}Toe`, value(g.foot[side])],
-    );
-  }
-  return specs.some(([, , length]) => length === null || length <= 0)
-    ? null
-    : specs.map(([parent, child, length]) => ({ parent, child, length: length! }));
+  const rig = rigFromProfile(profile);
+  return rig.status === "known" ? rig.bones.map((bone) => ({ ...bone })) : null;
 }
 
 function solveKnee(
@@ -77,19 +61,38 @@ export function retarget(
   variant: "raw" | "uniform" | "bones",
   options: { readonly lockFeet?: boolean } = {},
 ): RetargetResult {
+  if (variant !== "bones") {
+    let factor = 1;
+    if (variant === "uniform") {
+      const stature = value(profile.geometry.stature);
+      if (stature === null || !Number.isFinite(stature) || stature <= 0)
+        return { status: "unknown", reason: "target stature is unknown or nonpositive" };
+      const source = clip.frames[0]!.joints;
+      // First-frame joint extent is a diagnostic proxy, not measured standing stature.
+      const sourceHeight =
+        Math.max(...JOINT_NAMES.map((joint) => source[joint][1])) -
+        Math.min(...JOINT_NAMES.map((joint) => source[joint][1]));
+      if (!Number.isFinite(sourceHeight) || sourceHeight <= 0)
+        return { status: "infeasible", reason: "source stature cannot be inferred" };
+      factor = stature / sourceHeight;
+      if (!Number.isFinite(factor) || factor <= 0)
+        return { status: "infeasible", reason: "uniform scale is not finite and positive" };
+    }
+    return {
+      status: "feasible",
+      frames: clip.frames.map((frame) => ({
+        t: frame.t,
+        root: mul(frame.sourceRoot, factor),
+        joints: Object.fromEntries(
+          JOINT_NAMES.map((joint) => [joint, mul(frame.joints[joint], factor)]),
+        ) as Joints,
+      })),
+    };
+  }
   const bones = targetBones(profile);
   if (!bones)
     return { status: "unknown", reason: "target segment geometry is unknown or nonpositive" };
-  const stature = value(profile.geometry.stature);
-  if (stature === null || stature <= 0)
-    return { status: "unknown", reason: "target stature is unknown or nonpositive" };
   const source = clip.frames[0]!.joints;
-  const sourceHeight =
-    Math.max(...JOINT_NAMES.map((joint) => source[joint][1])) -
-    Math.min(...JOINT_NAMES.map((joint) => source[joint][1]));
-  if (sourceHeight <= 0)
-    return { status: "infeasible", reason: "source stature cannot be inferred" };
-  const scale = stature / sourceHeight;
   const sourceLeg =
     (norm(sub(source.leftHip, source.leftKnee)) +
       norm(sub(source.leftKnee, source.leftAnkle)) +
@@ -101,18 +104,14 @@ export function retarget(
       .filter((bone) => bone.child.endsWith("Knee") || bone.child.endsWith("Ankle"))
       .reduce((sum, bone) => sum + bone.length, 0) / 2;
   if (sourceLeg <= 0) return { status: "infeasible", reason: "source leg length is zero" };
+  if (!Number.isFinite(sourceLeg))
+    return { status: "infeasible", reason: "source leg length is nonfinite" };
   const rootScale = targetLeg / sourceLeg;
+  if (!Number.isFinite(rootScale) || rootScale <= 0)
+    return { status: "infeasible", reason: "bone root scale is not finite and positive" };
   const locked: Partial<Record<Side, { ankle: Vec3; toe: Vec3 }>> = {};
   const frames: RetargetFrame[] = [];
   for (const frame of clip.frames) {
-    if (variant === "raw" || variant === "uniform") {
-      const factor = variant === "raw" ? 1 : scale;
-      const joints = Object.fromEntries(
-        JOINT_NAMES.map((joint) => [joint, mul(frame.joints[joint], factor)]),
-      ) as Joints;
-      frames.push({ t: frame.t, root: mul(frame.sourceRoot, factor), joints });
-      continue;
-    }
     const root: Vec3 = [frame.sourceRoot[0], frame.sourceRoot[1] * rootScale, frame.sourceRoot[2]];
     const joints = {
       pelvis: add(root, mul(sub(frame.joints.pelvis, frame.sourceRoot), rootScale)),

@@ -7,9 +7,10 @@ import type {
   ProviderFrame as ContractProviderFrame,
   ProviderPlayerFrame,
   Vec3,
+  WorldEvent,
 } from "../schema/vnext/contract.ts";
 
-export type { ActorDescriptor, DisplayRole, Joints, ProviderPlayerFrame, Vec3 };
+export type { ActorDescriptor, DisplayRole, Joints, ProviderPlayerFrame, Vec3, WorldEvent };
 
 export type FootContact = ProviderPlayerFrame["feet"]["left"];
 export type BallOwner = ContractProviderFrame["ball"]["owner"];

@@ -80,6 +80,7 @@ export class RendererScene {
   private readonly courtCamera = new THREE.PerspectiveCamera(32, 1, 0.1, 70);
   private readonly planCamera = new THREE.OrthographicCamera(-8.4, 8.4, 7.4, -7.4, 0.1, 70);
   private readonly figures = new Map<string, StickFigure>();
+  private readonly figureRoles = new Map<string, string>();
   private readonly ball = createBall();
   private readonly clock = new SceneClock();
   private cameraMode: CameraMode = "courtside";
@@ -155,17 +156,29 @@ export class RendererScene {
       provider.status === "legacy" ? (provider as LegacySegmentsProvider) : null;
     this.clipPlayback = provider.status !== "legacy";
     this.durationMs = provider.durationSeconds * 1000;
-    const actorIds = new Set(provider.actors.map((actor) => actor.id));
+    const roles = new Map(provider.actors.map((actor) => [actor.id, actor.displayRole]));
     for (const [id, figure] of this.figures) {
-      if (actorIds.has(id)) continue;
+      if (roles.has(id) && roles.get(id) === this.figureRoles.get(id)) continue;
       this.scene.remove(figure.group);
+      const geometries = new Set<THREE.BufferGeometry>();
+      const materials = new Set<THREE.Material>();
+      figure.group.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        geometries.add(object.geometry);
+        for (const material of Array.isArray(object.material) ? object.material : [object.material])
+          materials.add(material);
+      });
+      geometries.forEach((geometry) => geometry.dispose());
+      materials.forEach((material) => material.dispose());
       this.figures.delete(id);
+      this.figureRoles.delete(id);
     }
     for (const actor of provider.actors) {
       if (this.figures.has(actor.id)) continue;
       const color = actor.displayRole === "on_ball_defender" ? 0x3a8dff : 0xff6b20;
       const figure = new StickFigure(color);
       this.figures.set(actor.id, figure);
+      this.figureRoles.set(actor.id, actor.displayRole);
       this.scene.add(figure.group);
     }
     this.clock.seek(0);
@@ -177,6 +190,17 @@ export class RendererScene {
     if (segments.length === 0) throw new Error("A render timeline cannot be empty");
     this.segments = segments;
     this.setProvider(new LegacySegmentsProvider(segments, () => this.proportions), autoplay);
+  }
+
+  getProviderDisplayDiagnostics() {
+    return {
+      actorIds: [...this.figures.keys()],
+      ballWorld: this.ball.visible ? this.ball.position.toArray() : null,
+      // StickFigure creates the pelvis as its first joint mesh.
+      pelvisWorld: Object.fromEntries(
+        [...this.figures].map(([id, figure]) => [id, figure.group.children[0]!.position.toArray()]),
+      ),
+    };
   }
 
   getProviderFrame(): ProviderFrame | null {
@@ -240,10 +264,12 @@ export class RendererScene {
       return this.planCamera;
     }
     if (this.cameraMode === "front" || this.cameraMode === "side") {
-      const actor = this.clipPlayback ? Object.values(value.players)[0] : undefined;
-      const ax = actor?.root[0] ?? 0;
-      const ay = actor?.root[1] ?? 0;
-      const az = actor?.root[2] ?? 0;
+      const actors = this.clipPlayback ? Object.values(value.players) : [];
+      const center = (axis: 0 | 1 | 2) =>
+        actors.reduce((sum, actor) => sum + actor.root[axis], 0) / Math.max(1, actors.length);
+      const ax = center(0);
+      const ay = center(1);
+      const az = center(2);
       const targetZ = az + COURT_OFFSET_Z;
       if (this.cameraMode === "front") {
         this.courtCamera.position.set(
