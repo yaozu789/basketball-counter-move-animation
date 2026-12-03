@@ -6,6 +6,12 @@ Sources: brief v8 (`basketball-counter-engine-v0-build-brief.md`), the v8 brief 
 
 Y1–Y25 live in `IDEAS.md` and are not changed by anything below.
 
+## Current build priority (2026-11-28)
+
+| # | Decision | Why |
+| --- | --- | --- |
+| P-1 | Yao will author the replacement state map with ChatGPT and return it in knowledge-spec format or as a table for conversion. Validate the result when it arrives. Pause H-2 through H-4, Branch B/C knowledge, and the tight-distance schema prototype until then. Continue visual work on the left-corner lamp, backboard and hoop, per-player matchup sliders and size/length proportions, and smoother pose playback. Continuous court positions and movement paths and player-volume collision require Yao's separate approval. | Yao's Step 5 feedback, relayed by Builder 1 |
+
 ## 1. Seed: v8 brief review (2026-11-27)
 
 | # | Decision | Why |
