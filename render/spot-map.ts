@@ -24,9 +24,11 @@ export const COURT_BOUNDS = {
   maxZ: 12.92,
 } as const;
 
+export const TOP_SPOT: readonly [number, number] = [0, 6.75];
+
 const SPOTS: Readonly<Record<string, readonly [number, number]>> = {
   top_deep: [0, 8.2],
-  top: [0, 6.75],
+  top: TOP_SPOT,
   nail: [0, 4.78],
   paint: [0, 2.15],
   rim: [0, 0.35],

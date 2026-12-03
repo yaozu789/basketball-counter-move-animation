@@ -1,0 +1,4 @@
+# Commits whose trees held measurements derived from private-eval motion clips.
+# Every later revision of PR #33 and the branches built on it descend from the first one.
+1e7cab21470820a9e1fb45940fd9e992c26ebb6f PR #33 first commit (docs/vnext/base-01.md clip measurements)
+649939617d1ae33ed36561152ac9235b11a2749f PR #38 pre-rewrite head (clip-derived tables); also descends from the line above

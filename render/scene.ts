@@ -3,10 +3,16 @@ import type { Segment } from "../engine/timeline.ts";
 import { SceneClock, type ClockSample, type PlaybackSpeed } from "./clock.ts";
 import { populateCourt } from "./court.ts";
 import { StickFigure } from "./figure.ts";
-import { frame, type RenderFrame } from "./frame.ts";
+import { type RenderFrame } from "./frame.ts";
 import { neutralProportions, type BodyProportions } from "./proportions.ts";
+import {
+  LegacySegmentsProvider,
+  providerFrameToRenderFrame,
+  renderFrameToProviderFrame,
+} from "./provider.ts";
+import type { PlaybackProvider, ProviderFrame } from "./provider-types.ts";
 
-export type CameraMode = "courtside" | "topdown";
+export type CameraMode = "courtside" | "topdown" | "front" | "side";
 
 export interface RendererSnapshot {
   readonly timeMs: number;
@@ -19,6 +25,8 @@ export interface RendererSnapshot {
 }
 
 const COURT_OFFSET_Z = -5.72;
+const CLIP_PROFILE_DISTANCE = 11;
+const CLIP_PROFILE_LIFT = 1.45;
 export {
   LEFT_CORNER_LAMP_HEAD_WORLD,
   LEFT_CORNER_LAMP_PANEL_CORNERS,
@@ -72,11 +80,16 @@ export class RendererScene {
   private readonly courtCamera = new THREE.PerspectiveCamera(32, 1, 0.1, 70);
   private readonly planCamera = new THREE.OrthographicCamera(-8.4, 8.4, 7.4, -7.4, 0.1, 70);
   private readonly figures = new Map<string, StickFigure>();
+  private readonly figureRoles = new Map<string, string>();
   private readonly ball = createBall();
   private readonly clock = new SceneClock();
   private cameraMode: CameraMode = "courtside";
   private segments: readonly Segment[];
   private proportions: Readonly<Record<string, BodyProportions>> = {};
+  private provider!: PlaybackProvider;
+  private legacyProvider: LegacySegmentsProvider | null = null;
+  private clipPlayback = false;
+  private lastProviderFrame: ProviderFrame | null = null;
   private durationMs = 0;
   private snapshot: RendererSnapshot = {
     timeMs: 0,
@@ -120,10 +133,10 @@ export class RendererScene {
     this.scene.add(this.ball);
     this.planCamera.up.set(0, 0, -1);
 
-    window.addEventListener("resize", this.resize);
-    this.resize();
     this.clock.subscribe(this.renderFrame);
     this.setTimeline(segments, false);
+    window.addEventListener("resize", this.resize);
+    this.resize();
     this.clock.start();
   }
 
@@ -137,19 +150,60 @@ export class RendererScene {
     this.onViewportChange = handler;
   }
 
-  setTimeline(segments: readonly Segment[], autoplay: boolean): void {
-    if (segments.length === 0) throw new Error("A render timeline cannot be empty");
-    this.segments = segments;
-    this.durationMs = segments.at(-1)!.t1;
-    for (const [id, anchor] of Object.entries(segments[0]!.anchors.start)) {
-      if (this.figures.has(id)) continue;
-      const role = (anchor as unknown as { readonly role?: string }).role;
-      const figure = new StickFigure(role === "ball_handler" ? 0xff6b20 : 0x3a8dff);
-      this.figures.set(id, figure);
+  setProvider(provider: PlaybackProvider, autoplay: boolean): void {
+    this.provider = provider;
+    this.legacyProvider =
+      provider.status === "legacy" ? (provider as LegacySegmentsProvider) : null;
+    this.clipPlayback = provider.status !== "legacy";
+    this.durationMs = provider.durationSeconds * 1000;
+    const roles = new Map(provider.actors.map((actor) => [actor.id, actor.displayRole]));
+    for (const [id, figure] of this.figures) {
+      if (roles.has(id) && roles.get(id) === this.figureRoles.get(id)) continue;
+      this.scene.remove(figure.group);
+      const geometries = new Set<THREE.BufferGeometry>();
+      const materials = new Set<THREE.Material>();
+      figure.group.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        geometries.add(object.geometry);
+        for (const material of Array.isArray(object.material) ? object.material : [object.material])
+          materials.add(material);
+      });
+      geometries.forEach((geometry) => geometry.dispose());
+      materials.forEach((material) => material.dispose());
+      this.figures.delete(id);
+      this.figureRoles.delete(id);
+    }
+    for (const actor of provider.actors) {
+      if (this.figures.has(actor.id)) continue;
+      const color = actor.displayRole === "on_ball_defender" ? 0x3a8dff : 0xff6b20;
+      const figure = new StickFigure(color);
+      this.figures.set(actor.id, figure);
+      this.figureRoles.set(actor.id, actor.displayRole);
       this.scene.add(figure.group);
     }
     this.clock.seek(0);
     if (autoplay) this.clock.play();
+    else this.renderFrame(this.clock.sample());
+  }
+
+  setTimeline(segments: readonly Segment[], autoplay: boolean): void {
+    if (segments.length === 0) throw new Error("A render timeline cannot be empty");
+    this.segments = segments;
+    this.setProvider(new LegacySegmentsProvider(segments, () => this.proportions), autoplay);
+  }
+
+  getProviderDisplayDiagnostics() {
+    return {
+      actorIds: [...this.figures.keys()],
+      ballWorld: this.ball.visible ? this.ball.position.toArray() : null,
+      pelvisWorld: Object.fromEntries(
+        [...this.figures].map(([id, figure]) => [id, [...figure.jointPosition("pelvis")]]),
+      ),
+    };
+  }
+
+  getProviderFrame(): ProviderFrame | null {
+    return this.lastProviderFrame;
   }
 
   play(): void {
@@ -181,7 +235,7 @@ export class RendererScene {
   projectClient(
     points: ReadonlyArray<readonly [number, number, number]>,
   ): Array<{ readonly x: number; readonly y: number; readonly inFront: boolean }> {
-    const camera = this.cameraMode === "courtside" ? this.courtCamera : this.planCamera;
+    const camera = this.cameraMode === "topdown" ? this.planCamera : this.courtCamera;
     const rect = this.renderer.domElement.getBoundingClientRect();
     const vector = new THREE.Vector3();
     return points.map(([x, y, z]) => {
@@ -201,24 +255,48 @@ export class RendererScene {
   }
 
   private placeCamera(value: RenderFrame): THREE.Camera {
-    const position =
-      this.cameraMode === "courtside" ? value.camera.courtside : value.camera.topdown;
-    const target =
-      this.cameraMode === "courtside" ? value.camera.courtsideTarget : value.camera.topdownTarget;
-    const camera = this.cameraMode === "courtside" ? this.courtCamera : this.planCamera;
-    const desktopCourtside =
-      this.cameraMode === "courtside" && this.host.clientWidth > NARROW_VIEW_MAX_WIDTH;
-    camera.position.set(
+    if (this.cameraMode === "topdown") {
+      const position = value.camera.topdown;
+      const target = value.camera.topdownTarget;
+      this.planCamera.position.set(position[0], position[1], position[2] + COURT_OFFSET_Z);
+      this.planCamera.lookAt(target[0], target[1], target[2] + COURT_OFFSET_Z);
+      return this.planCamera;
+    }
+    if (this.cameraMode === "front" || this.cameraMode === "side") {
+      const actors = this.clipPlayback ? Object.values(value.players) : [];
+      const center = (axis: 0 | 1 | 2) =>
+        actors.reduce((sum, actor) => sum + actor.root[axis], 0) / Math.max(1, actors.length);
+      const ax = center(0);
+      const ay = center(1);
+      const az = center(2);
+      const targetZ = az + COURT_OFFSET_Z;
+      if (this.cameraMode === "front") {
+        this.courtCamera.position.set(
+          ax,
+          ay + CLIP_PROFILE_LIFT,
+          az + CLIP_PROFILE_DISTANCE + COURT_OFFSET_Z,
+        );
+        this.courtCamera.lookAt(ax, ay, targetZ);
+      } else {
+        this.courtCamera.position.set(ax + CLIP_PROFILE_DISTANCE, ay + CLIP_PROFILE_LIFT, targetZ);
+        this.courtCamera.lookAt(ax, ay, targetZ);
+      }
+      return this.courtCamera;
+    }
+    const desktopCourtside = this.host.clientWidth > NARROW_VIEW_MAX_WIDTH;
+    const position = value.camera.courtside;
+    const target = value.camera.courtsideTarget;
+    this.courtCamera.position.set(
       position[0],
       position[1] + (desktopCourtside ? DESKTOP_CAM_LIFT : 0),
       position[2] + COURT_OFFSET_Z,
     );
-    camera.lookAt(
+    this.courtCamera.lookAt(
       target[0],
       target[1] - (desktopCourtside ? DESKTOP_LOOK_DOWN : 0),
       target[2] + COURT_OFFSET_Z,
     );
-    return camera;
+    return this.courtCamera;
   }
 
   private readonly resize = (): void => {
@@ -250,20 +328,34 @@ export class RendererScene {
 
   private readonly renderFrame = (sample: ClockSample): void => {
     const timeMs = Math.min(this.durationMs, sample.seconds * 1000);
-    const value = frame(this.segments, timeMs, this.proportions);
+    const tSeconds = timeMs / 1000;
+    let providerFrame: ProviderFrame;
+    let value: RenderFrame;
+    if (this.legacyProvider) {
+      value = this.legacyProvider.legacyRenderFrame(tSeconds);
+      providerFrame = renderFrameToProviderFrame(value);
+    } else {
+      providerFrame = this.provider.sample(tSeconds);
+      value = providerFrameToRenderFrame(providerFrame, 0, true);
+    }
+    this.lastProviderFrame = providerFrame;
     for (const [id, player] of Object.entries(value.players)) {
       const anchor = this.segments[0]?.anchors.start[id] as { readonly role?: string } | undefined;
       const role = anchor?.role ?? id;
-      this.figures
-        .get(id)
-        ?.applyFrame(player, COURT_OFFSET_Z, this.proportions[role] ?? neutralProportions());
+      const proportions = this.clipPlayback
+        ? neutralProportions()
+        : (this.proportions[role] ?? neutralProportions());
+      this.figures.get(id)?.applyFrame(player, COURT_OFFSET_Z, proportions);
     }
-    this.ball.position.set(
-      value.ball.position[0],
-      value.ball.position[1],
-      value.ball.position[2] + COURT_OFFSET_Z,
-    );
-    this.ball.rotation.set(timeMs * 0.00045, timeMs * 0.0007, timeMs * 0.00022);
+    const ballPosition = providerFrame.ball.position;
+    if (ballPosition === null) {
+      this.ball.visible = false;
+    } else {
+      this.ball.visible = true;
+      this.ball.position.set(ballPosition[0], ballPosition[1], ballPosition[2] + COURT_OFFSET_Z);
+    }
+    if (this.clipPlayback) this.ball.rotation.set(0, 0, 0);
+    else this.ball.rotation.set(timeMs * 0.00045, timeMs * 0.0007, timeMs * 0.00022);
     const camera = this.placeCamera(value);
     this.renderer.render(this.scene, camera);
     this.snapshot = {

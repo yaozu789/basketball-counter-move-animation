@@ -1,0 +1,284 @@
+{
+  "contractVersion": "0.1.0",
+  "id": "profile-fixture-tall",
+  "revision": 1,
+  "label": "Taller (fictional)",
+  "fictional": true,
+  "geometry": {
+    "stature": {
+      "value": 2.05,
+      "units": "m",
+      "provenance": {
+        "kind": "illustrative",
+        "assumptionId": "A-fixture-geometry"
+      }
+    },
+    "pelvisHeight": {
+      "value": 1.1,
+      "units": "m",
+      "provenance": {
+        "kind": "illustrative",
+        "assumptionId": "A-fixture-geometry"
+      }
+    },
+    "torso": {
+      "value": 0.58,
+      "units": "m",
+      "provenance": {
+        "kind": "illustrative",
+        "assumptionId": "A-fixture-geometry"
+      }
+    },
+    "neckHead": {
+      "value": 0.28,
+      "units": "m",
+      "provenance": {
+        "kind": "illustrative",
+        "assumptionId": "A-fixture-geometry"
+      }
+    },
+    "shoulderWidth": {
+      "value": 0.4,
+      "units": "m",
+      "provenance": {
+        "kind": "illustrative",
+        "assumptionId": "A-fixture-geometry"
+      }
+    },
+    "hipWidth": {
+      "value": 0.22,
+      "units": "m",
+      "provenance": {
+        "kind": "illustrative",
+        "assumptionId": "A-fixture-geometry"
+      }
+    },
+    "upperArm": {
+      "left": {
+        "value": 0.33,
+        "units": "m",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-geometry"
+        }
+      },
+      "right": {
+        "value": 0.33,
+        "units": "m",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-geometry"
+        }
+      }
+    },
+    "forearm": {
+      "left": {
+        "value": 0.3,
+        "units": "m",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-geometry"
+        }
+      },
+      "right": {
+        "value": 0.3,
+        "units": "m",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-geometry"
+        }
+      }
+    },
+    "thigh": {
+      "left": {
+        "value": 0.51,
+        "units": "m",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-geometry"
+        }
+      },
+      "right": {
+        "value": 0.51,
+        "units": "m",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-geometry"
+        }
+      }
+    },
+    "shank": {
+      "left": {
+        "value": 0.48,
+        "units": "m",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-geometry"
+        }
+      },
+      "right": {
+        "value": 0.48,
+        "units": "m",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-geometry"
+        }
+      }
+    },
+    "foot": {
+      "left": {
+        "value": 0.15,
+        "units": "m",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-geometry"
+        }
+      },
+      "right": {
+        "value": 0.15,
+        "units": "m",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-geometry"
+        }
+      }
+    },
+    "wingspan": {
+      "value": 2.1,
+      "units": "m",
+      "provenance": {
+        "kind": "illustrative",
+        "assumptionId": "A-fixture-geometry"
+      }
+    },
+    "standingReach": {
+      "unknown": "not derived; W1 fits from geometry"
+    },
+    "mass": {
+      "unknown": "not needed by current consumers"
+    }
+  },
+  "stance": {
+    "forward": {
+      "launchAccel": {
+        "value": 4,
+        "units": "m/s^2",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      },
+      "brakeDecel": {
+        "value": 5,
+        "units": "m/s^2",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      },
+      "speedCap": {
+        "value": 5,
+        "units": "m/s",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      }
+    },
+    "backward": {
+      "launchAccel": {
+        "value": 4,
+        "units": "m/s^2",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      },
+      "brakeDecel": {
+        "value": 5,
+        "units": "m/s^2",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      },
+      "speedCap": {
+        "value": 5,
+        "units": "m/s",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      }
+    },
+    "left": {
+      "launchAccel": {
+        "value": 4,
+        "units": "m/s^2",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      },
+      "brakeDecel": {
+        "value": 5,
+        "units": "m/s^2",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      },
+      "speedCap": {
+        "value": 5,
+        "units": "m/s",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      }
+    },
+    "right": {
+      "launchAccel": {
+        "value": 4,
+        "units": "m/s^2",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      },
+      "brakeDecel": {
+        "value": 5,
+        "units": "m/s^2",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      },
+      "speedCap": {
+        "value": 5,
+        "units": "m/s",
+        "provenance": {
+          "kind": "illustrative",
+          "assumptionId": "A-fixture-capacity"
+        }
+      }
+    }
+  },
+  "jump": {
+    "quickTakeoffSpeed": {
+      "unknown": "no jump fixture yet"
+    },
+    "preparedTakeoffSpeed": {
+      "unknown": "no jump fixture yet"
+    }
+  },
+  "handling": {
+    "left": {
+      "unknown": "no handling evidence"
+    },
+    "right": {
+      "unknown": "no handling evidence"
+    }
+  },
+  "preferredHand": "unknown"
+}

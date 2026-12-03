@@ -26,6 +26,16 @@ interface RenderLabApi {
     readonly move: string | null;
     readonly outcome: string | null;
   };
+  loadClip(json: unknown): string | null;
+  getClipMetrics(): {
+    readonly durationSeconds: number;
+    readonly frameCount: number;
+    readonly t: number;
+    readonly sampleIndex: number;
+    readonly interpolated: boolean;
+  };
+  frameHash(): string;
+  setDiagnostics(enabled: boolean): void;
 }
 
 declare global {
@@ -233,6 +243,10 @@ app.innerHTML = `
       </div>
 
       <div class="timeline">
+        <div class="mode-toggle" role="group" aria-label="Lab mode">
+          <button type="button" data-open-clip>Clip / pair lab</button>
+          <button type="button" data-open-explorer>Explorer</button>
+        </div>
         <div class="timeline__track"><i data-progress></i></div>
       </div>
 
@@ -305,6 +319,12 @@ speedButtons.forEach((button) => {
     );
   });
 });
+requireElement<HTMLButtonElement>("[data-open-explorer]").addEventListener("click", () => {
+  window.location.href = "/";
+});
+requireElement<HTMLButtonElement>("[data-open-clip]").addEventListener("click", () => {
+  window.location.href = "/?lab=clip";
+});
 requireElement<HTMLButtonElement>("[data-play]").addEventListener("click", () => scene.play());
 requireElement<HTMLButtonElement>("[data-pause]").addEventListener("click", () => scene.pause());
 
@@ -330,6 +350,16 @@ window.__RENDER_LAB__ = {
     drawCalls: scene.getSnapshot().drawCalls,
   }),
   getSelection: () => currentSelection,
+  loadClip: () => "legacy lab does not load clips; open ?lab=clip",
+  getClipMetrics: () => ({
+    durationSeconds: 0,
+    frameCount: 0,
+    t: 0,
+    sampleIndex: 0,
+    interpolated: false,
+  }),
+  frameHash: () => "legacy",
+  setDiagnostics: () => undefined,
 };
 
 const requestedSpeed = Number(params.get("speed") ?? "1");

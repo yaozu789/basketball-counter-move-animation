@@ -135,7 +135,11 @@ button {
     background var(--fast);
 }
 
-.camera-switch button:hover,
+.camera-switch button:hover:not(.is-active) {
+  color: var(--ink);
+  background: rgb(221 236 236 / 8%);
+}
+
 .camera-switch button.is-active {
   color: var(--night);
   background: var(--ink);
@@ -1563,6 +1567,74 @@ button {
   }
 }
 
+.clip-load {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: var(--ink-dim);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.clip-load button,
+.mode-toggle button,
+[data-diagnostics] {
+  border: 1px solid var(--panel-line);
+  background: var(--panel);
+  padding: 8px 12px;
+  font-family: var(--label-font);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    background var(--fast),
+    transform var(--fast);
+}
+
+.mode-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mode-toggle .is-active,
+[data-diagnostics].is-active {
+  background: var(--orange-soft);
+  color: var(--ink);
+}
+
+.clip-diagnostics {
+  position: absolute;
+  z-index: 2;
+  right: 42px;
+  bottom: 130px;
+  min-width: 220px;
+  border: 1px solid var(--panel-line);
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+  padding: 12px 14px;
+  color: var(--ink-dim);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+}
+
+@media (min-width: 721px) and (max-width: 1500px) {
+  .experience:has(.clip-reads) .brand {
+    left: 28px;
+    max-width: min(38vw, 300px);
+  }
+
+  .experience:has(.clip-reads) .clip-reads {
+    left: auto;
+    right: 32px;
+    transform: none;
+    width: min(340px, 30vw);
+  }
+}
+
 @media (max-width: 520px) {
   .explorer-mark strong {
     display: none;
@@ -1585,4 +1657,90 @@ button {
   .breadcrumbs {
     right: -6px;
   }
+}
+
+/* Pair lab controls: same broadcast style as the mode toggle. */
+.pair-controls {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+  color: var(--ink-dim);
+  font-family: var(--copy-font);
+  font-size: 11px;
+}
+
+.pair-controls[hidden] {
+  display: none;
+}
+
+.pair-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pair-controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--label-font);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pair-controls select {
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--panel-line);
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 6px 10px;
+  font-family: var(--label-font);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  appearance: none;
+}
+
+.pair-controls input[type="range"] {
+  width: min(240px, 38vw);
+  accent-color: var(--orange);
+}
+
+.pair-controls input[type="checkbox"] {
+  accent-color: var(--blue);
+}
+
+.pair-controls summary {
+  cursor: pointer;
+  font-family: var(--label-font);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pair-controls output {
+  display: block;
+  max-height: 6em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+[data-pair-admission] {
+  max-height: 2.8em;
+  margin: 0;
+  overflow: auto;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.brand h1 [data-clip-id] {
+  display: inline-block;
+  max-width: min(46vw, 620px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
 }
